@@ -1,0 +1,3185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+		<!-- Speed up connection setup to third-party origins -->
+		<link rel="preconnect" href="https://code.jquery.com">
+		<link rel="preconnect" href="https://hubs.stardock.com">
+		<link rel="dns-prefetch" href="https://www.googletagmanager.com">
+		<link rel="dns-prefetch" href="https://www.clarity.ms">
+		<link rel="dns-prefetch" href="https://utt.impactcdn.com">
+		<link rel="dns-prefetch" href="https://cdn.amplitude.com">
+		<link rel="dns-prefetch" href="https://connect.facebook.net">
+		<link rel="dns-prefetch" href="https://stardock.cachefly.net">
+		<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=G-7HSXGXY0EC"></script>
+		<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag(){dataLayer.push(arguments);}
+		gtag('js', new Date());
+
+		gtag('config', 'G-7HSXGXY0EC', {
+			'linker': {
+				'domains': ['stardock.onfastspring.com','stardock.test.onfastspring.com']
+			},
+			'optimize_id': 'GTM-P8GS7KB'
+		});
+		</script>
+		
+		<script type="text/javascript">	(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "ig96cqc3yh");</script>
+		
+		<script type="text/javascript"> (function(a,b,c,d,e,f,g){e['ire_o']=c;e[c]=e[c]||function(){(e[c].a=e[c].a||[]).push(arguments)};f=d.createElement(b);g=d.getElementsByTagName(b)[0];f.async=1;f.src=a;g.parentNode.insertBefore(f,g);})('https://utt.impactcdn.com/A3296293-c72b-4b15-a2ed-17382fbe38d01.js','script','ire',document,window); ire('identify', {customerid: '' /*INSERT CUSTOMER ID*/, customeremail: '' /*INSERT SHA1 HASHED CUSTOMER EMAIL*/}); </script>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Start11: The Industry&#39;s Most Advanced Start Menu." />
+		<meta property="og:title" content="Stardock Start11: The Industry&#39;s Most Advanced Start Menu. " />
+        <meta property="og:image" content="https://www.stardock.com/products/start11/images/logo-start11-twitsm-1x1.png" />
+
+        <title>Stardock Start11: The Industry&#39;s Most Advanced Start Menu. </title>
+        <link rel="canonical" href="https://www.stardock.com/products/start11/" />
+
+		<meta property="fb:app_id" content="255328571219529" />
+		
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:site" content="@Stardock" />
+		<meta name="twitter:title" content="Stardock Start11: The Industry&#39;s Most Advanced Start Menu. " />
+		<meta name="twitter:description" content="Start11: The Industry&#39;s Most Advanced Start Menu." />
+		<meta name="twitter:image:src" content="https://www.stardock.com/products/start11/images/logo-start11-twitsm-1x1.png" />
+		<meta name="twitter:domain" content="stardock.com">
+
+		<link href="/js/vendor/featherlight/featherlight.min.css?bundleVirtualPath=%7e%2fcss%2fsd2017" rel="stylesheet"/>
+<link href="/js/vendor/featherlight/featherlight.gallery.min.css?bundleVirtualPath=%7e%2fcss%2fsd2017" rel="stylesheet"/>
+<link href="/js/vendor/lsb-lightbox/lsb.css?bundleVirtualPath=%7e%2fcss%2fsd2017" rel="stylesheet"/>
+<link href="/js/vendor/jquery.qtip/jquery.qtip.min.css?bundleVirtualPath=%7e%2fcss%2fsd2017" rel="stylesheet"/>
+<link href="/css/sd2017.scss?bundleVirtualPath=%7e%2fcss%2fsd2017" rel="stylesheet"/>
+
+		
+	<link href="/css/sd2022.products.product.scss?bundleVirtualPath=%7e%2fcss%2fsd2022-products-product" rel="stylesheet"/>
+
+	<link href="/css/prod-nav-css.scss?bundleVirtualPath=%7e%2fcss%2fsd2017-products-product-nav-css" rel="stylesheet"/>
+
+	
+	<link href="/css/sd2024.products.toggle.scss" rel="stylesheet" />
+	<link href="/js/vendor/slick/slick.css" rel="stylesheet" />
+	<link href="/js/vendor/slick/slick-theme.css" rel="stylesheet" />
+	<link href="/js/vendor/tabcordion/tabcordion.css" rel="stylesheet" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+	<style type="text/css">
+		/* Fix for responsive images in device screen */
+		.device .screen picture,
+		.device .screen img {
+			max-width: 100%;
+			max-height: 100%;
+			width: 100%;
+			height: auto;
+			object-fit: contain;
+			display: block;
+		}
+		/* Fix for use case tab images */
+		.ootb-tabcordion picture,
+		.ootb-tabcordion img,
+		.lsb-preview picture,
+		.lsb-preview img {
+			max-width: 100%;
+			height: auto;
+			display: block;
+		}
+		html body > div.body nav.sectional {display:none;}
+		.slick-initialized .slick-slide {display: block; padding: 0 0.75em; text-align: center;}
+		.carousel .slick-initialized .slick-slide {padding: 0;}
+		.slick-slide img {display: block; text-align: center; width: -webkit-fill-available; width: -moz-available;}
+		.carousel .slick-slide img {width: inherit;}
+		.slick-prev:before, .slick-next:before {font-size: 25px;}
+		.slick-prev {height: 25px; left: 15px; width: 25px; z-index: 100;}
+		.slick-next {height: 25px; right: 10px; width: 25px; z-index: 100;}
+		.prod-nav div.contain div.buttons > span > a.trial {display: none;}
+		.prod-nav {display: none;}
+		.comingsoon {text-align:center;}
+		.comingsoon h2 {font-family: "Segoe UI", Arial, Tahoma; font-size: 2.375em; margin-bottom: 0; text-align:center;}
+		.comingsoon h3 {font-family: "Segoe UI", Arial, Tahoma; font-size: 1.313em; font-weight: normal; margin-top: 0.5em; text-align:center;}
+		html body > div.body .comingsoon h3 a {text-decoration: underline;}
+		.comingsoon h3 a:hover{color: #006fda;}
+		main.product > section.wrapper .tabs .tablinks.consumer span {background: url(images/svg/e125_icon_users_grey.svg) center no-repeat;}
+		main.product > section.wrapper .tabs .tablinks.consumer:hover span,
+		main.product > section.wrapper .tabs .tablinks.consumer.active span {background: url(images/svg/e125_icon_users_blue.svg) center no-repeat;}
+		main.product > section.wrapper .tabs .tablinks.business span {background: url(images/svg/e731_icon_building_grey.svg) center no-repeat;}
+		main.product > section.wrapper .tabs .tablinks.business:hover span,
+		main.product > section.wrapper .tabs .tablinks.business.active span {background: url(images/svg/e731_icon_building_blue.svg) center no-repeat;}
+		main.product aside.showme {display:none;}
+		#multidevice {scroll-margin-top: 100px;}
+		#tab1, #tab2, #tab3, #tab4 {scroll-margin-top: 400px;}
+		.clients {background: #ffffff;}
+		.clients .logowrap {align-items: flex-end; display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center;}
+		.clients .logowrap .company {margin: 0.5em auto; text-align: center;}
+		.clients .logowrap .company .logo {vertical-align:middle; width: auto; height: 80px;}
+		.logowrap .slick-prev:before, .logowrap .slick-next:before {color: #5c5c5c;}
+		main.product > section div.consumerpurchase > ul.purchase_options > li > .saleribbon {height: 35px; text-align: right; width: 100%;}
+		main.product > section div.consumerpurchase > ul.purchase_options > li > .saleribbon img {margin-right: -13px; margin-top: -13px; position: relative; width: 160px;}
+		@media only screen and (min-width: 1048px) { main.product #hero .products .heroimg.med { display: none;} }
+		@media only screen and (max-width: 599px) { main.product #hero .products .heroimg.med { display: none;} }
+		@media only screen and (min-width: 600px) and (max-width: 1047px) { main.product #hero .products .heroimg.sm { display: none;} }
+		@media only screen and (min-width: 600px) and (max-width: 1047px) { main.product #hero .products .heroimg.med { position: relative; top: 0; left: 0; bottom: 0; z-index: 0; width: 100%; overflow: hidden; } }
+		main.product > section div.imgsplit div {max-width:100%}
+		@media screen and (min-width: 1361px) {
+			main.product #hero .products .content {padding: 0 0 0 7.5em;}
+		}
+		@media screen and (min-width: 1048px) {
+			main.product #hero .products .content .title {max-width:300px;}
+			main.product #hero .products .content .buttons {width:400px;}
+		}
+		@media only screen and (min-width: 1048px) and (max-width: 1360px) {
+			main.product #hero .products .content {padding: 0 2em;}
+			main.product #hero .products .res div.mid {top: calc(36%);}
+		}
+		@media only screen and (max-width: 767px) {
+			.subwrapper > h2 {text-align: center;}
+		}
+	</style>
+	<script type="text/javascript"> 
+		(function(c,l,a,r,i,t,y){ 
+			c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)}; 
+			t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i; 
+			y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y); 
+		})(window, document, "clarity", "script", "n8uvn58gn1"); 
+	</script> 
+
+
+		<link href="/js/checkout/1.0.0/checkoutPopup.min.css" rel="stylesheet"/>        
+		<script src="/js/google.analytics.js?bundleVirtualPath=%7e%2fjs%2fsd2017-head"></script>
+
+		<script src="/js/fastspring.js?v=8df35ec5991770a"></script>
+		
+
+			<script id="fsc-api" 
+		src="https://sbl.onfastspring.com/sbl/1.0.6/fastspring-builder.min.js" 
+		type="text/javascript" 
+		data-storefront="stardock.onfastspring.com/popup-store"
+		data-continuous="true"
+		data-decorate-callback="fsDecorateURLCallback"
+		data-after-markup-callback="fsAfterMarkupCallback"
+		data-data-callback="fsDataCallback"
+		data-error-callback="fsErrorCallback"
+		data-popup-closed="fsPopupClosedCallback"
+		data-popup-webhook-received="fsPopupWebhookReceivedCallback"
+	></script>
+
+		
+		<!-- Facebook Pixel Code -->
+		<script>
+		!function(f,b,e,v,n,t,s)
+		{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+		n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+		if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+		n.queue=[];t=b.createElement(e);t.async=!0;
+		t.src=v;s=b.getElementsByTagName(e)[0];
+		s.parentNode.insertBefore(t,s)}(window,document,'script',
+		'https://connect.facebook.net/en_US/fbevents.js');
+		fbq('init', '1995548234069087'); 
+		fbq('track', 'PageView');
+		</script>
+		<noscript>
+		<img height="1" width="1" 
+		src="https://www.facebook.com/tr?id=1995548234069087&ev=PageView
+		&noscript=1"/>
+		</noscript>
+		<!-- End Facebook Pixel Code -->
+		
+		
+		<!-- Amplitude -->
+		<script type="text/javascript">
+		  (function(e,t){var n=e.amplitude||{_q:[],_iq:{}};var r=t.createElement("script")
+		  ;r.type="text/javascript"
+		  ;r.integrity="sha384-d/yhnowERvm+7eCU79T/bYjOiMmq4F11ElWYLmt0ktvYEVgqLDazh4+gW9CKMpYW"
+		  ;r.crossOrigin="anonymous";r.async=true
+		  ;r.src="https://cdn.amplitude.com/libs/amplitude-5.2.2-min.gz.js"
+		  ;r.onload=function(){if(!e.amplitude.runQueuedFunctions){
+		  console.log("[Amplitude] Error: could not load SDK")}}
+		  ;var i=t.getElementsByTagName("script")[0];i.parentNode.insertBefore(r,i)
+		  ;function s(e,t){e.prototype[t]=function(){
+		  this._q.push([t].concat(Array.prototype.slice.call(arguments,0)));return this}}
+		  var o=function(){this._q=[];return this}
+		  ;var a=["add","append","clearAll","prepend","set","setOnce","unset"]
+		  ;for(var u=0;u<a.length;u++){s(o,a[u])}n.Identify=o;var c=function(){this._q=[]
+		  ;return this}
+		  ;var l=["setProductId","setQuantity","setPrice","setRevenueType","setEventProperties"]
+		  ;for(var p=0;p<l.length;p++){s(c,l[p])}n.Revenue=c
+		  ;var d=["init","logEvent","logRevenue","setUserId","setUserProperties","setOptOut","setVersionName","setDomain","setDeviceId","setGlobalUserProperties","identify","clearUserProperties","setGroup","logRevenueV2","regenerateDeviceId","groupIdentify","onInit","logEventWithTimestamp","logEventWithGroups","setSessionId","resetSessionId"]
+		  ;function v(e){function t(t){e[t]=function(){
+		  e._q.push([t].concat(Array.prototype.slice.call(arguments,0)))}}
+		  for(var n=0;n<d.length;n++){t(d[n])}}v(n);n.getInstance=function(e){
+		  e=(!e||e.length===0?"$default_instance":e).toLowerCase()
+		  ;if(!n._iq.hasOwnProperty(e)){n._iq[e]={_q:[]};v(n._iq[e])}return n._iq[e]}
+		  ;e.amplitude=n})(window,document);
+
+		  amplitude.getInstance().init("5b26d435ac047e9e55feb24f84ac1b66");
+		</script>
+
+		
+
+
+
+<!-- PostHog -->
+<script>
+!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug getPageViewId captureTraceFeedback captureTraceMetric".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+try {
+  posthog.init('phc_C6Ug5CQkDPJuHHeW8iUkZ4fDQqjP6yUPGAGGDRuyMSAn', {
+    api_host: '/relay',
+    defaults: '2026-01-30',
+    person_profiles: 'identified_only',
+    capture_pageview: 'history_change',
+    autocapture: true,
+    cross_subdomain_cookie: true,
+    // A/B variants are assigned server-side; client flag evaluation would derive a conflicting $feature/<key>.
+    // Not advanced_disable_flags: in 1.387.0 that also skips remote config (recordings, heatmaps).
+    advanced_disable_feature_flags: true,
+    loaded: function(ph) {
+      if (window.location.hostname !== 'www.stardock.com') ph.debug();
+    }
+  });
+} catch (e) {
+  if (window.console && console.warn) console.warn('PostHog init failed', e);
+}
+</script>
+
+<!-- PostHog: shared "wait until PostHog is ready" helper. Single source of truth for the retry policy used by both attribution capture and OIDC identify below. -->
+<script>
+window.stardockPostHogReady = function (methods, fn) {
+  var attempt = 0;
+  (function tick() {
+    var ph = window.posthog;
+    var ready = ph && methods.every(function (m) { return typeof ph[m] === 'function'; });
+    if (ready) {
+      try { fn(); } catch (e) { if (window.console && console.warn) console.warn('PostHog ready callback failed', e); }
+      return;
+    }
+    if (attempt++ < 20) setTimeout(tick, 100);
+  })();
+};
+</script>
+
+<!-- PostHog: P1.6 (todo-1789496600381-qvzkkk) exposure tagging. Registers $feature/<key> as a
+     super-property (so every later event this session -- including checkout_started, the pilot's
+     primary metric, P0 R7 -- carries it) and fires one $feature_flag_called exposure event per
+     key/iteration, for exactly the Tracked, non-preview assignments this request resolved
+     (Context.Items["sd.experiments"] -- ExperimentService.Assign's per-request memo, see
+     PostHogExposureTagging.cs). Also unregisters stale $feature/<key> super-properties for keys that
+     ended/paused, or that THIS request's page experiment resolved but did not track this time
+     (e.g. the visitor now gets the untracked control fallback) -- see
+     PostHogExposureTagging.BuildUnregisterKeys for why that second source replaces a companion
+     iteration-tracking super-property. Placed immediately after stardockPostHogReady and before every
+     other page-specific capture block below, so registration happens as early as this file can manage
+     -- before a FastSpring buy click can fire checkout_started. Computed only when !sdPreviewActive
+     (P1.5); under preview this renders nothing. data-cfasync is set unconditionally (P0 R1.2) regardless
+     of the site's current Rocket Loader state. -->
+
+
+
+<!-- PostHog: alias anonymous cookie to email_hash_<sha256> when the landing URL
+     carries ?eh= or ?ph_distinct_id= from a click.email tracked link. Runs BEFORE
+     the attribution capture below so any campaign_landed event lands on the
+     email_hash person rather than the anonymous cookie. Idempotent within a
+     browser session via sessionStorage; PostHog also rejects re-identify-with-
+     different-id, so a second link's eh on the same session is a no-op. -->
+<script>
+(function () {
+  function aliasFromEmailLink() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var eh = params.get('eh');
+      var phDistinctId = params.get('ph_distinct_id');
+
+      // Derive one from the other so either query shape works.
+      if (!phDistinctId && eh) phDistinctId = 'email_hash_' + eh;
+      if (!eh && phDistinctId && phDistinctId.indexOf('email_hash_') === 0) {
+        eh = phDistinctId.substring('email_hash_'.length);
+      }
+
+      if (!phDistinctId) return;
+
+      // Per-session dedupe. Alias is itself idempotent, but skipping the call on
+      // every page nav in the same session saves a queued PostHog event.
+      if (sessionStorage.getItem('ph_email_aliased')) return;
+      sessionStorage.setItem('ph_email_aliased', '1');
+
+      posthog.alias(phDistinctId);
+
+      // email_hash must land in BOTH buckets:
+      //  - register() puts it in the super-properties cache so /js/fastspring.js's
+      //    posthog.get_property('email_hash') returns it at checkout (the existing
+      //    campaign_landed block uses the same register-then-get pattern for job_id).
+      //  - setPersonProperties() sends it server-side so the PostHog person record
+      //    carries email_hash even for users who never log in via OIDC.
+      if (eh) {
+        posthog.register({ email_hash: eh });
+        posthog.setPersonProperties({ email_hash: eh });
+      }
+    } catch (e) {
+      if (window.console && console.warn) console.warn('PostHog email-link alias failed', e);
+    }
+  }
+
+  stardockPostHogReady(['alias', 'register', 'setPersonProperties'], aliasFromEmailLink);
+})();
+</script>
+
+<!-- PostHog: capture JobID + UTM attribution from URL on landing -->
+<script>
+(function () {
+  function captureAttribution() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var jobId   = params.get('j') || params.get('jobid');
+      var utmTerm = params.get('utm_term');
+
+      // Email system embeds JobID at the end of utm_term (e.g. "campaign-name-33025")
+      if (!jobId && utmTerm) {
+        var m = utmTerm.match(/(?:^|-)(\d{4,})$/);
+        if (m) jobId = m[1];
+      }
+
+      // Paid-ad click IDs (Google/Meta/Microsoft) + canonical campaign key. Without
+      // these, ad spend can't be reconciled to sessions/revenue (true ROAS link).
+      var gclid   = params.get('gclid');
+      var fbclid  = params.get('fbclid');
+      var msclkid = params.get('msclkid');
+      var utmId   = params.get('utm_id');
+
+      // First external referrer domain, alongside UTMs. Guard empty and same-origin
+      // so we never record our own hostname; a malformed referrer just omits it.
+      var referrerDomain = '';
+      try {
+        if (document.referrer) {
+          var refHost = new URL(document.referrer).hostname;
+          if (refHost && refHost !== window.location.hostname) referrerDomain = refHost;
+        }
+      } catch (e) { /* malformed referrer -> omit */ }
+
+      var props = {
+        job_id:          jobId,
+        utm_source:      params.get('utm_source'),
+        utm_medium:      params.get('utm_medium'),
+        utm_campaign:    params.get('utm_campaign'),
+        utm_term:        utmTerm,
+        utm_content:     params.get('utm_content'),
+        utm_id:          utmId,
+        gclid:           gclid,
+        fbclid:          fbclid,
+        msclkid:         msclkid,
+        landing_path:    window.location.pathname,
+        referrer_domain: referrerDomain
+      };
+
+      Object.keys(props).forEach(function (k) { if (!props[k]) delete props[k]; });
+
+      // Fire when we have any campaign signal: JobID, UTM source/campaign, OR a
+      // paid-ad click id (so pure paid-click landings with no UTMs still record).
+      if (!props.job_id && !props.utm_source && !props.utm_campaign &&
+          !props.gclid && !props.fbclid && !props.msclkid) return;
+
+      // Super properties â€” attached to every subsequent event automatically
+      posthog.register(props);
+
+      // Per-browser-session dedupe so refresh doesn't double-fire campaign_landed.
+      // Super properties are still re-registered above so attribution sticks across nav.
+      if (sessionStorage.getItem('ph_campaign_captured')) return;
+      sessionStorage.setItem('ph_campaign_captured', '1');
+
+      // $set so props become person properties too once identify happens
+      var eventProps = {};
+      Object.keys(props).forEach(function (k) { eventProps[k] = props[k]; });
+      eventProps['$set'] = props;
+      posthog.capture('campaign_landed', eventProps);
+    } catch (e) {
+      if (window.console && console.warn) console.warn('PostHog attribution capture failed', e);
+    }
+  }
+
+  stardockPostHogReady(['register', 'capture'], captureAttribution);
+})();
+</script>
+
+
+
+<!-- PostHog: register global super-property logged_in (every page) -->
+<script>
+stardockPostHogReady(['register'], function () {
+	try {
+		posthog.register({ logged_in: false });
+	} catch (e) {
+		if (window.console && console.warn) console.warn('PostHog logged_in super-property failed', e);
+	}
+});
+</script>
+
+<!-- PostHog: register 'product' super-property on product pages only (register-only; no event fired).
+     LEAKAGE NOTE: super-properties persist for the whole browser session, so a 'product'
+     registered on /products/fences would otherwise ride along onto later NON-product pages.
+     We re-derive the slug from the URL path on every page load and explicitly unregister it
+     whenever the current page is not a product page, keeping 'product' page-scoped. -->
+<script>
+stardockPostHogReady(['register'], function () {
+	try {
+		// First path segment under /products/ is the product slug
+		// (e.g. /products/start11/ -> "start11"). This script only renders on real
+		// Razor page requests, so the path here is always a rendered page, never an asset.
+		var m = window.location.pathname.match(/^\/products\/([^\/?#]+)/i);
+		var slug = m ? m[1].toLowerCase() : '';
+		if (slug) {
+			posthog.register({ product: slug });
+		} else if (typeof posthog.unregister === 'function') {
+			posthog.unregister('product');
+		}
+	} catch (e) {
+		if (window.console && console.warn) console.warn('PostHog product super-property failed', e);
+	}
+});
+</script>
+
+<!-- PostHog: reset identity on signout so the next user on this browser gets a fresh anonymous distinct_id -->
+<script>
+(function () {
+  // Exact-match selector targets the two canonical signout URLs rendered by the layouts
+  // (/signout-oidc in 7 _SiteLayout*/_CorpLayout templates, /accounts/logout.axd in _SiteLayout_Hub).
+  // Capture phase fires before navigation. Server-initiated logout (token expiry) is out of scope.
+  var SIGNOUT_SELECTOR = 'a[href="/signout-oidc"], a[href="/accounts/logout.axd"]';
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    if (!t.closest(SIGNOUT_SELECTOR)) return;
+    try {
+      // Clear the per-login one-shot(s) so the next login in this tab re-fires 'login'
+      // (see the account/auth funnel block below). Cleared here, not on reset(), because
+      // reset() only touches PostHog cookies.
+      for (var i = sessionStorage.length - 1; i >= 0; i--) {
+        var k = sessionStorage.key(i);
+        if (k && k.indexOf('ph_login_fired_') === 0) sessionStorage.removeItem(k);
+      }
+    } catch (e) { /* ignore */ }
+    try {
+      if (window.posthog && typeof posthog.reset === 'function') {
+        posthog.reset();
+      }
+    } catch (e) { /* never block logout */ }
+  }, true);
+})();
+</script>
+
+
+<script>
+(function () {
+  // OS from a download URL by file extension. Windows installers dominate; mac
+  // bundles use .dmg/.pkg. Returns '' when not determinable (key then omitted).
+  function phTrialOsFromUrl(url) {
+    try {
+      var u = (url || '').toLowerCase();
+      if (u.indexOf('.exe') >= 0 || u.indexOf('.msi') >= 0) return 'win';
+      if (u.indexOf('.dmg') >= 0 || u.indexOf('.pkg') >= 0) return 'mac';
+    } catch (e) { /* omit */ }
+    return '';
+  }
+
+  // Version-like token (e.g. 2.13, 1.05-j113) from a download URL. Best-effort; '' if none.
+  function phTrialVersionFromUrl(url) {
+    try {
+      var m = (url || '').match(/[_-]v?(\d+(?:[._]\d+){1,3}(?:-[a-z]?\d+)?)/i);
+      if (m) return m[1];
+    } catch (e) { /* omit */ }
+    return '';
+  }
+
+  // Product slug from /products/<slug> (mirrors the 'product' super-property derivation above).
+  function phProductSlug() {
+    try {
+      var m = window.location.pathname.match(/^\/products\/([^\/?#]+)/i);
+      return m ? m[1].toLowerCase() : '';
+    } catch (e) { return ''; }
+  }
+
+  function phGetProp(name) {
+    try { return (window.posthog && posthog.get_property) ? posthog.get_property(name) : null; }
+    catch (e) { return null; }
+  }
+
+  // ---- trial_download_started (delegated, capture phase; one per click) ----
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var link = t.closest('[data-trial-download]');
+      if (!link) return;
+      if (!window.posthog || typeof posthog.capture !== 'function') return;
+
+      var href = link.getAttribute('href') || '';
+      var props = {
+        product:     link.getAttribute('data-product') || phGetProp('product') || phProductSlug(),
+        version:     link.getAttribute('data-version') || phTrialVersionFromUrl(href),
+        os:          link.getAttribute('data-os') || phTrialOsFromUrl(href),
+        source_page: window.location.pathname
+      };
+      Object.keys(props).forEach(function (k) { if (!props[k]) delete props[k]; });
+
+      posthog.capture('trial_download_started', props);
+    } catch (e) {
+      if (window.console && console.warn) console.warn('PostHog trial_download_started failed', e);
+    }
+  }, true);
+
+  // ---- trial_download_completed (best-effort; only on the /download-trial serving page) ----
+  function phTrialCompleted() {
+    try {
+      if (!window.posthog || typeof posthog.capture !== 'function') return;
+      var timer = document.getElementById('download-timer');
+      if (!timer || !timer.getAttribute('data-download-url')) return;
+
+      var url = timer.getAttribute('data-download-url') || '';
+      var props = {
+        product:     (timer.getAttribute('data-product-name') || '').toLowerCase() || phGetProp('product') || phProductSlug(),
+        version:     phTrialVersionFromUrl(url),
+        os:          phTrialOsFromUrl(url),
+        source_page: window.location.pathname
+      };
+      Object.keys(props).forEach(function (k) { if (!props[k]) delete props[k]; });
+
+      posthog.capture('trial_download_completed', props);
+    } catch (e) {
+      if (window.console && console.warn) console.warn('PostHog trial_download_completed failed', e);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', phTrialCompleted);
+  } else {
+    phTrialCompleted();
+  }
+})();
+</script>
+
+
+<script>
+(function () {
+  document.addEventListener('click', function (ev) {
+    try {
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var a = t.closest('a[href]');
+      if (!a) return;
+
+      var href = a.getAttribute('href') || '';
+      // Ignore non-navigational hrefs (in-page anchors, javascript:, mailto/tel/sms).
+      if (!href || href.charAt(0) === '#' || /^(javascript:|mailto:|tel:|sms:)/i.test(href)) return;
+
+      // a.hostname resolves relative URLs against the current page; empty -> skip.
+      var host = a.hostname;
+      if (!host) return;
+      if (host === window.location.hostname) return; // internal link -> not outbound
+
+      if (!window.posthog || typeof posthog.capture !== 'function') return;
+      posthog.capture('outbound_click', { href: a.href, link_domain: host });
+    } catch (e) {
+      if (window.console && console.warn) console.warn('PostHog outbound_click failed', e);
+    }
+  }, true);
+})();
+</script>
+
+
+
+
+	</head>
+    <body><a href="https://www.stardock.com/cdn-cgi/content?id=pd0KltIt6MSLwfRWabFfpEAxCQsyjziI4PCb.UoFhRU-1795474300.6683602-1.2.1.1-gtV75hU33kKh26OOsTamSRH8wRBLkAxg5kcLtSbnkofkq3mSd20onJY4ckn.y2jr" aria-hidden="true" rel="nofollow noopener" style="display: none !important; visibility: hidden !important"></a>
+		<header>
+			<div class="container">
+				<input class="nav-trigger" id="nav-trigger" type="checkbox" />
+				<label for="nav-trigger">
+					<img alt="Menu" src="//cdn.stardock.us/web/hamburger-icon.svg" />
+				</label>
+				<a class="logo" href="/" title="Stardock Logo">
+					<img alt="Stardock Logo" src="//cdn.stardock.us/web/stardock-logo.svg" />
+				</a>
+				<nav>
+					<h2 class="offscreen">Stardock.com Navigation</h2>
+					<span class="dropdown 		active
+">
+						<a class="navlink" href="/products/">Software</a>
+                        <span class="submenu">
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/odnt/" style="background-image: url('//www.stardock.com/images/sd2017/odnt.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/odnt/"><strong>Object Desktop</strong></a>
+                                    Windows productivity Suite<br />
+                                    <a class="link" href="https://www.stardock.com/products/odnt">For Home</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/odnt/business/">For Business</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/start11/" style="background-image: url('//www.stardock.com/images/sd2017/start11.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/start11/"><strong>Start11</strong></a>
+                                    Customize Start Menu &amp; Taskbar<br />
+                                    <a class="link" href="https://www.stardock.com/products/start11/">For Home</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/start11/#business">For Business</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/fences/" style="background-image: url('//www.stardock.com/images/sd2017/fences5.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/fences/"><strong>Fences</strong></a>
+                                    Organize desktop apps &amp; files<br />
+                                    <a class="link" href="https://www.stardock.com/products/fences/">For Home</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/fences/#business">For Business</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/connectionexplorer/" style="background-image:url('//www.stardock.com/images/sd2017/connectionexplorer.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/connectionexplorer/"><strong>Connection Explorer</strong></a>
+                                    See every connection<br />
+                                    <a class="link" href="https://www.stardock.com/products/connectionexplorer/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about Connection Explorer</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/connectionexplorer/#purchase">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/multiplicity/" style="background-image: url('//www.stardock.com/images/sd2017/multiplicity.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/multiplicity/"><strong>Multiplicity</strong></a>
+                                    Control multiple PCs seamlessly<br />
+                                    <a class="link" href="https://www.stardock.com/products/multiplicity/">For Home</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/multiplicity/#comparison">For Business</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/groupy/" style="background-image: url('//www.stardock.com/images/sd2017/groupy2.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/groupy/"><strong>Groupy</strong></a>
+                                    Bring tabs to every app<br />
+                                    <a class="link" href="https://www.stardock.com/products/groupy/">For Home</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/groupy/#business">For Business</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/deskscapes/" style="background-image: url('//www.stardock.com/images/sd2017/deskscapes.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/deskscapes/"><strong>DeskScapes</strong></a>
+                                    Animated desktop backgrounds<br />
+                                    <a class="link" href="https://www.stardock.com/products/deskscapes/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about DeskScapes</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/deskscapes/#purchase">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/objectdock/" style="background-image:url('//www.stardock.com/images/sd2017/objectdock3.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/objectdock/"><strong>ObjectDock</strong></a>
+                                    Animated dock for shortcuts<br />
+                                    <a class="link" href="https://www.stardock.com/products/objectdock/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about ObjectDock</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/objectdock/#purchase">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/windowblinds/" style="background-image:url('//www.stardock.com/images/sd2017/wb11.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/windowblinds/"><strong>WindowBlinds</strong></a>
+                                    Personalize taskbar &amp; windows<br />
+                                    <a class="link" href="https://www.stardock.com/products/windowblinds/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about WindowBlinds</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/windowblinds/download">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/alttabby/" style="background-image:url('//www.stardock.com/images/sd2017/alttabby.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/alttabby/"><strong>AltTabby</strong></a>
+                                    Powerful task switching<br />
+                                    <a class="link" href="https://www.stardock.com/products/alttabby/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about AltTabby</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/alttabby/#purchase">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/snipanel/" style="background-image: url('//www.stardock.com/images/sd2017/snipanel.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/snipanel/"><strong>Snipanel</strong></a>
+                                    A better clipboard for every desktop<br />
+                                    <a class="link" href="https://www.stardock.com/products/snipanel/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about Snipanel</span></a>&nbsp;&nbsp;|&nbsp;&nbsp;<a class="link" href="https://www.stardock.com/products/snipanel/#purchase">Buy Now</a>
+                                </span>
+                            </span>
+                            <span class="submenuprod">
+                                <a href="https://www.stardock.com/products/" style="background-image:url('//www.stardock.com/images/sd2017/viewall.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.stardock.com/products/"><strong>View All Software Products</strong></a>
+                                    Explore our Windows software<br />
+                                    <a class="link" href="https://www.stardock.com/products/">Browse All Software</a>
+                                </span>
+                            </span>
+                            <span class="submenulong">
+                                <a href="https://www.clairvoyanceai.com/" style="background-image: url('/images/sd2017/clairvoyance.png')"></a>
+                                <span>
+                                    <a class="prodname" href="https://www.clairvoyanceai.com/"><strong>Clairvoyance</strong></a>
+                                    <span class="subtitle">NEW from Stardock</span>
+                                    <span class="mobile-subtitle">AI Staff for Everyone</span>
+                                    <span class="mobile-links"><a href="https://www.clairvoyanceai.com/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about Clairvoyance</span></a></span>
+                                </span>
+                                <span class="description">
+                                    <span class="desc-title">AI Staff for Everyone</span>
+                                    AI is the technology. Clairvoyance is the software that puts it to work.
+                                </span>
+                                <span class="actions">
+                                    <a class="btn" href="https://www.clairvoyanceai.com/">Learn More<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> about Clairvoyance</span></a>
+                                </span>
+                            </span>
+                            <!--<a href="https://www.stardock.com/products/">
+        <strong>View All Software Products</strong>
+        <span>Discover our productivity and customization tools.</span>
+    </a>
+    <a href="https://www.stardock.com/corporatesolutions/">
+        <strong>Corporate Software Solutions</strong>
+        <span>Increase productivity, design intelligent controls and reinforce branding with our enterprise products.</span>
+    </a>-->
+                        </span>
+					</span>
+					<span class="dropdown">
+						  <a class="navlink" href="/games/products">Games</a>
+                          <span class="submenu">
+                              <a href="https://www.galciv4.com/" style="background-image:url('/images/sd2017/gc4.png')">
+                                  <strong>Galactic Civilizations</strong>
+                                  <span>Discover new adventures and rule the galaxy your way in this 4X space strategy game.</span>
+                              </a>
+							  <a href="https://www.sinsofasolarempire2.com/" style="background-image:url('/images/sd2017/sins2.png')">
+                                  <strong>Sins of a Solar Empire II</strong>
+                                  <span>Battle for galactic dominance in this real-time 4X strategy game with unrivaled scale!</span>
+                              </a>
+							  <a href="https://www.starcontrol.com/" style="background-image:url('/images/sd2017/sc.png')">
+                                  <strong>Star Control</strong>
+                                  <span>Command Earth's first interstellar starship to save the planet from hostile alien empires.</span>
+                              </a>
+							  <a href="https://www.elementalgame.com/" style="background-image:url('/images/sd2017/ele.png')">
+								  <strong>Elemental: Reforged</strong>
+								  <span>Create a character and lead your civilization in this reimagined remaster of the epic, turn-based fantasy strategy game.</span>
+							  </a>
+							  <a href="https://www.ashesofthesingularity.com/" style="background-image:url('/images/sd2017/ashes2.png')">
+                                  <strong>Ashes of the Singularity II</strong>
+                                  <span>Command vast armies and seize control of the solar system in this massive RTS game set in a post-human world.</span>
+                              </a>
+                              <a href="https://www.offworldgame.com/" style="background-image:url('/images/sd2017/otc.png')">
+                                  <strong>Offworld Trading Company</strong>
+                                  <span>Mars has been colonized, and Earth's corporate titans fight to dominate this new market.</span>
+                              </a>
+                              <a href="/games/products">
+                                  <strong>All Games</strong>
+                                  <span>Check out our complete catalog of award-winning games.</span>
+                              </a>
+                              <a href="/games/">
+                                  <strong>Community</strong>
+                                  <span>Stay up-to-date with game news and dev journals.</span>
+                              </a>
+                              <a href="https://www.stardock.com/publishing/">
+                                  <strong>Publishing</strong>
+                                  <span>You focus on the game. We handle everything else.</span>
+                              </a>
+                              <a href="/metaverse/" style="display:none;">
+                                  <strong>Metaverse</strong>
+                                  <span>See how you rank against other players in your favorite games.</span>
+                              </a>
+                              <a href="/wikis/" style="display:none;">
+                                  <strong>Wikis</strong>
+                                  <span>Immerse yourself in game lore, tutorials, and more.</span>
+                              </a>
+                          </span>
+					</span>
+					<span class="dropdown ">
+						<a class="navlink" href="/games/">Community</a>
+						<span class="submenu2">
+							<a href="https://forums.stardock.com/forum/175">
+								Software
+							</a>
+							<a href="https://forums.stardock.net/forum/171">
+								Games
+							</a>
+							<a href="https://discord.gg/stardock">
+								Discord
+							</a>
+							<a href="https://www.stardock.com/wikis/">
+								Wikis
+							</a>
+							<a href="https://www.wincustomize.com/">
+								WinCustomize
+							</a>
+						</span>
+					</span>
+					<!--<span class=""><a href="/forums/">Forums</a></span>-->
+					<span class="dropdown ">
+						<a class="navlink" href="/news/">News</a>
+						<span class="submenu3">
+							<a href="https://store.steampowered.com/news/app/1575940/view/677389771217044543">v2.2 &quot;Ares Ascendant&quot; Update Now Available</a><a href="https://www.stardock.com/news/542914">Stardock Releases Fences 7</a><a href="https://store.steampowered.com/news/app/1357210/view/707788068587831876">v4.3 Update Now Available for Galactic Civilizations IV</a><a href="https://www.stardock.com/news/542868">Adding Widgets to the Start Menu with Start11 v3</a><a href="https://store.steampowered.com/news/app/3499790/view/715667827053304176">Humanity Fights Back: Ashes of the Singularity II Is Available Now</a> 
+							<a href="/news/">All News &gt;</a>
+						</span>
+					</span>
+					<span class="dropdown ">
+						<a class="navlink" href="/blog/">Blog</a>
+						<span class="submenu3">
+							<a href="https://www.stardock.com/blog/542956">How to Keep Your Desktop Private While Screen Sharing</a><a href="https://www.stardock.com/blog/542914">Stardock Releases Fences 7</a><a href="https://store.steampowered.com/news/app/3345260/view/677388608747864411">Dev Journal #3: Building a Dying Empire</a><a href="https://www.stardock.com/blog/542766">Stardock Announces Start11 v3</a> 
+							<a href="/blog/">All Blogs &gt;</a>
+						</span>
+					</span>
+					<span class=""><a href="/support/">Support</a></span>
+					<span class="mobileonly"><a href="https://forums.stardock.com/">Forums</a></span>
+				</nav>
+		
+				<div class="icons">
+						<a href="/signin-oidc" title="Login"><img alt="Account" src="/games/images/nav/user.svg" /></a>
+
+					<a href="#" id="cart-trigger" title="Shopping Cart" data-fsc-action="ViewCart"><img alt="Cart" src="/games/images/nav/shopping_cart.svg" /><span></span></a>
+					<div class="menu" id="cart-menu"></div>
+
+					<a href="//www.stardock.com/search" id="search-trigger" title="Search Stardock"><img alt="Search" src="/games/images/nav/magnifying_glass.svg" /></a>
+					<div class="menu" id="search-form">
+						<input id="search-text" placeholder="Looking for something?" type="text" />
+						<button type="button">Search</button>
+					</div>
+				</div>
+			</div>
+			<div class="prod-nav">
+				<div class="contain">
+					<nav>
+						<p class="prodname">Stardock Start11</p>
+						<p class="partnerproduct">Start11</p>
+					</nav>
+					<div class="buttons">
+						<span>
+							<a class="trial" href="./download-trial">Free Trial</a>
+						</span>
+						<span>
+							<a class="buy" id="prodnavbuy" href="./download">Get it Now</a>
+						</span>
+					</div>
+				</div>
+			</div>
+		</header>
+
+		<div class="body">
+			
+
+
+
+<div class="wrapper">
+		<nav class="sectional">
+			<h2 class="offscreen">Start11 Page Navigation</h2>
+			<a class="active" href="./">Start11</a>
+			<a href="./download">Download</a>
+		</nav>
+
+	
+
+
+
+
+<main class="product purchase download start11" itemscope itemtype="https://schema.org/SoftwareApplication">
+    	<span itemprop="publisher" itemscope itemtype="http://schema.org/Organization" itemref="stardock_organization"></span>
+	<meta itemprop="applicationCategory" content="Desktop Enhancements" />
+		<meta itemprop="applicationSubCategory" content="Desktop Customization" />
+		<meta itemprop="applicationSuite" content="Object Desktop" />
+	<meta itemprop="audience" content="Information Technology" />
+	<meta itemprop="brand" content="Stardock" />
+	<meta itemprop="name" content="Start11" />
+	<link itemprop="url" href="/products/start11/" />
+	<span itemprop="offers" itemscope itemtype="http://schema.org/Offer">
+		<link itemprop="url" href="/products/start11/" />
+		<meta itemprop="name" content="Start11" />
+		<link itemprop="availability" href="https://schema.org/InStock" />
+		<meta itemprop="productID" content="ESD-SDS-W6135" />
+		<link itemprop="condition" href="https://schema.org/NewCondition" />		
+		<meta itemprop="priceCurrency" content="USD" />
+		<meta itemprop="price" />
+	</span>
+
+
+    <aside id="topdesc">
+		<div class="title">
+			<img alt="Start11" class="icon" src="images/top/s11-v3-icon-version.png" width="100"/>
+			<h1>Start11<sup style="font-size:.5em">&trade;</sup> v3 Beta</h1>
+		</div>
+		<h2>The Industry's Most Advanced Start Menu</h2>
+		<div class="buttons">
+			<a class="button blue buy-button" href="/products/start11/download-trial">
+				<span class="btntext" style="display:flex; justify-content:center;">Try Free</span>
+				<span class="btnicon blue">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+					  <path d="M1.5 14a.5.5 0 0 0 0 1v-1zm13 1a.5.5 0 0 0 0-1v1zm-13 0h13v-1h-13v1z"/>
+					  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+					</svg>
+				</span>
+			</a>
+			<a class="button green buy-button" href="#purchase" onclick="openPanel(event, 'consumer')">
+				<span class="btntext" style="display:flex; justify-content:center;">Get it Now</span>
+				<span class="btnicon green">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+					  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+					</svg>
+				</span>
+			</a>
+		</div>
+		
+		<div class="carousel">
+			<div class="device-wrapper">
+				<div class="device device2">
+					<div class="screen">
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_1-480.avif 480w, images/top/screen/v3/Hero_1-960.avif 960w, images/top/screen/v3/Hero_1-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_1-480.webp 480w, images/top/screen/v3/Hero_1-960.webp 960w, images/top/screen/v3/Hero_1-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_1-1920.jpg"
+            srcset="images/top/screen/v3/Hero_1-480.jpg 480w, images/top/screen/v3/Hero_1-960.jpg 960w, images/top/screen/v3/Hero_1-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Taskbar Islands and Widgets"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_2-480.avif 480w, images/top/screen/v3/Hero_2-960.avif 960w, images/top/screen/v3/Hero_2-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_2-480.webp 480w, images/top/screen/v3/Hero_2-960.webp 960w, images/top/screen/v3/Hero_2-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_2-1920.jpg"
+            srcset="images/top/screen/v3/Hero_2-480.jpg 480w, images/top/screen/v3/Hero_2-960.jpg 960w, images/top/screen/v3/Hero_2-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Downloads Toolbar Expanded"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_3-480.avif 480w, images/top/screen/v3/Hero_3-960.avif 960w, images/top/screen/v3/Hero_3-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_3-480.webp 480w, images/top/screen/v3/Hero_3-960.webp 960w, images/top/screen/v3/Hero_3-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_3-1920.jpg"
+            srcset="images/top/screen/v3/Hero_3-480.jpg 480w, images/top/screen/v3/Hero_3-960.jpg 960w, images/top/screen/v3/Hero_3-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Taskbar Application Groups"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_4-480.avif 480w, images/top/screen/v3/Hero_4-960.avif 960w, images/top/screen/v3/Hero_4-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_4-480.webp 480w, images/top/screen/v3/Hero_4-960.webp 960w, images/top/screen/v3/Hero_4-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_4-1920.jpg"
+            srcset="images/top/screen/v3/Hero_4-480.jpg 480w, images/top/screen/v3/Hero_4-960.jpg 960w, images/top/screen/v3/Hero_4-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Taskbar + Button Expanded"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_5-480.avif 480w, images/top/screen/v3/Hero_5-960.avif 960w, images/top/screen/v3/Hero_5-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_5-480.webp 480w, images/top/screen/v3/Hero_5-960.webp 960w, images/top/screen/v3/Hero_5-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_5-1920.jpg"
+            srcset="images/top/screen/v3/Hero_5-480.jpg 480w, images/top/screen/v3/Hero_5-960.jpg 960w, images/top/screen/v3/Hero_5-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Start Menu Sharing Gallery"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_6-480.avif 480w, images/top/screen/v3/Hero_6-960.avif 960w, images/top/screen/v3/Hero_6-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_6-480.webp 480w, images/top/screen/v3/Hero_6-960.webp 960w, images/top/screen/v3/Hero_6-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_6-1920.jpg"
+            srcset="images/top/screen/v3/Hero_6-480.jpg 480w, images/top/screen/v3/Hero_6-960.jpg 960w, images/top/screen/v3/Hero_6-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Start11"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_7-480.avif 480w, images/top/screen/v3/Hero_7-960.avif 960w, images/top/screen/v3/Hero_7-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_7-480.webp 480w, images/top/screen/v3/Hero_7-960.webp 960w, images/top/screen/v3/Hero_7-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_7-1920.jpg"
+            srcset="images/top/screen/v3/Hero_7-480.jpg 480w, images/top/screen/v3/Hero_7-960.jpg 960w, images/top/screen/v3/Hero_7-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Start11"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_8-480.avif 480w, images/top/screen/v3/Hero_8-960.avif 960w, images/top/screen/v3/Hero_8-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_8-480.webp 480w, images/top/screen/v3/Hero_8-960.webp 960w, images/top/screen/v3/Hero_8-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_8-1920.jpg"
+            srcset="images/top/screen/v3/Hero_8-480.jpg 480w, images/top/screen/v3/Hero_8-960.jpg 960w, images/top/screen/v3/Hero_8-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Start11"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+						<div>    <picture>
+        <source 
+            srcset="images/top/screen/v3/Hero_9-480.avif 480w, images/top/screen/v3/Hero_9-960.avif 960w, images/top/screen/v3/Hero_9-1920.avif 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/avif">
+        <source 
+            srcset="images/top/screen/v3/Hero_9-480.webp 480w, images/top/screen/v3/Hero_9-960.webp 960w, images/top/screen/v3/Hero_9-1920.webp 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            type="image/webp">
+        <img 
+            src="images/top/screen/v3/Hero_9-1920.jpg"
+            srcset="images/top/screen/v3/Hero_9-480.jpg 480w, images/top/screen/v3/Hero_9-960.jpg 960w, images/top/screen/v3/Hero_9-1920.jpg 1920w"
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            alt="Start11"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</aside>
+	
+	<section class="review">
+		<div class="imgsplit reviewsection">
+			<div class="reviewitem">
+				<div class="reviewer">
+					    <picture>
+        <source srcset="images/reviews/techradar.webp" type="image/webp">
+        <img 
+            src="images/reviews/techradar.png" 
+            alt="TechRadar icon" 
+            class="icon"
+            width="72"
+            height="72"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+					<p class="name">TechRadar</p>
+				</div>
+				<p>"If you've been wishing for Microsoft to fix the Start menu in Windows 11, Stardock has come to the rescue with Start11."</p>
+			</div>
+			<div class="reviewitem">
+				<div class="reviewer">
+					    <picture>
+        <source srcset="images/reviews/pcworld.webp" type="image/webp">
+        <img 
+            src="images/reviews/pcworld.png" 
+            alt="PCWorld icon" 
+            class="icon"
+            width="72"
+            height="72"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+					<p class="name">PCWorld</p>
+				</div>
+				<p>"Start11 solves Windows 11's worst Start menu and taskbar sins."</p>
+			</div>
+			<div class="reviewitem">
+				<div class="reviewer">
+					    <picture>
+        <source srcset="images/reviews/htg.webp" type="image/webp">
+        <img 
+            src="images/reviews/htg.png" 
+            alt="How-To Geek icon" 
+            class="icon"
+            width="72"
+            height="72"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+					<p class="name">How-To Geek</p>
+				</div>
+				<p>"Arguably the most incredible feature of Start11 is the ability to change the Windows 10 start menu to one that looks almost identical to Windows 11's."</p>
+			</div>
+		</div>
+	</section>
+	
+	<section class="wrapper">
+		
+		<div class="tabs"  id="panelNav">
+			<button class="tablinks consumer" onclick="openPanel(event, 'consumer')" id="consumerTab" data-ph-edition="consumer"><span class="icon"></span>Start11 for Home</button>
+			<button class="tablinks business" onclick="openPanel(event, 'business')" id="businessTab" data-ph-edition="business"><span class="icon"></span>Start11 for Business</button>
+		</div>
+		
+		<div class="panels" id="panels">
+			<!-- CONSUMER SECTION BEGINS -->
+			<div class="panel tabcontent" id="consumer">
+				<!-- CONSUMER FEATURES BEGINS -->
+				<div class="features">
+					<div class="imgsplit">
+						<div>
+							<h2>Make your Start menu<span class="mobileonly"> a personalized experience.</span></h2>
+							<h2 class="blue">a personalized experience.</h2>
+                            <p class="desc">Choose from multiple Start menu styles and customize the colors, layout, icons, and more to create a Windows desktop that feels like yours.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/f590_icon_paper_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Personalized to your preferences</h3>
+                                        <p>Customize your Start menu with layouts, sections, tabs, icons, and other options that fit how you work.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/e115_icon_gear_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Customizable from top to bottom</h3>
+                                        <p>Adjust colors, transparency, spacing, alignment, and icon sizes to create your preferred experience.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<a class="lsb-preview" data-lsb-group="gallery2" data-lsb-download-link="images/features/s11-features1-2x.png" href="images/features/s11-features1-2x.png">    <picture>
+        <source 
+            srcset="images/features/s11-features1-620.avif 620w, images/features/s11-features1-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/s11-features1-620.webp 620w, images/features/s11-features1-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/s11-features1-1240.jpg"
+            srcset="images/features/s11-features1-620.jpg 620w, images/features/s11-features1-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Start11 personalization options"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+					</div>
+					<div class="imgsplit">
+						<a class="lsb-preview" data-lsb-group="gallery2" data-lsb-download-link="images/features/v3/Widgets-2x.png" href="images/features/v3/Widgets-2x.png">    <picture>
+        <source 
+            srcset="images/features/v3/Widgets-620.avif 620w, images/features/v3/Widgets-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/v3/Widgets-620.webp 620w, images/features/v3/Widgets-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/v3/Widgets-1240.jpg"
+            srcset="images/features/v3/Widgets-620.jpg 620w, images/features/v3/Widgets-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Put widgets to work in your Start menu"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+						<div>
+                            <h2>Put widgets to work<span class="mobileonly"> in your Start menu.</span></h2>
+                            <h2 class="blue">in your Start menu.</h2>
+                            <p class="desc">Bring useful information and everyday tools directly into your Start menu with interactive widgets that are always close at hand.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/icon_organize_grey.svg" height="30" width="30" /></div>
+									<div>
+                                        <h3>Everyday information at a glance</h3>
+                                        <p>See calendar events, email, notes, reminders, clocks, and more without opening another application.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/icon_monitor_star_grey.svg" height="30" width="30" /></div>
+									<div>
+                                        <h3>Browse for styles</h3>
+                                        <p>Use the integrated gallery to browse styles curated by Stardock or explore what the community has created.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="imgsplit">
+						<div>
+							<h2>Take complete control<span class="mobileonly"> with enhanced search and style.</span></h2>
+                            <h2 class="blue">with enhanced search and style.</h2>
+                            <p class="desc">Improve your search experience with no distractions and customize your Start layout with our community gallery.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/f78b_icon_magnify_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Customized search experience</h3>
+										<p>Your most frequently used content appears higher in the results and supports deep integration with the Everything search engine.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/e75b_icon_taskbar_grey.svg" height="30" width="30" /></div>
+									<div>
+                                        <h3>Give the taskbar a modern look</h3>
+                                        <p>Taskbar Islands create a rounded, dock-like appearance that works with centered or left-aligned Start buttons.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<a class="lsb-preview" data-lsb-group="gallery2" data-lsb-download-link="images/features/v3/Control-2x.png" href="images/features/v3/Control-2x.png">    <picture>
+        <source 
+            srcset="images/features/v3/Control-620.avif 620w, images/features/v3/Control-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/v3/Control-620.webp 620w, images/features/v3/Control-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/v3/Control-1240.jpg"
+            srcset="images/features/v3/Control-620.jpg 620w, images/features/v3/Control-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Take complete control with enhanced search and style"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+					</div>
+				</div>
+				<!-- CONSUMER FEATURES ENDS -->
+
+				<!-- CONSUMER USES BEGINS -->
+				<section class="subwrapper">
+					<h2>How Start11 is Used</h2>
+					<article class="ootb-tabcordion" id="consumeruses">
+						<div class="tabs ootb-tabcordion--tabs" role="tablist" aria-label="TabCordion"><button class="tab tablinks-accordian is-active" role="tab" aria-selected="true" aria-controls="tab1-tab" id="tab1"><span class="arrow"></span>&nbsp;&nbsp;Design</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="tab2-tab" id="tab2" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Productivity</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="tab3-tab" id="tab3" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Organization</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="tab4-tab" id="tab4" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Everyday Access</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="tab5-tab" id="tab5" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Personalization</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="tab6-tab" id="tab6" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Control</button></div>
+					
+						<div class="panels">
+							<section id="tab1-tab" class="ootb-tabcordion--entry is-active" data-title="Design" tabindex="0" role="tabpanel" aria-labelledby="tab1">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>A Desktop That Looks the Way You Want</h3>
+                                                    <p>Start11 makes it easy to create a personalized Windows experience, from the Start menu itself to the appearance of your taskbar.</p>
+													<ul>
+                                                        <li>Choose from multiple Start menu styles and customize their layouts.</li>
+                                                        <li>Adjust colors, transparency, spacing, icon sizing, and alignment.</li>
+                                                        <li>Give the taskbar a rounded dock-like look with Taskbar Islands.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Design-2x.png" href="images/uses/v3/beta/Design-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Design-480.avif 480w, images/uses/v3/beta/Design-960.avif 960w, images/uses/v3/beta/Design-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Design-480.webp 480w, images/uses/v3/beta/Design-960.webp 960w, images/uses/v3/beta/Design-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Design-960.jpg"
+            srcset="images/uses/v3/beta/Design-480.jpg 480w, images/uses/v3/beta/Design-960.jpg 960w, images/uses/v3/beta/Design-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Design"
+            width="480"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="tab2-tab" class="ootb-tabcordion--entry" data-title="Productivity" tabindex="-1" role="tabpanel" aria-labelledby="tab2">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>Get More Done from the Start Menu</h3>
+                                                    <p>Put the information and tools you use most where you can reach them quickly. Start11 v3 makes the Start menu useful throughout the day.</p>
+													<ul>
+                                                        <li>See calendar appointments, reminders, and recent files using widgets.</li>
+                                                        <li>Access notes, email, and a calculator directly inside the Start menu.</li>
+                                                        <li>Check system performance or follow news through live widgets.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Productivity-2x.png" href="images/uses/v3/beta/Productivity-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Productivity-480.avif 480w, images/uses/v3/beta/Productivity-960.avif 960w, images/uses/v3/beta/Productivity-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Productivity-480.webp 480w, images/uses/v3/beta/Productivity-960.webp 960w, images/uses/v3/beta/Productivity-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Productivity-960.jpg"
+            srcset="images/uses/v3/beta/Productivity-480.jpg 480w, images/uses/v3/beta/Productivity-960.jpg 960w, images/uses/v3/beta/Productivity-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Productivity"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="tab3-tab" class="ootb-tabcordion--entry" data-title="Organization" tabindex="-1" role="tabpanel" aria-labelledby="tab3">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>A Taskbar Built Around Your Workflow</h3>
+                                                    <p>Bring order to your taskbar without hiding the tools you need. Organize related apps and make frequently used workspaces easier to launch.</p>
+													<ul>
+                                                        <li>Group related taskbar apps by holding Alt and dragging them together.</li>
+                                                        <li>Pin groups as workspaces and launch multiple applications with one click.</li>
+                                                        <li>Use separators and toolbars to keep apps, files, and folders organized.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Organization-2x.png" href="images/uses/v3/beta/Organization-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Organization-480.avif 480w, images/uses/v3/beta/Organization-960.avif 960w, images/uses/v3/beta/Organization-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Organization-480.webp 480w, images/uses/v3/beta/Organization-960.webp 960w, images/uses/v3/beta/Organization-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Organization-960.jpg"
+            srcset="images/uses/v3/beta/Organization-480.jpg 480w, images/uses/v3/beta/Organization-960.jpg 960w, images/uses/v3/beta/Organization-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Organization"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="tab4-tab" class="ootb-tabcordion--entry" data-title="Everyday Access" tabindex="-1" role="tabpanel" aria-labelledby="tab4">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>The Apps You Need, Within Reach</h3>
+                                                    <p>Find recent apps and overflow items quickly from a single place on your taskbar, even when space is limited.</p>
+													<ul>
+                                                        <li>Reopen recently closed applications from the new More button.</li>
+                                                        <li>Access taskbar overflow applications and hidden windows.</li>
+                                                        <li>Add toolbars that give you direct access to files and folders.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Everyday-access-2x.png" href="images/uses/v3/beta/Everyday-access-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Everyday-access-480.avif 480w, images/uses/v3/beta/Everyday-access-960.avif 960w, images/uses/v3/beta/Everyday-access-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Everyday-access-480.webp 480w, images/uses/v3/beta/Everyday-access-960.webp 960w, images/uses/v3/beta/Everyday-access-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Everyday-access-960.jpg"
+            srcset="images/uses/v3/beta/Everyday-access-480.jpg 480w, images/uses/v3/beta/Everyday-access-960.jpg 960w, images/uses/v3/beta/Everyday-access-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Everyday access"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="tab5-tab" class="ootb-tabcordion--entry" data-title="Personalization" tabindex="-1" role="tabpanel" aria-labelledby="tab5">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>Share a Start Menu That’s Yours</h3>
+                                                    <p>Your ideal Start menu can be a starting point for someone else. Start11 v3 makes it easy to share layouts and discover new ones.</p>
+													<ul>
+                                                        <li>Share the Start menu layout you created with others.</li>
+                                                        <li>Explore a gallery of designs from the Start11 community.</li>
+                                                        <li>Find inspiration for new layouts without leaving the application.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Personalization-2x.png" href="images/uses/v3/beta/Personalization-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Personalization-480.avif 480w, images/uses/v3/beta/Personalization-960.avif 960w, images/uses/v3/beta/Personalization-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Personalization-480.webp 480w, images/uses/v3/beta/Personalization-960.webp 960w, images/uses/v3/beta/Personalization-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Personalization-960.jpg"
+            srcset="images/uses/v3/beta/Personalization-480.jpg 480w, images/uses/v3/beta/Personalization-960.jpg 960w, images/uses/v3/beta/Personalization-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Personalization"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="tab6-tab" class="ootb-tabcordion--entry" data-title="Control" tabindex="-1" role="tabpanel" aria-labelledby="tab6">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+                                                    <h3>More Control Over Your Windows Desktop</h3>
+                                                    <p>Start11 gives you options to tailor how Windows looks and behaves, from familiar Start menu functionality to the tools available on the taskbar.</p>
+													<ul>
+                                                        <li>Customize Start menu sections and the way applications are displayed.</li>
+                                                        <li>Use the existing improved search experience, including Everything integration.</li>
+                                                        <li>Choose taskbar organization and presentation options that fit your workflow.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery3" data-lsb-download-link="images/uses/v3/beta/Control-2x.png" href="images/uses/v3/beta/Control-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v3/beta/Control-480.avif 480w, images/uses/v3/beta/Control-960.avif 960w, images/uses/v3/beta/Control-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v3/beta/Control-480.webp 480w, images/uses/v3/beta/Control-960.webp 960w, images/uses/v3/beta/Control-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v3/beta/Control-960.jpg"
+            srcset="images/uses/v3/beta/Control-480.jpg 480w, images/uses/v3/beta/Control-960.jpg 960w, images/uses/v3/beta/Control-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Control"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+						</div>
+					</article>
+				</section>
+				<!-- CONSUMER USES ENDS -->
+				
+				<section class="clients" id="clients">
+					<div class="wrap logowrap">
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_banyan.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_banyan.png" 
+            alt="Banyan Air" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_cisco.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_cisco.png" 
+            alt="Cisco Systems, Inc." 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_kingston.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_kingston.png" 
+            alt="Kingston Technology" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_mckinsey.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_mckinsey.png" 
+            alt="McKinsey &amp; Company" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_penncredit.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_penncredit.png" 
+            alt="Penn Credit" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_prometrika.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_prometrika.png" 
+            alt="Prometrika" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_thestandard.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_thestandard.png" 
+            alt="The Standard" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_upsstore.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_upsstore.png" 
+            alt="The UPS Store" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+					</div>
+				</section>
+				
+				<!-- Toggle Switch -->
+				<section class="togglesection"  id="purchase">
+					<div class="toggle-container">
+						<div class="toggle-labels">
+							<span class="toggle-label-home active" id="homeLabel">For Home</span>
+							<span class="toggle-label-business" id="businessLabel">For Business</span>
+						</div>
+						<label class="toggle-switch">
+							<input type="checkbox" id="tabToggle">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</section>
+				
+				<!-- CONSUMER PURCHASE BEGINS -->
+				<div class="consumerpurchase" id="consumerPricing" data-ph-pricing>
+					<ul class="purchase_options">
+						<li>
+							<div class="top"></div>
+							<header>
+								<h2>ANNUAL</h2>
+							</header>
+							<span class="pricing">
+								<span class="strike" data-fsc-item-path="start-spf-5pack-subscription" data-fsc-item-price data-fsc-discountdisplay></span>
+								<span data-fsc-item-path="start-spf-5pack-subscription" data-fsc-item-unitprice></span>
+							</span>
+							<p class="callout">5 Active Installs</p>
+							<a class="button green buy-button fsc" data-fsc-item-path-value="start-spf-5pack-subscription" href="#">
+								<span class="btntext" style="display:flex; justify-content:center;">Get it Now</span>
+								<span class="btnicon green">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+									  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+									</svg>
+								</span>
+							</a>
+							<div class="trial">
+								<a class="fsc" data-fsc-item-path-value="start-spf-subscription" href="#" data-fsc-action="Reset">Need a single license?</a>
+								<!--<a class="trial fsc" data-fsc-item-path-value="start-spf-subscription" href="#">Need a single license?</a>-->
+							</div>
+							<div class="body">
+								<p>The premier Windows 10 and 11 Start Menu replacement that makes Windows more personal and productive.</p>
+								<ul>
+									<li><b>Licence supports Start11 v2 and v3 Beta</b></li>
+									<li>Support for 5 simultaneous activations</li>
+									<li>Single Key activation for ease of installation</li>
+									<li>Languages included: English, French, German, Korean, Portuguese-Brazil, Simplified Chinese, Spanish, Russian, and Traditional Chinese</li>
+									<li>30 days of support</li>
+                                    <li>System Requirements: Windows 10/11</li>
+								</ul>
+							</div>
+							<div class="body bottom">
+								<a class="trial upgradecheck_popup" href="#" itemprop="downloadUrl" data-fsc-item-path="start-spf-subscription-upgrade">Upgrade</a>
+								<a class="button blue buy-button" href="/products/start11/download-trial">
+									<span class="btntext" style="display:flex; justify-content:center;">Try Free</span>
+									<span class="btnicon blue">
+										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+										  <path d="M1.5 14a.5.5 0 0 0 0 1v-1zm13 1a.5.5 0 0 0 0-1v1zm-13 0h13v-1h-13v1z"/>
+										  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+										</svg>
+									</span>
+								</a>
+							</div>
+						</li>
+						<li id="multidevice">
+							<div class="top"></div>
+							<header>
+								<h2>PERMANENT</h2>
+							</header>
+							<span class="pricing">
+								<span class="strike" data-fsc-item-path="start11-v3-5-pack" data-fsc-item-price data-fsc-discountdisplay></span>
+								<span data-fsc-item-path="start11-v3-5-pack" data-fsc-item-unitprice></span>
+							</span>
+							<p class="callout">5 Active Installs</p>
+							<a class="button green buy-button fsc" data-fsc-item-path-value="start11-v3-5-pack" href="#">
+								<span class="btntext" style="display:flex; justify-content:center;">Get it Now</span>
+								<span class="btnicon green">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+									  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+									</svg>
+								</span>
+							</a>
+                            <div class="trial">
+                                <a class="fsc" data-fsc-item-path-value="start11-v3" href="#" data-fsc-action="Reset">Need a single license?</a>
+                            </div>
+							<div class="body">
+								<p>The premier Windows 10 and 11 Start Menu replacement that makes Windows more personal and productive.</p>
+								<ul>
+									<li>Includes Updates for Start11 v3</li>
+									<li>Support for 5 simultaneous activations</li>
+									<li>Single Key activation for ease of installation</li>
+									<li>Languages included: English, French, German, Korean, Portuguese-Brazil, Simplified Chinese, Spanish, Russian, and Traditional Chinese</li>
+									<li>30 days of support</li>
+                                    <li>System Requirements: Windows 10/11</li>
+								</ul>
+							</div>
+							<div class="body bottom">
+								<a class="trial upgrade_5pack_check_popup" href="#" itemprop="downloadUrl" data-fsc-item-path="start11-v3-upgrade">Upgrade</a>
+								<a class="button blue buy-button" href="/products/start11/download-trial">
+									<span class="btntext" style="display:flex; justify-content:center;">Try Free</span>
+									<span class="btnicon blue">
+										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-download" viewBox="0 0 16 16">
+										  <path d="M1.5 14a.5.5 0 0 0 0 1v-1zm13 1a.5.5 0 0 0 0-1v1zm-13 0h13v-1h-13v1z"/>
+										  <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+										</svg>
+									</span>
+								</a>
+							</div>
+						</li>
+						<li>
+							<div class="top">
+								<div class="flag">BEST VALUE</div>
+							</div>
+							<header>
+								<h2>OBJECT DESKTOP</h2>
+							</header>
+							<span class="pricing"><span class="strike" data-fsc-item-path="object-desktop-subscription" data-fsc-item-price data-fsc-discountdisplay></span><span data-fsc-item-path="object-desktop-subscription" data-fsc-item-unitprice></span></span>
+							<p class="callout">1 Year Subscription</p>
+							<a class="button green buy-button fsc" data-fsc-item-path-value="object-desktop-subscription" href="#">
+								<span class="btntext" style="display:flex; justify-content:center;">Get it Now</span>
+								<span class="btnicon green">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-cart" viewBox="0 0 16 16">
+									  <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+									</svg>
+								</span>
+							</a>
+							<div class="trial">&nbsp;</div>
+							<div class="body">
+								<p>Object Desktop is a powerful suite of desktop enhancements that transforms your Windows experience. It's like getting the next version of Windows today.</p>
+								<p>Ideal for users who want access to our best software, with multiple activations, all for one low price.</p>
+                                <ul>
+                                    <li>Up to 5 active installs</li>
+                                    <li>Manage devices with your Stardock account</li>
+                                    <li>Early access to new software</li>
+                                    <li>Early access to updates</li>
+                                    <li>Clairvoyance Plus Access</li>
+                                    <li>Support for ARM devices</li>
+                                    <li>1 year of support</li>
+                                    <li>Designed for Windows 10 and Windows 11</li>
+                                    <li>Includes Object Desktop Manager for easy installation</li>
+                                    <li><a href="https://www.stardock.com/products/odnt/">More than a dozen apps included</a></li>
+                                </ul>
+							</div>
+							<div class="body bottom">
+								<div class="icons odnt">
+									<img loading="lazy" width="93" height="93" alt="Start11" data-tooltip="Start11: Customize the Start Menu and Taskbar in Windows 10/11." src="/about/images/sdimages/softlogos/S11v2.png" />
+									<img loading="lazy" width="93" height="93" alt="Fences" data-tooltip="Fences: Automatically organize your desktop apps, files, and folders on Windows 10 and 11." src="/about/images/sdimages/softlogos/fen5.png"/>
+									<img loading="lazy" width="92" height="92" alt="WindowBlinds" data-tooltip="WindowBlinds: Customize the look and feel of your taskbar window frames and more." src="/about/images/sdimages/softlogos/wb.png" />
+									<img loading="lazy" width="93" height="93" alt="DeskScapes" data-tooltip="DeskScapes: Personalize your desktop background with animated pictures and video." src="/about/images/sdimages/softlogos/ds.png" />
+									<img loading="lazy" width="88" height="88" alt="Groupy 2" data-tooltip="Groupy 2: Organize multiple applications into grouped tabs on your Windows desktop." src="/about/images/sdimages/softlogos/groupy2-noshadow.png" />
+									<!--<img alt="Multiplicity KM" data-tooltip="Multiplicity KM: Connect multiple PCs with one keyboard and mouse." src="/about/images/sdimages/softlogos/mp.png" />-->
+									<span>...</span>
+								</div>
+							</div>
+						</li>
+					</ul>
+					<!--<p class="priceswap"><a class="businessTabLink" id="businessTabLink" href="#businesspricing" onclick="openPanel(event, 'business');">View Start11 For Business Pricing</a></p>-->
+					<!--<div>
+						<p>Home</p>
+						<label class="switch">
+							<input type="checkbox">
+							<span class="slider round"></span>
+						</label>
+						<p>Business</p>
+					</div>-->
+				</div>
+				<!-- CONSUMER PURCHASE ENDS -->
+			</div>
+			<!-- CONSUMER SECTION ENDS -->
+			
+			<!-- BUSINESS SECTION BEGINS -->
+			<div class="panel tabcontent" id="business">
+				<!-- BUSINESS FEATURES BEGINS -->
+				<div class="features">
+					<div class="imgsplit">
+						<div>
+							<h2>Create a common experience<span class="mobileonly"> across all versions of Windows.</span></h2>
+							<h2 class="blue">across all versions of Windows.</h2>
+							<p class="desc">Reduce the costs of migrating from Windows 10 to 11 by creating standardized desktops.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/f590_icon_paper_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>One Experience, Multiple versions of Windows</h3>
+										<p>Start11 allows you to make Windows 11 look like Windows 10, or Windows 10 function like Windows 11.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/e115_icon_gear_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Easier transitions with less training</h3>
+										<p>With easy deployment options and a one desktop experience, there is no training or manuals to be updated.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<a class="lsb-preview" data-lsb-group="gallery4" data-lsb-download-link="images/features/s11-features1B-2x.png" href="images/features/s11-features1B-2x.png">    <picture>
+        <source 
+            srcset="images/features/s11-features1B-620.avif 620w, images/features/s11-features1B-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/s11-features1B-620.webp 620w, images/features/s11-features1B-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/s11-features1B-1240.jpg"
+            srcset="images/features/s11-features1B-620.jpg 620w, images/features/s11-features1B-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Start11 standardized desktop"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+					</div>
+					<div class="imgsplit">
+						<a class="lsb-preview" data-lsb-group="gallery4" data-lsb-download-link="images/features/v2/beta/Business-Control-2x.png" href="images/features/v2/beta/Business-Control-2x.png">    <picture>
+        <source 
+            srcset="images/features/v2/beta/Business-Control-620.avif 620w, images/features/v2/beta/Business-Control-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/v2/beta/Business-Control-620.webp 620w, images/features/v2/beta/Business-Control-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/v2/beta/Business-Control-1240.jpg"
+            srcset="images/features/v2/beta/Business-Control-620.jpg 620w, images/features/v2/beta/Business-Control-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Start11 business control features"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+						<div>
+							<h2>Control the Start experience<span class="mobileonly"> with unique features.</span></h2>
+							<h2 class="blue">with unique features.</h2>
+							<p class="desc">With advanced features for business deployments, Start11 reduces complexity and increases productivity.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/e755_icon_restore_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Deploy a standard Start menu</h3>
+										<p>Easily create a standardized Start menu or dynamically load a Start menu layout on user login.</p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/e75b_icon_taskbar_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Kiosk functionality for the Start menu</h3>
+										<p>Lock the Start menu items so that they cannot be moved or altered to keep a consistent experience across users.</p>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="imgsplit">
+						<div>
+							<h2>Bring your corporate branding<span class="mobileonly"> to the desktop and beyond.</span></h2>
+							<h2 class="blue">to the desktop and beyond.</h2>
+							<p class="desc">With Start11, make every desktop an opportunity to extend your brand.</p>
+							<div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/f78b_icon_magnify_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Customize the Start menu to extend your corporate branding.</h3>
+										<p></p>
+									</div>
+								</div>
+								<div class="item">
+									<div class="icon"><img alt="" src="images/svg/3b41_icon_window_grey.svg" height="30" width="30" /></div>
+									<div>
+										<h3>Change the Start button to your logo to create a branded desktop.</h3>
+										<p></p>
+									</div>
+								</div>
+							</div>
+						</div>
+						<a class="lsb-preview" data-lsb-group="gallery4" data-lsb-download-link="images/features/Branding-and-Personalization.png" href="images/features/Branding-and-Personalization.png">    <picture>
+        <source 
+            srcset="images/features/Branding-and-Personalization-620.avif 620w, images/features/Branding-and-Personalization-1240.avif 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/avif">
+        <source 
+            srcset="images/features/Branding-and-Personalization-620.webp 620w, images/features/Branding-and-Personalization-1240.webp 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            type="image/webp">
+        <img 
+            src="images/features/Branding-and-Personalization-1240.jpg"
+            srcset="images/features/Branding-and-Personalization-620.jpg 620w, images/features/Branding-and-Personalization-1240.jpg 1240w"
+            sizes="(max-width: 620px) 100vw, 620px"
+            alt="Start11 corporate branding"
+            width="620"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+					</div>
+				</div>
+				<!-- BUSINESS FEATURES ENDS -->
+				
+				<!-- BUSINESS USES BEGINS -->
+				<section class="subwrapper">
+					<h2>How Start11 is Used</h2>
+					<article class="ootb-tabcordion" id="businessuses">
+						<div class="tabs ootb-tabcordion--tabs" role="tablist" aria-label="TabCordion"><button class="tab tablinks-accordian is-active" role="tab" aria-selected="true" aria-controls="bustab1-tab" id="bustab1"><span class="arrow"></span>&nbsp;&nbsp;Standardization</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="bustab2-tab" id="bustab2" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Branding</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="bustab3-tab" id="bustab3" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Productivity</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="bustab4-tab" id="bustab4" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Control</button><button class="tab tablinks-accordian" role="tab" aria-selected="false" aria-controls="bustab5-tab" id="bustab5" tabindex="-1"><span class="arrow"></span>&nbsp;&nbsp;Deployment</button></div>
+						<div class="panels">
+							<section id="bustab1-tab" class="ootb-tabcordion--entry is-active" data-title="Standardization" tabindex="0" role="tabpanel" aria-labelledby="bustab1">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+													<h3>Design and Deploy Standardized Desktops </h3>
+													<p>Take complete control of the Start menu by deploying a standardized Start menu for your entire organization. Reduce training expenses and downtime when moving between versions of Windows as Start11 can make Windows 11 look like Windows 10 or Windows 10 look like Windows 11.</p>
+													<ul>
+														<li>One desktop experience across all supported versions of Windows and Windows Server.</li>
+														<li>Simplify Windows migration by making it easier for users to transition with a common desktop experience.</li>
+														<li>Lock the Start menu from manipulation with Kiosk-like functionality or load a new configuration on user login.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery5" data-lsb-download-link="images/uses/Standardized-2x.png" href="images/uses/Standardized-2x.png">    <picture>
+        <source 
+            srcset="images/uses/Standardized-480.avif 480w, images/uses/Standardized-960.avif 960w, images/uses/Standardized-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/Standardized-480.webp 480w, images/uses/Standardized-960.webp 960w, images/uses/Standardized-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/Standardized-960.jpg"
+            srcset="images/uses/Standardized-480.jpg 480w, images/uses/Standardized-960.jpg 960w, images/uses/Standardized-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Deploy standardized desktops"
+            width="480"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="bustab2-tab" class="ootb-tabcordion--entry" data-title="Branding" tabindex="0" role="tabpanel" aria-labelledby="bustab2">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+													<h3>Bring Your Branding to the Desktop</h3>
+													<p>The desktop is prime real estate that your users see every day. Our clients are creating customized desktops that transform Windows from a plain interface to a digital asset that is extending their brand to where users are spending a significant amount of time.</p>
+													<ul>
+														<li>Create a branded desktop experience to extend your marketing efforts to the desktop.</li>
+														<li>Create unique desktop experiences for desktops accessed in public places that reinforce promotions or extend marketing messages.</li>
+														<li>Make the desktop look like a custom experience rather than a vanilla Windows desktop.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery5" data-lsb-download-link="images/uses/Branding-In-Line-2x.png" href="images/uses/Branding-In-Line-2x.png">    <picture>
+        <source 
+            srcset="images/uses/Branding-In-Line-480.avif 480w, images/uses/Branding-In-Line-960.avif 960w, images/uses/Branding-In-Line-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/Branding-In-Line-480.webp 480w, images/uses/Branding-In-Line-960.webp 960w, images/uses/Branding-In-Line-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/Branding-In-Line-960.jpg"
+            srcset="images/uses/Branding-In-Line-480.jpg 480w, images/uses/Branding-In-Line-960.jpg 960w, images/uses/Branding-In-Line-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Bring your branding to the desktop"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="bustab3-tab" class="ootb-tabcordion--entry" data-title="Productivity" tabindex="0" role="tabpanel" aria-labelledby="bustab3">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+													<h3>Features That Your Users Expect</h3>
+													<p>Windows 11 lacks features that many users expect but Start11 brings them back including ungrouping windows on the taskbar. Advanced options include the ability to pin local and network drives to the Start menu, create new sections, and more.</p>
+													<ul>
+														<li>Pin files, folders, and drives directly to the taskbar for faster access to frequently used content.</li>
+														<li>Quickly access shared network drives and folders directly from the Start menu.</li>
+														<li>Advanced customization options to add or remove sections from the Start11 menu.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery5" data-lsb-download-link="images/uses/v2/beta/Productivity-2x.png" href="images/uses/v2/beta/Productivity-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v2/beta/Productivity-480.avif 480w, images/uses/v2/beta/Productivity-960.avif 960w, images/uses/v2/beta/Productivity-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v2/beta/Productivity-480.webp 480w, images/uses/v2/beta/Productivity-960.webp 960w, images/uses/v2/beta/Productivity-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v2/beta/Productivity-960.jpg"
+            srcset="images/uses/v2/beta/Productivity-480.jpg 480w, images/uses/v2/beta/Productivity-960.jpg 960w, images/uses/v2/beta/Productivity-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Features your users expect"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="bustab4-tab" class="ootb-tabcordion--entry" data-title="Control" tabindex="0" role="tabpanel" aria-labelledby="bustab4">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+													<h3>Remove Unwanted Content </h3>
+													<p>Windows 11 includes more advertisements than any previous version. From pinned apps in the Start menu, the web content being forced into local search results and other advertisements sprinkled throughout the OS - Windows 11 is optimized for Microsoft's metrics, not your experience.</p>
+													<ul>
+														<li>Start11 search experience removes the advertisements and prioritizes your content.</li>
+														<li>Option to remove the "Recent Documents" section of the Windows 11 Start menu.</li>
+														<li>Advanced functionality allows you to search for text inside of files.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery5" data-lsb-download-link="images/uses/v2/beta/Control-2x.png" href="images/uses/v2/beta/Control-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v2/beta/Control-480.avif 480w, images/uses/v2/beta/Control-960.avif 960w, images/uses/v2/beta/Control-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v2/beta/Control-480.webp 480w, images/uses/v2/beta/Control-960.webp 960w, images/uses/v2/beta/Control-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v2/beta/Control-960.jpg"
+            srcset="images/uses/v2/beta/Control-480.jpg 480w, images/uses/v2/beta/Control-960.jpg 960w, images/uses/v2/beta/Control-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Remove unwanted content for business"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+							<section id="bustab5-tab" class="ootb-tabcordion--entry" data-title="Deployment" tabindex="0" role="tabpanel" aria-labelledby="bustab5">
+								<div class="ootb-tabcordion--entry-container">
+									<div class="features ootb-tabcordion--entry-content">
+										<div class="imgsplit">
+											<div>
+												<div>
+													<h3>Tools for Fleet Management</h3>
+													<p>Our StartX products are used by thousands of organizations every day and our advanced configurations for silent installs and deployments with tools like ManageEngine, Start11 makes it easy to deploy a standard Start menu to your entire organization.</p>
+													<ul>
+														<li>Easily save and export configurations, load on a configuration on login and lock settings with kiosk functionality.</li>
+														<li>Support for scripting makes it easy to deploy Start11 at scale across your entire fleet.</li>
+														<li>Create role-defined layouts based that dynamically load on login from a saved file.</li>
+														<li>Single license option lets you manage your entire fleet with a single key for easier administrative management.</li>
+													</ul>
+												</div>
+											</div>
+											<a class="lsb-preview" data-lsb-group="gallery5" data-lsb-download-link="images/uses/v2/beta/Deployment-2x.png" href="images/uses/v2/beta/Deployment-2x.png">    <picture>
+        <source 
+            srcset="images/uses/v2/beta/Deployment-480.avif 480w, images/uses/v2/beta/Deployment-960.avif 960w, images/uses/v2/beta/Deployment-1920.avif 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/uses/v2/beta/Deployment-480.webp 480w, images/uses/v2/beta/Deployment-960.webp 960w, images/uses/v2/beta/Deployment-1920.webp 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/uses/v2/beta/Deployment-960.jpg"
+            srcset="images/uses/v2/beta/Deployment-480.jpg 480w, images/uses/v2/beta/Deployment-960.jpg 960w, images/uses/v2/beta/Deployment-1920.jpg 1920w"
+            sizes="(max-width: 480px) 100vw, 480px"
+            alt="Tools for fleet management"
+            width="480"
+            loading="lazy"
+            fetchpriority="low"
+            decoding="async">
+    </picture>
+</a>
+										</div>
+									</div>
+								</div>
+							</section>
+						</div>
+					</article>
+				</section>
+				<!-- BUSINESS USES ENDS -->
+				
+				<section class="clients" id="clients">
+					<div class="wrap logowrap">
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_banyan.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_banyan.png" 
+            alt="Banyan Air" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_cisco.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_cisco.png" 
+            alt="Cisco Systems, Inc." 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_kingston.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_kingston.png" 
+            alt="Kingston Technology" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_mckinsey.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_mckinsey.png" 
+            alt="McKinsey &amp; Company" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_penncredit.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_penncredit.png" 
+            alt="Penn Credit" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_prometrika.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_prometrika.png" 
+            alt="Prometrika" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_thestandard.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_thestandard.png" 
+            alt="The Standard" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+						<div class="company">
+							    <picture>
+        <source srcset="images/clients/logo_upsstore.webp" type="image/webp">
+        <img 
+            src="images/clients/logo_upsstore.png" 
+            alt="The UPS Store" 
+            class="logo"
+            loading="lazy"
+            decoding="async">
+    </picture>
+
+						</div>
+					</div>
+				</section>
+				
+				<!-- Toggle Switch -->
+				<section class="togglesection"   id="purchase">
+					<div class="toggle-container">
+						<div class="toggle-labels">
+							<span class="toggle-label-home" id="homeLabel2">For Home</span>
+							<span class="toggle-label-business active" id="businessLabel2">For Business</span>
+						</div>
+						<label class="toggle-switch">
+							<input type="checkbox" id="tabToggle2">
+							<span class="slider"></span>
+						</label>
+					</div>
+				</section>
+
+				<!-- BUSINESS PURCHASE BEGINS -->
+				<div class="businesspurchase" id="businesspricing">
+					<div class="wrap">
+						<iframe id="orderBuilder" 
+						src="/js/buildorder/1.0.0/byo.html?pid=start11-v3-corp&qty=1&st=support-subscription&kt=single&productPath=start11&bookingid=PstmmKGE10OBTc1ndBn6Kw2" 	
+						title="Build your order" 
+						scrolling="no"></iframe>
+					</div>
+				</div>
+				<!-- BUSINESS PURCHASE ENDS -->
+			</div>
+			<!-- BUSINESS SECTION ENDS -->
+		</div>
+		
+		<!-- SCREENSHOTS BEGINS -->
+		<div class="screenshots">
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss01.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss01-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss01-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss01-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss01-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss01-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss01-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss01-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss01-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss01-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss01-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Taskbar Islands and Widgets"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Taskbar Islands and Widgets</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss02.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss02-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss02-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss02-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss02-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss02-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss02-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss02-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss02-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss02-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss02-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Downloads Toolbar Expanded"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Downloads Toolbar Expanded</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss03.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss03-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss03-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss03-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss03-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss03-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss03-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss03-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss03-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss03-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss03-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Taskbar Application Groups"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Taskbar Application Groups</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss04.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss04-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss04-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss04-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss04-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss04-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss04-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss04-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss04-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss04-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss04-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Taskbar + Button Expanded"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Taskbar + Button Expanded</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss05.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss05-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss05-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss05-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss05-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss05-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss05-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss05-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss05-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss05-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss05-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Start Menu Sharing Gallery"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Start Menu Sharing Gallery</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss06.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss06-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss06-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss06-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss06-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss06-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss06-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss06-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss06-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss06-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss06-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Windows 11 with Island taskbar"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Windows 11 with Island taskbar</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss07.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss07-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss07-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss07-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss07-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss07-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss07-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss07-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss07-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss07-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss07-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Pro Start menu with widgets and Island taskbar"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Pro Start menu with widgets and Island taskbar</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss08.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss08-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss08-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss08-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss08-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss08-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss08-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss08-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss08-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss08-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss08-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Vertical island taskbar with Pro Start menu"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Vertical island taskbar with Pro Start menu</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss09.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss09-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss09-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss09-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss09-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss09-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss09-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss09-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss09-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss09-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss09-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Centered Start menu with Island taskbar and widgets"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Centered Start menu with Island taskbar and widgets</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss10.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss10-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss10-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss10-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss10-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss10-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss10-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss10-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss10-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss10-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss10-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Taskbar with toolbar expanded"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Taskbar with toolbar expanded</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss11.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss11-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss11-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss11-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss11-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss11-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss11-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss11-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss11-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss11-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss11-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Vertical taskbar with icons in grid mode"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Vertical taskbar with icons in grid mode</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss12.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss12-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss12-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss12-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss12-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss12-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss12-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss12-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss12-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss12-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss12-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Start Menu with App Style with Tabs"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Start Menu with App Style with Tabs</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss13.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss13-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss13-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss13-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss13-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss13-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss13-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss13-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss13-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss13-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss13-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Return to the familiar Windows 7 style Start menu"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Return to the familiar Windows 7 style Start menu</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss14.jpg">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss14-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss14-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss14-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss14-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss14-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss14-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss14-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss14-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss14-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss14-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Rounded and Floating Taskbar with Pro Style Start Menu"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Rounded and Floating Taskbar with Pro Style Start Menu</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss15.png">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss15-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss15-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss15-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss15-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss15-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss15-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss15-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss15-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss15-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss15-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Use a Windows 10 style menu on Windows 11"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Use a Windows 10 style menu on Windows 11</p>
+			</div>
+			<div>
+				<a href="images/screenshots/v3-beta/start11_v3_ann_ss16.jpg">
+					    <picture>
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss16-400.avif 400w, images/screenshots/v3-beta/start11_v3_ann_ss16-800.avif 800w, images/screenshots/v3-beta/start11_v3_ann_ss16-1920.avif 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/avif">
+        <source 
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss16-400.webp 400w, images/screenshots/v3-beta/start11_v3_ann_ss16-800.webp 800w, images/screenshots/v3-beta/start11_v3_ann_ss16-1920.webp 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            type="image/webp">
+        <img 
+            src="images/screenshots/v3-beta/start11_v3_ann_ss16-800.jpg"
+            srcset="images/screenshots/v3-beta/start11_v3_ann_ss16-400.jpg 400w, images/screenshots/v3-beta/start11_v3_ann_ss16-800.jpg 800w, images/screenshots/v3-beta/start11_v3_ann_ss16-1920.jpg 1920w"
+            sizes="(max-width: 768px) 50vw, 480px"
+            alt="Easily add a storage drive or fence to your Start menu"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async">
+    </picture>
+
+				</a>
+                <p>Easily add a storage drive or fence to your Start menu</p>
+			</div>
+		</div>
+		<!-- SCREENSHOTS ENDS -->
+		
+	</section>
+
+
+ 
+
+		<a class="anchor" id="upgradecheck"></a>
+	<aside class='showme upgradePopupPanel'>
+					<h2>Own StartX Product?</h2>
+				<p><a id="upgrade_popup"  href="#">Click here<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> to check upgrade pricing eligibility</span></a> to find out if you qualify for discounted upgrade pricing.</p>
+				<div class="hidden upgradeform" >
+					<div class="simple-popup">
+							<h2>Check upgrade eligibility</h2>
+							<p>You may qualify for a discounted upgrade price on Start11 v3 Subscription.</p>
+							<form action="#upgradecheck" class="upgradecheck standalone" method="post">
+								<div>
+									<input name="cmd" type="hidden" value="upgradecheck" />
+									<input id="upgradeeligibilityemail" name="email" placeholder="Enter your email address" type="email" />
+									<button class="bvlbutton green checkupgradeeligibility">Check Eligibility</button>
+								</div>
+							</form>
+						<div id="upgradecheckresult"></div>
+					</div>
+				</div>				
+
+	</aside>
+
+	
+		<a class="anchor" id="upgrade5packcheck"></a>
+	<aside class='showme upgradePopupPanel'>
+					<h2>Own StartX Product?</h2>
+				<p><a id="upgrade5pack_popup"  href="#">Click here<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px)"> to check upgrade pricing eligibility</span></a> to find out if you qualify for discounted upgrade pricing.</p>
+				<div class="hidden upgrade5packform" >
+					<div class="simple-popup">
+							<h2>Check upgrade eligibility</h2>
+							<p>You may qualify for a discounted upgrade price on Start11.</p>
+							<form action="#upgradecheck" class="upgradecheck standalone" method="post">
+								<div>
+									<input name="cmd" type="hidden" value="upgrade5packcheck" />
+									<input id="upgradeeligibilityemail" name="email" placeholder="Enter your email address" type="email" />
+									<button class="bvlbutton green checkupgradeeligibility">Check Eligibility</button>
+								</div>
+							</form>
+						<div id="upgradecheckresult"></div>
+					</div>
+				</div>				
+
+	</aside>
+
+			
+	
+	
+</main>
+
+
+
+
+
+	
+</div>
+
+
+
+		</div>
+		
+		<footer>
+			<h2 class="offscreen">Stardock.com Footer</h2>
+			<div class="container columns">
+				<div>
+					<h3><a href="/products/">Software</a></h3>
+					<a href="/products/odnt/">Object Desktop</a>
+					<a href="/corporatesolutions/">Corporate Solutions</a>
+					<a href="/products/start11/">Start11</a>
+					<a href="/products/fences/">Fences</a>
+					<a href="/products/deskscapes/">DeskScapes</a>
+					<a href="/products/multiplicity/">Multiplicity</a>
+					<a href="/products/groupy/">Groupy</a>
+				</div>
+				<div>
+					<h3><a href="/games/products">Games</a></h3>
+					<a href="https://www.ashesofthesingularity.com/">Ashes of the Singularity II</a>
+					<a href="https://www.elementalgame.com/">Elemental</a>
+					<a href="https://www.galciv4.com/">Galactic Civilizations IV</a>
+					<a href="https://www.sinsofasolarempire2.com/">Sins of a Solar Empire II</a>
+					<a href="https://www.starcontrol.com/">Star Control</a>
+					<a href="https://www.politicalmachine.com/">The Political Machine</a>
+					<a href="https://www.offworldgame.com/">Offworld Trading Company</a>
+					<a href="https://www.stardock.com/games/siegeofcentauri/">Siege of Centauri</a>
+					<a href="https://www.sorcererking.com/">Sorcerer King: Rivals</a>
+				</div>
+				<div>
+					<h3><a href="/about/">Company</a></h3>
+					<a href="/about/">About</a>
+					<a href="/blog/">Blog</a>
+					<a href="/about/leadership">Leadership</a>
+					<a href="/about/careers">Careers</a>
+					<a href="/news/">News</a>
+					<a href="/press/">Press Assets</a>
+					<a href="/about/contact">Contact Us</a>
+					<a href="https://forums.stardock.com/">Forums</a>
+					<a href="https://www.stardock.com/publishing/">Publishing</a>
+				</div>
+				<div>
+					<h3><a href="/support/">Support</a></h3>
+					<a href="/support/">Help Center</a>
+					<a href="https://store.stardock.com/myaccount">My Account</a>
+					<a href="https://www.stardock.com/accounts/createaccount">Create an Account</a>
+					<a href="/support/product-key-retrieval">Product Keys</a>
+					<a href="https://www.stardock.com/accounts/resetpassword">Reset Password</a>
+					<a href="https://www.stardock.com/accounts/accountinfo">Update Account Info</a>
+				</div>
+				<div style="display:none;">
+                    <h3><a href="https://support.stardock.com/">Support</a></h3>
+                    <a href="https://www.reddit.com/r/Stardock/">Reddit</a>
+                    <a href="https://support.stardock.com/space/SHC/2374140091/Stardock+Direct+Software+Links">Direct Software Download Links</a>
+                    <a href="https://support.stardock.com/space/SHC/1260191745/Getting+purchased+products+and+keys">Product Keys</a>
+                    <a href="https://stardock.atlassian.net/servicedesk/customer/portal/4/group/14">Create a ticket</a>
+                </div>
+			</div>
+			<div class="container second">
+				<div class="social">
+					<a href="https://twitter.com/stardock" target="_blank" title="Stardock on Twitter"><img alt="" src="//cdn.stardock.us/web/soc-twitter.svg" /></a>
+					<a href="https://www.facebook.com/official.stardock" target="_blank" title="Stardock on Facebook"><img alt="" src="//cdn.stardock.us/web/soc-facebook.svg" /></a>
+					<a href="https://www.youtube.com/user/stardockgames" target="_blank" title="Stardock Games on YouTube"><img alt="" src="//cdn.stardock.us/web/soc-youtube.svg" /></a>
+					<a href="https://www.twitch.tv/stardock" target="_blank" title="Stardock Games on Twitch.tv"><img alt="" src="//cdn.stardock.us/web/soc-twitch.svg" /></a>
+					<a href="https://www.instagram.com/official.stardock/" target="_blank" title="Stardock Instagram"><img alt="" src="//cdn.stardock.us/web/soc-instagram.svg" /></a>
+					<a href="https://store.steampowered.com/developer/stardock" target="_blank" title="Stardock on Steam"><img alt="" src="//cdn.stardock.us/web/soc-steam.svg" /></a>
+					<a href="https://www.reddit.com/r/Stardock/" target="_blank" title="Stardock at Reddit"><img alt="" src="//cdn.stardock.us/web/soc-reddit.svg" /></a>
+					<a href="https://discord.gg/stardock" target="_blank" title="Stardock at Discord"><img alt="" src="//cdn.stardock.us/web/soc-discord.svg" /></a>
+					<a href="https://www.tiktok.com/&#64officialstardock?" target="_blank" title="Stardock TikTok"><img alt="" src="//cdn.stardock.us/web/soc-tiktok.svg" /></a>
+					<a href="https://www.linkedin.com/company/stardock" target="_blank" title="Stardock LinkedIn"><img alt="" src="//cdn.stardock.us/web/soc-linkedin.svg" /></a>
+					<a href="https://feeds.feedburner.com/StardockGames" title="Stardock Games RSS Feed"><img alt="" src="//cdn.stardock.us/web/soc-rss.svg" /></a>
+				</div>
+				<div class="subscribe">
+					<h3>Sign up for our newsletter</h3>
+					<form class="frmEmailList">
+						<input placeholder="EMAIL ADDRESS" type="email" />
+						<button>Subscribe</button>
+					</form>
+				</div>
+			</div>
+			<div class="accent" id="stardock_organization" itemscope itemtype="https://schema.org/Organization">
+				<div class="container">
+					<div class="copyright">
+						&copy; 2026 <span itemprop="legalName name">Stardock</span>
+						<link itemprop="logo" href="https://www.stardock.com/images/stardock-logo.svg" />
+						<link itemprop="url" href="https://www.stardock.com" />
+						<meta itemprop="description" content="We're a software development company that was founded in 1991 and incorporated in 1993 as 'Stardock Systems'. We develop Windows based computer programs that allow a user to modify or extend a graphical user interface of pc desktop as well as personal computer games, particularly strategy games such as Galactic Civilizations&reg;, Sins of a Solar Empire&reg;, Fallen Enchantress, Ashes of the Singularity, Star Control and more!" />
+						<meta itemprop="telephone" content="+1 (734) 927-0677" />
+						<meta itemprop="faxNumber" content="+1 (734) 927-0678" />
+						<span itemprop="address" itemscope itemtype="https://schema.org/PostalAddress">
+							<meta itemprop="addressCountry" content="USA" />
+							<meta itemprop="addressRegion" content="MI" />
+							<meta itemprop="postalCode" content="48170" />
+							<meta itemprop="streetAddress" content="15090 Beck Road" />
+							<meta itemprop="addressLocality" content="Plymouth" />
+						</span>
+						<span itemprop="contactPoint" itemscope itemtype="https://schema.org/ContactPoint">
+							<meta itemprop="email" content="sales@stardock.com" />
+							<meta itemprop="contactType" content="Sales" />
+							<link itemprop="url" href="https://www.stardock.com/support" />
+							<meta itemprop="availableLanguage" content="English" />
+						</span>
+						<span itemprop="contactPoint" itemscope itemtype="https://schema.org/ContactPoint">
+							<meta itemprop="email" content="support@stardock.com" />
+							<meta itemprop="contactType" content="Customer Support" />
+							<link itemprop="url" href="https://www.stardock.com/support" />
+							<meta itemprop="availableLanguage" content="English" />
+						</span>
+						<span itemprop="contactPoint" itemscope itemtype="https://schema.org/ContactPoint">
+							<meta itemprop="email" content="corpsales@stardock.com" />
+							<meta itemprop="contactType" content="Corporate Sales" />
+							<link itemprop="url" href="/corporatesolutions/" />
+							<meta itemprop="availableLanguage" content="English" />
+						</span>
+					</div>
+
+					<div class="links">
+						<a href="/sitemap.xml">Site Map</a>
+						<a href="/policies/terms">Terms</a>
+						<a href="/policies/privacy">Privacy</a>
+						<a href="/policies/dmca">DMCA</a>
+					</div>
+				</div>
+			</div>
+		</footer>
+
+		<div class="hidden">
+			<div id="subscribesuccess">
+				<img alt="Stardock" src="//www.stardock.com/images/Stardock_icon_blue.svg" style="width: 100px; margin: 0 20px; vertical-align: middle;">
+				<p style="display: inline-block; width: calc(100% - 160px); vertical-align: middle;"><strong>Thank you!</strong> Please check your email for a confirmation link. Once confirmed, you can look forward to receiving exclusive specials and announcements direct from Stardock. You may <a href="https://www.stardock.com/accounts/subscriptions">manage your subscriptions</a>.</p>
+			</div>
+		</div>
+
+		
+<div id="checkoutPopup" class="modal">
+  <div class="modal-content">
+	<span class="checkoutClose">&times;</span>
+	<div class="checkoutframe">
+		<iframe id="checkoutApp" src="https://www.stardock.com/js/checkout/1.0.0/checkout.html" title="Checkout" scrolling="yes"></iframe>
+	</div>
+  </div>
+</div>
+<script type="text/javascript" src="/js/checkout/1.0.0/checkoutPopup.min.js"></script>	
+<div id="stardock-email-subscribe">
+	<subscribe-popup :is-authenticated="false" :email-list-type-ids="[1,35,102]"  ></subscribe-popup>
+</div>
+		
+		<!--<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>-->
+		<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+		<script src="/js/vendor/detect_swipe/jquery.detect_swipe.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/vendor/featherlight/featherlight.min.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/vendor/featherlight/featherlight.gallery.min.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/vendor/lsb-lightbox/lsb.min.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/vendor/jquery.qtip/jquery.qtip.min.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/vendor/js.cookie/js.cookie.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+<script src="/js/sd2017.js?bundleVirtualPath=%7e%2fjs%2fsd2017"></script>
+
+        <script src="https://hubs.stardock.com/scripts/jquery.signalR-2.2.2.min.js"></script>
+
+        <script src="https://hubs.stardock.com/sockets/hubs"></script>
+
+        <script src="/js/sd2017.hubs.js"></script>
+
+		
+		
+	<script src="https://unpkg.com/vue@3.2.37/dist/vue.global.js"></script>
+	<script type="text/javascript" src="https://www.stardock.com/js/vue/emailsubscriptions/v1/stardock.email.subscribe.vue3.js"></script>
+
+	<script src="/js/prod-nav-js.js?bundleVirtualPath=%7e%2fjs%2fsd2017-products-product-nav"></script>
+
+	<script src="/js/sd.product.engagement.js?bundleVirtualPath=%7e%2fjs%2fsd-product-engagement"></script>
+
+	
+	<script type="text/javascript">var saleBannerLinkSource = 'START11PAGE';</script>
+	<script src="//stardock.cachefly.net/scripts/salebanner/sof-sale-2.min.js"></script>
+	<script type="text/javascript" src="/js/vendor/slick/slick.min.js"></script>
+	<script type="text/javascript" src="/js/vendor/tabcordion/tabcordion.js"></script>
+	<script type="text/javascript" src="/js/sd2024-product"></script>
+	<script type="text/javascript" src="/js/priceclipping.js"></script>
+	<script type="text/javascript">
+		$('.screen').slick({
+			arrows: false,
+			dots: false,
+			infinite: true,
+			speed: 500,
+			fade: true,
+			cssEase: 'linear',
+			autoplay: true,
+			autoplaySpeed: 2000
+		});
+		
+		$('.screenshots').slick({
+		  arrows: true,
+		  centerMode: true,
+		  centerPadding: '200px',
+		  slidesToShow: 2,
+		  responsive: [
+			{
+			  breakpoint: 1100,
+			  settings: {
+				arrows: true,
+				centerMode: true,
+				centerPadding: '120px',
+				slidesToShow: 2
+			  }
+			},
+			{
+			  breakpoint: 768,
+			  settings: {
+				arrows: true,
+				centerMode: true,
+				centerPadding: '80px',
+				slidesToShow: 1
+			  }
+			},
+			{
+			  breakpoint: 480,
+			  settings: {
+				arrows: true,
+				centerMode: true,
+				centerPadding: '40px',
+				slidesToShow: 1
+			  }
+			}
+		  ]
+		});
+		
+		$('.logowrap').slick({
+		  dots: false,
+		  infinite: true,
+		  speed: 300,
+		  slidesToShow: 7,
+		  slidesToScroll: 1,
+		  responsive: [
+			{
+			  breakpoint: 1200,
+			  settings: {
+			    dots: false,
+			    infinite: true,
+			    speed: 300,
+				slidesToShow: 6,
+				slidesToScroll: 1
+			  }
+			},
+			{
+			  breakpoint: 900,
+			  settings: {
+			    dots: false,
+			    infinite: true,
+			    speed: 300,
+				slidesToShow: 5,
+				slidesToScroll: 1
+			  }
+			},
+			{
+			  breakpoint: 750,
+			  settings: {
+				dots: false,
+			    infinite: true,
+			    speed: 300,
+			    slidesToShow: 4,
+				slidesToScroll: 1
+			  }
+			},
+			{
+			  breakpoint: 610,
+			  settings: {
+				dots: false,
+			    infinite: true,
+			    speed: 300,
+				slidesToShow: 3,
+				slidesToScroll: 1
+			  }
+			},
+			{
+			  breakpoint: 400,
+			  settings: {
+				dots: false,
+			    infinite: true,
+			    speed: 300,
+				slidesToShow: 2,
+				slidesToScroll: 1
+			  }
+			}
+		  ]
+		});
+		
+		// Scroll so the element sits just below the fixed site header
+		function scrollBelowHeader(element) {
+			const header = document.querySelector('body > header');
+			const headerOffset = header && getComputedStyle(header).position === 'fixed' ? header.offsetHeight : 0;
+			window.scrollTo({
+				top: element.getBoundingClientRect().top + window.pageYOffset - headerOffset,
+				behavior: 'smooth',
+			});
+		}
+
+		
+		$(document).ready(function () {
+			// Show the Home (consumer) or Business purchase panel, then align its toggle below the header
+			function showPurchasePanel(panel) {
+				if ($('#' + panel).is(':visible')) {
+					return;
+				}
+				const isBusiness = panel === 'business';
+				$(isBusiness ? '#businessTab' : '#consumerTab').trigger('click');
+				$('#homeLabel').toggleClass('active', !isBusiness);
+				$('#businessLabel').toggleClass('active', isBusiness);
+			
+				// Each slider only ever means "switch to the other panel", so clear the checkboxes
+				// to keep a stale checked state from swallowing the next click
+				$('#tabToggle, #tabToggle2').prop('checked', false);
+			
+				setTimeout(function() {
+					$('.logowrap').slick('refresh');
+					// Align after the refresh so the carousel's final height is accounted for
+					const activeToggle = $('.tabcontent:visible .togglesection').get(0);
+					if (activeToggle) {
+						scrollBelowHeader(activeToggle);
+					}
+				}, 100);
+			}
+			
+			// Slider in the Home panel goes to Business; slider in the Business panel goes to Home
+			$('#tabToggle').on('change', function() {
+				showPurchasePanel('business');
+			});
+			$('#tabToggle2').on('change', function() {
+				showPurchasePanel('consumer');
+			});
+			
+			// Clicking the "For Home" / "For Business" labels
+			$('#homeLabel, #homeLabel2').on('click', function() {
+				showPurchasePanel('consumer');
+			});
+			$('#businessLabel, #businessLabel2').on('click', function() {
+				showPurchasePanel('business');
+			});
+			
+			// Handle manual tab clicks
+			$('.tablinks').on('click', function () {
+				setTimeout(function() {
+					$('.logowrap').slick('refresh');
+				}, 100);
+			});
+			
+			(function() {
+				// Create a URLSearchParams object from the query string
+				const params = new URLSearchParams(window.location.search);
+
+				// Check if the query parameter "upgradeperm" exists
+				if (params.has('upgradeperm')) {
+					$.featherlight($('.upgradepermform .simple-popup'), {variant: 'formresponse', closeSpeed: 10});// ... do something for "upgradeperm"
+				}
+				// Else check if the query parameter "upgrade" exists
+				else if (params.has('upgrade')) {
+					$.featherlight($('.upgradeform .simple-popup'), {variant: 'formresponse', closeSpeed: 10});
+				}
+				else {
+				console.log("No upgrade parameter detected");
+				// ... default behavior
+				}
+			})();
+			
+		});
+
+	</script>
+
+	
+	
+	<script type="text/javascript">
+	$(function() {
+		try
+		{
+			var pathArray = window.location.pathname.split('/');
+			var page = pathArray[pathArray.length-1];
+			if (page === undefined || page === '') {
+				page = "home";
+			}
+			
+			
+			fbq('track', 'ViewContent', {
+			content_type: 'Software',
+			content_name: 'Start11',
+			content_category: 'Object Desktop',
+			content_ids: ['Start11','ESD-SDS-W6135'],
+			page: 'Start11_' + page
+			});		
+
+			if (page === "download-trial") {
+				fbq('trackCustom', 'DownloadTrial', {
+				content_type: 'Software',
+				content_name: 'Start11',
+				content_category: 'Object Desktop',
+				content_ids: ['Start11','ESD-SDS-W6135'],
+				page: 'Start11_' + page
+				});		
+			}
+
+				
+				gtag('event', 'view_item', {
+					'items': [
+						{
+							'id': 'start11-v3',
+							'name': 'Start11'
+						}
+					]
+				});
+				
+		}
+		catch (e) {
+			console.log('GA is blocked most likely.');
+		}
+	});
+	</script>
+
+		<script type="text/javascript">var saleBannerLinkSource = 'STARDOCKNOTIFICATION';</script>
+		<script src="//stardock.cachefly.net/scripts/salebanner/sitenotification.min.js"></script>
+		<script type="text/javascript" src="https://secure.bali6nora.com/js/145032.js" ></script>
+		<noscript><img alt="" src="https://secure.bali6nora.com/145032.png" style="display:none;" /></noscript>
+		<script type="text/javascript">
+			ire('identify', {customerId: '', customerEmail: ''});
+			
+			$(document).ready(function() {
+			  $('.dropdown').click(function(e) {
+				if ($(window).width() < 767) {
+				  // Check if the clicked element is a link inside a submenu
+				  if ($(e.target).hasClass('navlink')) {
+					e.preventDefault();
+					if (!$(this).find('.submenu, .submenu2, .submenu3').hasClass('show')) {
+					  $('.submenu, .submenu2, .submenu3').removeClass('show');
+					}
+
+					// Toggle the clicked submenu
+					$(this).find('.submenu, .submenu2, .submenu3').toggleClass('show');
+				  } else {
+					// Only hide other submenus if the clicked one is not already visible
+					if (!$(this).find('.submenu, .submenu2, .submenu3').hasClass('show')) {
+					  $('.submenu, .submenu2, .submenu3').removeClass('show');
+					}
+
+					// Toggle the clicked submenu
+					$(this).find('.submenu, .submenu2, .submenu3').toggleClass('show');
+				  }
+				}
+			  });
+			});
+		</script>		
+    <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5f3bd6b2ff95438',t:'MTc5NTQ3NDMwMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5f3bd6b2ff95438',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
+	<script type="text/javascript">
+		$(function() {
+			var affiliateId = '';
+			fsAddTag('affiliateId',affiliateId);
+		});
+	</script>
+

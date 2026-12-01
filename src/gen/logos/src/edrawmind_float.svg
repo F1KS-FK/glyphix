@@ -1,0 +1,58 @@
+<svg width="79" height="81" viewBox="0 0 79 81" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.7" filter="url(#filter0_f_2494_4693)">
+<rect x="15.6633" y="48.7217" width="57" height="24" rx="8" fill="url(#paint0_linear_2494_4693)"/>
+</g>
+<g opacity="0.5" filter="url(#filter1_f_2494_4693)">
+<rect x="12.6633" y="70.7217" width="48" height="3" rx="1.5" fill="url(#paint1_linear_2494_4693)"/>
+</g>
+<g filter="url(#filter2_i_2494_4693)">
+<g clip-path="url(#clip0_2494_4693)">
+<g clip-path="url(#clip1_2494_4693)">
+<rect width="61.3623" height="61.3623" transform="translate(0 15.8818) rotate(-15)" fill="url(#paint2_linear_2494_4693)"/>
+<path d="M44.6168 25.2864C46.1092 26.1481 46.6205 28.0564 45.7589 29.5489L34.7268 48.657C33.8652 50.1494 31.9568 50.6607 30.4644 49.7991C28.9719 48.9374 28.4606 47.0291 29.3223 45.5366L40.3543 26.4285C41.216 24.9361 43.1243 24.4248 44.6168 25.2864Z" fill="white" fill-opacity="0.6"/>
+<path d="M23.3965 32.9794L27.573 48.5666L29.3225 45.5364C30.1842 44.044 32.0925 43.5327 33.585 44.3943C35.0774 45.256 35.5887 47.1643 34.7271 48.6568L31.0943 54.9489C29.0094 58.5601 23.5991 57.8478 22.5199 53.82L16.3936 30.9564C15.3143 26.9286 19.6436 23.6066 23.2549 25.6915L51.6852 42.1058L47.5086 26.5186L45.7591 29.5487C44.8975 31.0411 42.9891 31.5525 41.4967 30.6908C40.0042 29.8292 39.4929 27.9208 40.3546 26.4284L43.9873 20.1363C46.0722 16.5251 51.4825 17.2373 52.5617 21.2651L58.688 44.1288C59.7673 48.1566 55.438 51.4786 51.8268 49.3936L23.3965 32.9794Z" fill="white"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_2494_4693" x="11.4314" y="44.4898" width="65.4638" height="32.4638" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2.11594" result="effect1_foregroundBlur_2494_4693"/>
+</filter>
+<filter id="filter1_f_2494_4693" x="10.6633" y="68.7217" width="52" height="7" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur_2494_4693"/>
+</filter>
+<filter id="filter2_i_2494_4693" x="0" y="0" width="75.1532" height="75.1533" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="0.119848"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.24 0"/>
+<feBlend mode="darken" in2="shape" result="effect1_innerShadow_2494_4693"/>
+</filter>
+<linearGradient id="paint0_linear_2494_4693" x1="70.0244" y1="59.1733" x2="21.9279" y2="74.4942" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00AA66" stop-opacity="0"/>
+<stop offset="1" stop-color="#00AA66"/>
+</linearGradient>
+<linearGradient id="paint1_linear_2494_4693" x1="53.0844" y1="71.9404" x2="47.7291" y2="85.5933" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00AA66" stop-opacity="0"/>
+<stop offset="0.5" stop-color="#00AA66"/>
+<stop offset="1" stop-color="#00AA66" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint2_linear_2494_4693" x1="61.3623" y1="77.0282" x2="-13.1216" y2="-3.53427" gradientUnits="userSpaceOnUse">
+<stop stop-color="#008899"/>
+<stop offset="1" stop-color="#66FF66"/>
+</linearGradient>
+<clipPath id="clip0_2494_4693">
+<rect width="61.3623" height="61.3623" fill="white" transform="translate(0 15.8818) rotate(-15)"/>
+</clipPath>
+<clipPath id="clip1_2494_4693">
+<rect y="15.8818" width="61.3623" height="61.3623" rx="14.0001" transform="rotate(-15 0 15.8818)" fill="white"/>
+</clipPath>
+</defs>
+</svg>

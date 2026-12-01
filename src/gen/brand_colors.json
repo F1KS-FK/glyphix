@@ -1,0 +1,467 @@
+{
+ "brand_colors": {
+  "glyphix": "#7C5CFF",
+  "shadowsystem": "#6D4AFF",
+  "telegram": "#26A5E4",
+  "discord": "#5865F2",
+  "chrome": "#4285F4",
+  "firefox": "#FF7139",
+  "edge": "#0078D7",
+  "opera": "#FF1B2D",
+  "operagx": "#EE2950",
+  "brave": "#FB542B",
+  "vivaldi": "#EF3939",
+  "torbrowser": "#7D4698",
+  "gemini": "#8E75B2",
+  "chatgpt": "#10A37F",
+  "claude": "#D97757",
+  "perplexity": "#1FB8CD",
+  "deepseek": "#5786FE",
+  "whatsapp": "#25D366",
+  "viber": "#7360F2",
+  "signal": "#3B45FD",
+  "skype": "#00AFF0",
+  "zoom": "#0B5CFF",
+  "slack": "#E01E5A",
+  "vk": "#0077FF",
+  "yandexmusic": "#FFDD00",
+  "pulsesync": "#8E6BFF",
+  "spotify": "#1ED760",
+  "applemusic": "#FA243C",
+  "youtube": "#FF0000",
+  "youtubemusic": "#FF0000",
+  "twitch": "#9146FF",
+  "netflix": "#E50914",
+  "kinopoisk": "#FF5500",
+  "vlc": "#FF8800",
+  "obs": "#E8E8E8",
+  "anilibrix": "#CD2523",
+  "anilibria": "#C8282C",
+  "taiga": "#F6AE00",
+  "steam": "#66C0F4",
+  "epicgames": "#F0F0F0",
+  "roblox": "#E2231A",
+  "minecraft": "#5D9B3A",
+  "fortnite": "#7B5CFF",
+  "valorant": "#FA4454",
+  "lol": "#C28F2C",
+  "riot": "#EB0029",
+  "battlenet": "#4381C3",
+  "ea": "#FF4747",
+  "ubisoft": "#0070FF",
+  "gog": "#86328A",
+  "rockstar": "#FCAF17",
+  "cs2": "#F2A93B",
+  "dota2": "#BF2E1A",
+  "xbox": "#107C10",
+  "playstation": "#0070D1",
+  "worldoftanks": "#F5A623",
+  "faceit": "#FF5500",
+  "curseforge": "#F16436",
+  "modrinth": "#00AF5C",
+  "r2modman": "#40A4F4",
+  "wemod": "#12D8F5",
+  "gearup": "#2995FF",
+  "nucleus": "#3FA34D",
+  "ds4windows": "#7EB1FF",
+  "nvidia": "#76B900",
+  "amd": "#ED1C24",
+  "msicenter": "#FF0000",
+  "afterburner": "#E60012",
+  "steelseries": "#FF5200",
+  "logitech": "#00B8FC",
+  "logicapture": "#00B8FC",
+  "razer": "#00FF00",
+  "asus": "#E5002B",
+  "redragon": "#D8232A",
+  "taskmgr": "#30B27B",
+  "explorer": "#FFC83D",
+  "files": "#FFC83D",
+  "calculator": "#3A86D1",
+  "store": "#005FB8",
+  "todo": "#2564CF",
+  "alarms": "#1E88E5",
+  "shutdown": "#E53935",
+  "uninstall": "#E55B2D",
+  "wintoys": "#A8ADB5",
+  "eartrumpet": "#F0A30A",
+  "start11": "#00CEFB",
+  "forcedeleter": "#5092F5",
+  "speedtest": "#F5F5F5",
+  "spacedesk": "#2B7DE9",
+  "kdeconnect": "#1D99F3",
+  "localsend": "#008080",
+  "adb": "#3DDC84",
+  "anydesk": "#EF443B",
+  "teamviewer": "#0E8EE9",
+  "qbittorrent": "#2F67BA",
+  "zapret": "#3FB950",
+  "nekobox": "#E3C770",
+  "protonvpn": "#66DEB1",
+  "nordvpn": "#4687FF",
+  "wireguard": "#88171A",
+  "edrawmind": "#25B485",
+  "pionex": "#FE8227",
+  "notion": "#F0F0F0",
+  "obsidian": "#7C3AED",
+  "standardnotes": "#076CD5",
+  "simplenote": "#3361CC",
+  "craft": "#6D5DFB",
+  "miro": "#FFD02F",
+  "todoist": "#E44332",
+  "ticktick": "#4772FA",
+  "evernote": "#00A82D",
+  "dropbox": "#0061FF",
+  "googledrive": "#4285F4",
+  "gmail": "#EA4335",
+  "vscode": "#007ACC",
+  "cursor": "#F0F0F0",
+  "pycharm": "#21D789",
+  "jetbrains": "#FF318C",
+  "github": "#F0F0F0",
+  "docker": "#2496ED",
+  "termius": "#4E7EF5",
+  "dolphinanty": "#B13EE3",
+  "figma": "#F24E1E",
+  "canva": "#00C4CC",
+  "blender": "#E87D0D",
+  "photoshop": "#31A8FF",
+  "premiere": "#9999FF",
+  "aftereffects": "#9999FF",
+  "pubg": "#F4B942",
+  "r6siege": "#E6E6E6",
+  "rustgame": "#CD412A",
+  "osu": "#FF66AA",
+  "worldofwarships": "#0A5284",
+  "warframe": "#136387",
+  "thefinals": "#D31F3C",
+  "itch": "#FA5C5C",
+  "playnite": "#FF5236",
+  "heroic": "#4B93FF",
+  "parsec": "#F50049",
+  "moonlight": "#D0D4DA",
+  "visualstudio": "#6B39CB",
+  "winterminal": "#4D4D4D",
+  "powershell": "#5391FE",
+  "cmd": "#B8B8B8",
+  "git": "#F03C2E",
+  "sublime": "#FF9800",
+  "postman": "#FF6C37",
+  "insomnia": "#4000BF",
+  "androidstudio": "#3DDC84",
+  "idea": "#FE315D",
+  "webstorm": "#07C3F2",
+  "rider": "#DD1265",
+  "clion": "#22D88F",
+  "datagrip": "#22D88F",
+  "unityhub": "#FFFFFF",
+  "unreal": "#F0F0F0",
+  "godot": "#478CBF",
+  "nodejs": "#5FA04E",
+  "python": "#3776AB",
+  "wsl": "#E95420",
+  "arduino": "#00979D",
+  "filezilla": "#BF0000",
+  "winscp": "#3C8DDE",
+  "putty": "#C9CED6",
+  "virtualbox": "#2F61B4",
+  "davinci": "#E8EEF5",
+  "capcut": "#FFFFFF",
+  "audacity": "#0000CC",
+  "ableton": "#F2F2F2",
+  "krita": "#3BABFF",
+  "gimp": "#8C8073",
+  "inkscape": "#F0F0F0",
+  "paintnet": "#3D8BE0",
+  "affinityphoto": "#4E3188",
+  "affinitydesigner": "#134881",
+  "lightroom": "#31A8FF",
+  "illustrator": "#FF9A00",
+  "acrobat": "#EC1C24",
+  "foobar": "#F0F0F0",
+  "aimp": "#FD9E12",
+  "plex": "#E5A00D",
+  "jellyfin": "#00A4DC",
+  "kodi": "#17B2E7",
+  "stremio": "#685CEE",
+  "deezer": "#A238FF",
+  "soundcloud": "#FF5500",
+  "tidal": "#33FFEE",
+  "powertoys": "#FFB900",
+  "everything": "#FF9800",
+  "winrar": "#A23FB3",
+  "7zip": "#D9D9D9",
+  "sharex": "#2885F1",
+  "lightshot": "#7B3FE4",
+  "snipping": "#0078D4",
+  "cpuz": "#2E75B6",
+  "hwinfo": "#3C9BD6",
+  "hwmonitor": "#43A047",
+  "rufus": "#C5CAD1",
+  "ventoy": "#1FA8E0",
+  "ccleaner": "#CB2D29",
+  "revo": "#E6492D",
+  "bitwarden": "#175DDC",
+  "keepassxc": "#6CAC4D",
+  "onepass": "#145FE4",
+  "malwarebytes": "#0D3ECC",
+  "eset": "#0093A0",
+  "avast": "#FF7800",
+  "winsecurity": "#2F80ED",
+  "controlpanel": "#3A96DD",
+  "settings": "#A0A8B3",
+  "paint": "#F2994A",
+  "notepad": "#2AA1E0",
+  "camera": "#6C7BDB",
+  "photos": "#3FA9F5",
+  "mediaplayer": "#D14DB0",
+  "onedrive": "#0078D4",
+  "icloud": "#3693F3",
+  "mega": "#D9272E",
+  "yandexdisk": "#FE7037",
+  "tailscale": "#F0F0F0",
+  "openvpn": "#EA7E20",
+  "hiddify": "#445EE8",
+  "v2rayn": "#3198CC",
+  "outlinevpn": "#2A9E7E",
+  "amnezia": "#E6E6E6",
+  "clashverge": "#9A80FE",
+  "happ": "#E6E6E6",
+  "word": "#185ABD",
+  "excel": "#107C41",
+  "powerpoint": "#D24726",
+  "onenote": "#7719AA",
+  "outlook": "#0078D4",
+  "teams": "#5B5FC7",
+  "libreoffice": "#18A303",
+  "onlyoffice": "#FF6F3D",
+  "wps": "#FE3D0A",
+  "thunderbird": "#0A84FF",
+  "element": "#0DBD8B",
+  "mattermost": "#0058CC",
+  "yabrowser": "#FC3F1D",
+  "telemost": "#35D07F",
+  "sber": "#21A038",
+  "tbank": "#FFDD2D",
+  "ozon": "#005BFF",
+  "wildberries": "#CB11AB",
+  "avito": "#04E061",
+  "vkmusic": "#E253FF",
+  "rutube": "#E8224A",
+  "max": "#14AEFC",
+  "v2raytun": "#E6E6E6",
+  "throne": "#1B8C25",
+  "flclash": "#5A6FEA",
+  "karing": "#5151FA",
+  "clashparty": "#8A93A6",
+  "nyanpasu": "#E6E6E6",
+  "guiforclash": "#E6E6E6",
+  "guiforsingbox": "#546E7A",
+  "invisibleman": "#6DCC8E",
+  "shadowsocks": "#197DBF",
+  "koalaclash": "#228734",
+  "clashforwindows": "#3A63B5"
+ },
+ "brand_flags": {
+  "chatgpt": {
+   "kind": "fallback",
+   "reason": "ChatGPT green"
+  },
+  "slack": {
+   "kind": "fallback",
+   "reason": "Slack pink (aubergine too dark)"
+  },
+  "obs": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "steam": {
+   "kind": "fallback",
+   "reason": "official black; Steam blue"
+  },
+  "epicgames": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "roblox": {
+   "kind": "fallback",
+   "reason": "official black; Roblox red"
+  },
+  "fortnite": {
+   "kind": "fallback",
+   "reason": "official black; purple accent"
+  },
+  "ubisoft": {
+   "kind": "fallback",
+   "reason": "official black; blue accent"
+  },
+  "cs2": {
+   "kind": "fallback",
+   "reason": "official black; CS2 orange"
+  },
+  "speedtest": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "teamviewer": {
+   "kind": "fallback",
+   "reason": "TeamViewer blue"
+  },
+  "notion": {
+   "kind": "fallback",
+   "reason": "official black; light grey"
+  },
+  "miro": {
+   "kind": "fallback",
+   "reason": "Miro yellow"
+  },
+  "cursor": {
+   "kind": "fallback",
+   "reason": "official black; light grey"
+  },
+  "pycharm": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "jetbrains": {
+   "kind": "fallback",
+   "reason": "JetBrains pink"
+  },
+  "github": {
+   "kind": "fallback",
+   "reason": "official near-black; light grey"
+  },
+  "termius": {
+   "kind": "fallback",
+   "reason": "official black; blue accent"
+  },
+  "idea": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "webstorm": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "rider": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "clion": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "datagrip": {
+   "kind": "fallback",
+   "reason": "JetBrains product colour"
+  },
+  "unreal": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "davinci": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "inkscape": {
+   "kind": "fallback",
+   "reason": "official black; light grey"
+  },
+  "foobar": {
+   "kind": "fallback",
+   "reason": "official black; light grey"
+  },
+  "tidal": {
+   "kind": "fallback",
+   "reason": "official black; Tidal cyan"
+  },
+  "tailscale": {
+   "kind": "fallback",
+   "reason": "official dark; light grey"
+  },
+  "onlyoffice": {
+   "kind": "fallback",
+   "reason": "ONLYOFFICE orange"
+  },
+  "r6siege": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "moonlight": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "cmd": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "putty": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "capcut": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "ableton": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "7zip": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "rufus": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "amnezia": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "happ": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "wintoys": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "settings": {
+   "kind": "fallback",
+   "reason": "neutral/black official or no brand colour; light grey"
+  },
+  "craft": {
+   "kind": "fallback",
+   "reason": "official is very dark navy; lightened accent"
+  },
+  "rutube": {
+   "kind": "fallback",
+   "reason": "official is very dark navy; lightened accent"
+  },
+  "unityhub": {
+   "kind": "fallback",
+   "reason": "official black; white"
+  },
+  "v2raytun": {
+   "kind": "fallback",
+   "reason": "official black/white; light grey"
+  },
+  "nyanpasu": {
+   "kind": "fallback",
+   "reason": "white cat with black outline; light grey"
+  },
+  "guiforclash": {
+   "kind": "fallback",
+   "reason": "white cat; light grey"
+  },
+  "clashparty": {
+   "kind": "fallback",
+   "reason": "official dark grey #454B56; lighter tint"
+  },
+  "clashforwindows": {
+   "kind": "fallback",
+   "reason": "official dark navy #1E4477; lighter blue"
+  }
+ }
+}
