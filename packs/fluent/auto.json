@@ -1,0 +1,17 @@
+{
+ "schema": 1,
+ "style": "fluent",
+ "dark": "#0a3a6b",
+ "mid": "#0067c0",
+ "light": "#8fd0ff",
+ "rim": "#ffffff",
+ "glow": "#000000",
+ "glow_px": 0,
+ "bg": [
+  "#343a48",
+  "#171b24"
+ ],
+ "border": "#59606f",
+ "title": "#ffffff",
+ "fluent": true
+}

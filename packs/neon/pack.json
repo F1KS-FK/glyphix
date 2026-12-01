@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "neon",
  "name": "Neon",
- "version": "2.6.0",
+ "version": "2.7.0",
  "author": "F1KS",
  "license": "CC BY-NC-SA 4.0",
  "description": "Неоновые трубки: светящийся контур голубой–маджента в стиле синтвейв",
@@ -1326,9 +1326,9 @@
    "name": "Диспетчер задач",
    "group": "system",
    "ico": "icons/taskmgr.ico",
-   "ico_sha256": "1dc77c9682b8d75e62f0af1687ab530f2f8047657dad3a1bf08bb4364a238e48",
+   "ico_sha256": "1a2c16bea299ea8813c0aaf54a86b2f013e464f5155369be23cabb4b3c78f08d",
    "png": "icons/taskmgr.png",
-   "png_sha256": "3462bdeeb840c1b0b5e022452d371c1e87b421d2cbfcf75d5cb20c8949b7cc40",
+   "png_sha256": "ec1d154e94a586556f835654c86cb86df3fe23c06e4254ebb617d22bf316e191",
    "match": {
     "names": [
      "taskmanager",
@@ -4694,6 +4694,258 @@
      "clashforwindows"
     ]
    }
+  },
+  {
+   "id": "sys_folder",
+   "name": "Папка",
+   "group": "system",
+   "ico": "icons/sys_folder.ico",
+   "ico_sha256": "e22737ec3eea72c9847391bac374daffaaa0f1a5d102625baa0192b4b0cb8b92",
+   "png": "icons/sys_folder.png",
+   "png_sha256": "cd27c0d056c52d54af08fb0f87134ea94b370240a17aa001aa50d680ed2e40aa",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_folder_open",
+   "name": "Открытая папка",
+   "group": "system",
+   "ico": "icons/sys_folder_open.ico",
+   "ico_sha256": "81e821d450e3a0fcdf9adcf667163758bed1abc1cd35bfda258d8e0e4cfbd0e3",
+   "png": "icons/sys_folder_open.png",
+   "png_sha256": "02b4f7de7b7ab9a547e0fdbf30efc3091d0668a30d5e108769e5a9c430420201",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_thispc",
+   "name": "Этот компьютер",
+   "group": "system",
+   "ico": "icons/sys_thispc.ico",
+   "ico_sha256": "53c501df5834d1b1a2521239336f75518d70b52a3908d9f4b8b8b4a8ad2ecd0c",
+   "png": "icons/sys_thispc.png",
+   "png_sha256": "d6b8e0995bb8da537b7e1d3514e8e9e6e0211a3924b72c9152ac688fd56cab6c",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_recycle_empty",
+   "name": "Корзина (пустая)",
+   "group": "system",
+   "ico": "icons/sys_recycle_empty.ico",
+   "ico_sha256": "aacf5228e2be161b83930b453ee17461dcad270a461d046b4675021b79bd3045",
+   "png": "icons/sys_recycle_empty.png",
+   "png_sha256": "36cda13949db7d7921c5fb66437ad15d3aa6e8aa63db90ce4e2b8ee386f45f35",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_recycle_full",
+   "name": "Корзина (полная)",
+   "group": "system",
+   "ico": "icons/sys_recycle_full.ico",
+   "ico_sha256": "2f4f94b5e9e7e4414c110c62ca96a07c00cbd4e2e24d668fa996b72f0e8d5bfd",
+   "png": "icons/sys_recycle_full.png",
+   "png_sha256": "76519acdb4a71425672f064e73445dcc367504c1e071f286fa129a92297bd215",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_network",
+   "name": "Сеть",
+   "group": "system",
+   "ico": "icons/sys_network.ico",
+   "ico_sha256": "9477105a505b542b056e6065a70dfa0e716a9057f8d07c6487822235ce304cce",
+   "png": "icons/sys_network.png",
+   "png_sha256": "6523b8f10fd055fbf3add75db10b63bb881e651cd67aeca6edbda629216086bc",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_userfiles",
+   "name": "Файлы пользователя",
+   "group": "system",
+   "ico": "icons/sys_userfiles.ico",
+   "ico_sha256": "33bfa72eacdad13503f4a62146e7bfa10dd858c5f8ce7f0dd2b89aef46b93704",
+   "png": "icons/sys_userfiles.png",
+   "png_sha256": "a1d8b45ffe7431d7c7d050e1cf6ec4516bd09a288f28062b0973e8560d8ba8fe",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_controlpanel",
+   "name": "Панель управления",
+   "group": "system",
+   "ico": "icons/sys_controlpanel.ico",
+   "ico_sha256": "0ae444d64a097fc1c6768294f36dbac7afb126dc64266269eadc1d4a2ed5d5d3",
+   "png": "icons/sys_controlpanel.png",
+   "png_sha256": "a41cc7912add9c03585f4e0f1197b74849e39fd9eae6724cfef5200f3d493e48",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_drive_system",
+   "name": "Системный диск",
+   "group": "system",
+   "ico": "icons/sys_drive_system.ico",
+   "ico_sha256": "c35307a2d01413c395511546a0c4a4b8293280cdc7eadcf13114ef965a8b819a",
+   "png": "icons/sys_drive_system.png",
+   "png_sha256": "9e091908af548130a084a49d6f7d25d6c87d18b1120754721f3a7c2443a3f6bf",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_drive",
+   "name": "Диск",
+   "group": "system",
+   "ico": "icons/sys_drive.ico",
+   "ico_sha256": "6b34381ac68201c3ded1d30d4194be2824118dd16b6946bd0a64c7e9262ce84c",
+   "png": "icons/sys_drive.png",
+   "png_sha256": "a0d10769ef3b1fc0f11b603c272e5bd30d65c73677324062518b34b17f71ca58",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_drive_usb",
+   "name": "USB-накопитель",
+   "group": "system",
+   "ico": "icons/sys_drive_usb.ico",
+   "ico_sha256": "5f7aee89dccf146cfdb382a8e6711351789b984481f4d8638a6dcc8d09082666",
+   "png": "icons/sys_drive_usb.png",
+   "png_sha256": "d8f0384a419f4926e8201505149c23ac20aee98c3c0b3200c56a994a7c35a29c",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_drive_cd",
+   "name": "CD/DVD-привод",
+   "group": "system",
+   "ico": "icons/sys_drive_cd.ico",
+   "ico_sha256": "dd2db0cb8a47f6963d06af718e19e3c82cc704bb325e3373dec9f85986417a0e",
+   "png": "icons/sys_drive_cd.png",
+   "png_sha256": "15a04b6109c65ebec6c0887e795356df6ce25b7f787305272d3136da7571b5c3",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_desktop",
+   "name": "Рабочий стол",
+   "group": "system",
+   "ico": "icons/sys_desktop.ico",
+   "ico_sha256": "de01d95cea2045bac339eca61af57a8c8e242b508685e3cbb79470d7b152d948",
+   "png": "icons/sys_desktop.png",
+   "png_sha256": "bbcf28f899d89ce10846ec89482581d1f5419f46242bb9a7541196c019f4ec37",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_documents",
+   "name": "Документы",
+   "group": "system",
+   "ico": "icons/sys_documents.ico",
+   "ico_sha256": "c674c7f6f251311168f27922480c7dda411fcd5ac2ce4a9f0ef86511edde4afd",
+   "png": "icons/sys_documents.png",
+   "png_sha256": "f963b8bc63920e7aafb0504b4fb32ce8451a976dd901b3357342b5da80bb9cbf",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_downloads",
+   "name": "Загрузки",
+   "group": "system",
+   "ico": "icons/sys_downloads.ico",
+   "ico_sha256": "92c3783a233708467e0746840f95608dd34ac5593d1858fa6edd691ca0327076",
+   "png": "icons/sys_downloads.png",
+   "png_sha256": "4892ba313af50ed5037fde6ecfff704af35f513eb68638cd6c996425c0c87027",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_pictures",
+   "name": "Изображения",
+   "group": "system",
+   "ico": "icons/sys_pictures.ico",
+   "ico_sha256": "5e7fb4115b2fe523c2674fd538d5771b936206e5f77de668263f1541ef1c58de",
+   "png": "icons/sys_pictures.png",
+   "png_sha256": "d7a7662bfc4b8f023637b39a7f77066f161f271d5f17a91f03556335d1cc3930",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_music",
+   "name": "Музыка",
+   "group": "system",
+   "ico": "icons/sys_music.ico",
+   "ico_sha256": "364029a7a6d6cb9b87ec6e986a4bc6251e1ca8bbf4e25480e3c1c2f817ff405d",
+   "png": "icons/sys_music.png",
+   "png_sha256": "35721c0bf40d2e44f1ad92607075756f1f40c91637ae4cc195c920029abef0bf",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
+  },
+  {
+   "id": "sys_videos",
+   "name": "Видео",
+   "group": "system",
+   "ico": "icons/sys_videos.ico",
+   "ico_sha256": "955d8fb5c891396dc2bc77ff58abb6dc2d3cab2376024b4d5b4fb8ed05dbf215",
+   "png": "icons/sys_videos.png",
+   "png_sha256": "d63ef6c7953c3c5e181c1449fccdcc7c984411aa3fdeac19a8a26cd178fb0654",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "system": true
   }
  ],
  "tiles": [
@@ -5218,9 +5470,9 @@
   {
    "id": "taskmgr",
    "file": "tiles/taskmgr.jpg",
-   "sha256": "647e8100dc023ff4d566ef62d1d6e6feab27ecd18bc970b34c9b818f2a44d056",
+   "sha256": "59847729be313c11d039c648bd3fbcb800522ece87f5f022da9073182317c4e5",
    "file_noname": "tiles_noname/taskmgr.jpg",
-   "sha256_noname": "fe63eaa0fd160829d6827f1d16185d64ebf487022780912688875d7caf72209a"
+   "sha256_noname": "fe374336532d114b4cafbae72398158449df42d745d93329c98ad84a87145008"
   },
   {
    "id": "explorer",
@@ -6523,6 +6775,136 @@
    "sha256": "584d86107b17c4b6f3484b69783585578852c5907d0e19f59e04e3db6636ffd7",
    "file_noname": "tiles_noname/clashforwindows.jpg",
    "sha256_noname": "e7a47e64e19a637137a4805c6643749892544e37eee63780d19f40d17f8171fe"
+  },
+  {
+   "id": "sys_folder",
+   "file": "tiles/sys_folder.jpg",
+   "sha256": "ae6db8a8f1eff0909be481a76015e61b1e0c83261a253749c62404f8b4899cb6",
+   "file_noname": "tiles_noname/sys_folder.jpg",
+   "sha256_noname": "649dfb501d4323108ae1b27b045d2f1c33fd30b73fa8c6d41e27301c75286b4c"
+  },
+  {
+   "id": "sys_folder_open",
+   "file": "tiles/sys_folder_open.jpg",
+   "sha256": "ef844eef04b127966a7902eb2ead57b68e3cfa30db90852c5889da75883baf4f",
+   "file_noname": "tiles_noname/sys_folder_open.jpg",
+   "sha256_noname": "38ca4999bde88648e5a7a996b07b889874b8ca0a58de974161ee291b94d54358"
+  },
+  {
+   "id": "sys_thispc",
+   "file": "tiles/sys_thispc.jpg",
+   "sha256": "ad31860e6220c341dd1b0d3b767bb30b78eb2eb72c5b762e6996b8106471b335",
+   "file_noname": "tiles_noname/sys_thispc.jpg",
+   "sha256_noname": "b260a79b2774b93d4dd8fd7e94ba4718fd13026225d03b4ced0e13ef1d8516ff"
+  },
+  {
+   "id": "sys_recycle_empty",
+   "file": "tiles/sys_recycle_empty.jpg",
+   "sha256": "ff50446f297b38ef63b4853823c3916be153a6f8ec4f4c8c2fb4e320040f99b5",
+   "file_noname": "tiles_noname/sys_recycle_empty.jpg",
+   "sha256_noname": "cb76e6f0afe3d0e46e10ff8c9130b1e9383129aa6b4fad01bdb72f1c7be08b25"
+  },
+  {
+   "id": "sys_recycle_full",
+   "file": "tiles/sys_recycle_full.jpg",
+   "sha256": "e19fc6ea0352e8f5ab937eb4118bbc7e76ddf74b682c3b7956d75a914f35712d",
+   "file_noname": "tiles_noname/sys_recycle_full.jpg",
+   "sha256_noname": "a84332cd05a869941d4f29e42c256c411f3c0333c718eec95924939f170f3c56"
+  },
+  {
+   "id": "sys_network",
+   "file": "tiles/sys_network.jpg",
+   "sha256": "ac805d33bae13901c0b7d82a4ee350b4039c458bf006f78e4c75a0f062b4584d",
+   "file_noname": "tiles_noname/sys_network.jpg",
+   "sha256_noname": "0eb6e0a02d8811aba750e57e8babca727ed64c30dd0b8929afa0222ab326dec8"
+  },
+  {
+   "id": "sys_userfiles",
+   "file": "tiles/sys_userfiles.jpg",
+   "sha256": "134925c658ea0fb688b26f802ebae5c6413dbdf35505ac2b0b268428eb3577ab",
+   "file_noname": "tiles_noname/sys_userfiles.jpg",
+   "sha256_noname": "251885505548f45ada2d3700be7d3a35c797c08df6ccbd98f7cfe1f5496c4320"
+  },
+  {
+   "id": "sys_controlpanel",
+   "file": "tiles/sys_controlpanel.jpg",
+   "sha256": "cde3d1bf9ab245bed54ddeac431adbcddad6c22abb722c8286af449a965a89db",
+   "file_noname": "tiles_noname/sys_controlpanel.jpg",
+   "sha256_noname": "ec18823408811e6a3e1c3b80463a993264a1d1ba90b519a07456a010c20a3e0e"
+  },
+  {
+   "id": "sys_drive_system",
+   "file": "tiles/sys_drive_system.jpg",
+   "sha256": "7f1e31e9de5d3797c252c017fbbfd5fb40a913a5214e02d79c43afe5a860c68f",
+   "file_noname": "tiles_noname/sys_drive_system.jpg",
+   "sha256_noname": "e10f69b61770007b7bd0739f69a9270f5e537bc9561110b1050ec2af63ad4eb8"
+  },
+  {
+   "id": "sys_drive",
+   "file": "tiles/sys_drive.jpg",
+   "sha256": "a0629a97244b2a250a2085abf3535760e6db2582e290a81e52841f82eadc1a17",
+   "file_noname": "tiles_noname/sys_drive.jpg",
+   "sha256_noname": "e0b22c4a83604f04198f16c3db6c6b4d93d790f842e819141ef5b6dbd89ea38a"
+  },
+  {
+   "id": "sys_drive_usb",
+   "file": "tiles/sys_drive_usb.jpg",
+   "sha256": "65577e4fb96858798b8b11c423dea46a2df55789b45f29881e793337dee774e7",
+   "file_noname": "tiles_noname/sys_drive_usb.jpg",
+   "sha256_noname": "206c30a0a6a133c77d1e05ad4eb1fa3af958307b17ae043a0be1228999c36a60"
+  },
+  {
+   "id": "sys_drive_cd",
+   "file": "tiles/sys_drive_cd.jpg",
+   "sha256": "60c83dd79ca8f765ae1656b92c07ce895e48f971552a1139bcc745213e753a51",
+   "file_noname": "tiles_noname/sys_drive_cd.jpg",
+   "sha256_noname": "a3ccb13e71448f50f7143f25df023ed459642bbfb644d073f51a16681ebc765c"
+  },
+  {
+   "id": "sys_desktop",
+   "file": "tiles/sys_desktop.jpg",
+   "sha256": "7d068d7fb9e6d7f56cb55f1893c77707febd4151c498222fa189970ca4fc96d7",
+   "file_noname": "tiles_noname/sys_desktop.jpg",
+   "sha256_noname": "bfdf7c79db0b631c2dc710fdcaae3d0b3ca0bbc810f680ca1578acf8c7c76895"
+  },
+  {
+   "id": "sys_documents",
+   "file": "tiles/sys_documents.jpg",
+   "sha256": "caa7b80ee4dbb1ae5dce3cf54d0e65827c4eaa8a0a7b92aa66848e3a2f3a1c90",
+   "file_noname": "tiles_noname/sys_documents.jpg",
+   "sha256_noname": "bcf1290af155fab33d8083d4790ac997f4eecaa60804afab8c9bb1fb7d3f8d4c"
+  },
+  {
+   "id": "sys_downloads",
+   "file": "tiles/sys_downloads.jpg",
+   "sha256": "66024e250153241bfce59ad6e54cb93df82f6a193b51d2a65755b9d20cb71c04",
+   "file_noname": "tiles_noname/sys_downloads.jpg",
+   "sha256_noname": "0d80cc368278da7a0b14f3ec4a6ad13130f3e9ddaa0eb8857a42a9b60a63a580"
+  },
+  {
+   "id": "sys_pictures",
+   "file": "tiles/sys_pictures.jpg",
+   "sha256": "81f9e53eeed9a7f7836d64347e00feb0d5408b4988e8d7edf541495938fd7505",
+   "file_noname": "tiles_noname/sys_pictures.jpg",
+   "sha256_noname": "d45edef36c2775f23b6d1a85f806e55ce8e32fdb4c566b8276da5cbfa1767808"
+  },
+  {
+   "id": "sys_music",
+   "file": "tiles/sys_music.jpg",
+   "sha256": "85f72fa22794a4ea7a256ec1973e24bd7d060275645c18acea48fbeb0a74a197",
+   "file_noname": "tiles_noname/sys_music.jpg",
+   "sha256_noname": "a291e5e266933ba3d35bb48b76ce8efc5d3df0294759968bcb1f9eca59605b0c"
+  },
+  {
+   "id": "sys_videos",
+   "file": "tiles/sys_videos.jpg",
+   "sha256": "876ed1dcd5a2377cc383bb54c5ab35eb80a34ade8251e46c69ceb5070e324cc6",
+   "file_noname": "tiles_noname/sys_videos.jpg",
+   "sha256_noname": "ffc70525ea995f879cc499e189a3a6e553043bba1ec84c130e2dfe1aa0774186"
   }
- ]
+ ],
+ "auto": {
+  "file": "auto.json",
+  "sha256": "760c548fcbc6397cb2001a8a93a2b4d4e4add184d627c2207cca16686537f73d"
+ }
 }

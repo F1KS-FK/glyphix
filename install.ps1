@@ -264,12 +264,13 @@
         # re-run the generator and commit install.ps1 together with any change to app/.
         $siFiles = [ordered]@{
         # BEGIN-HASHES
-        'app/Engine.ps1' = '021b0c4b17312b7a14833563e96047781bada6759b16afc5fa7cad9724bcd22e'
-        'app/Glyphix.ps1' = 'bc02e9836400efb0d88c85eecda6ea2bb5a168095a2a64bf0883e9b26ffc653b'
+        'app/Engine.ps1' = '2d4b202e06313175ceb9470dbe50083ad5d039eb8f1c95fbc28eabda9567c84c'
+        'app/Glyphix.ps1' = '8fb9207539a5ef4718dbcd90f9331b3b15944df710097fb30dd3e86176ca9993'
         'app/ShadowIcons.ps1' = '70de09bdba26fb2d51e710f8a3753a476fbdbf38faa873ce8d92957351d335a3'
-        'app/MainWindow.xaml' = 'eae53225f20b5b8759e00af3312b7bd9befe195811a3d235b7c218121cb12ea5'
+        'app/MainWindow.xaml' = 'a1358a775be7b35bbee82e9c08bdf1a33fa11dd69d2e95924b2bd93cd745de20'
+        'app/Glyphix.exe' = '9a9295dc45e15e3449cb71c8bc9fd014b820aa299a961638936e56853f4c47e5'
         'app/launch.vbs' = 'f07159a4489eb71c47d2b9bfa2c4e9939f83c0aaadf364eecbadc9da7685e337'
-        'app/version.txt' = 'fe3a89ae544ab9ef90bc739cf2e34faf8923d1d3cb70ea3f1a15d38641d383ac'
+        'app/version.txt' = '84e4509524fd99960badbac55254afcea330d7a10eabd6a5f1dcb45fc38c3f40'
         'app/assets/app.ico' = '55780e2d17c72795d8f2390d6445e76df320587e83eb6dcc72517bcd954553c2'
         'app/assets/app.png' = 'a9dd1a82e50876dd88bab7343dbe40ea9597b05993672266a6a49acecfecb5a3'
         'app/assets/logo_tile.png' = '0cc3928dba30432041a4dd4e6d7224fddf7e05b0a612499664f72a33e79201e6'
@@ -308,6 +309,21 @@
             if (-not $ok) { throw "SHA-256 mismatch for $rel. Nothing was installed. The repository may be updating right now - try again in a minute." }
             Write-Host "  verified $rel" -ForegroundColor DarkGray
         }
+
+        # 1b) the window-icons helper (Glyphix.exe /live) holds app\Glyphix.exe: ask it to stop (it puts the original icons back), then end what is left
+        #     of app\ (only Glyphix processes whose file is inside our app folder). Restarted below if it was running.
+        $siLiveWas = $false
+        try {
+            $siEvt = $null
+            if ([Threading.EventWaitHandle]::TryOpenExisting('Local\Glyphix.LiveStop', [ref]$siEvt)) { $siLiveWas = $true; [void]$siEvt.Set(); $siEvt.Dispose() }
+            $siDeadline = [DateTime]::UtcNow.AddSeconds(3)
+            do {
+                $siLeft = @(Get-Process -Name Glyphix -ErrorAction SilentlyContinue | Where-Object { try { Test-InsidePath $_.MainModule.FileName $siApp } catch { $false } })
+                if ($siLeft.Count -eq 0) { break }
+                Start-Sleep -Milliseconds 200
+            } while ([DateTime]::UtcNow -lt $siDeadline)
+            foreach ($siP in $siLeft) { Write-Host "  stopping Glyphix.exe (PID $($siP.Id))" -ForegroundColor Yellow; try { Stop-Process -Id $siP.Id -Force -ErrorAction Stop } catch { } }
+        } catch { Write-Host ("  note: could not stop the window-icons helper: " + $_.Exception.Message) -ForegroundColor Yellow }
 
         # 2) the running app must not hold the files (a GUI of any version, also the old one without a mutex): ask it to close, wait up to 8 s, stop the rest
         $siStop = Stop-GlyphixRunning -GraceSec 8
@@ -368,7 +384,12 @@
             Write-Host '  Done. Glyphix is already running - not starting a second copy.' -ForegroundColor Green
         } else {
             Write-Host '  Done. Starting Glyphix...' -ForegroundColor Green
-            Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\wscript.exe') -ArgumentList ('"' + (Join-Path $siApp 'launch.vbs') + '"') -WorkingDirectory $siHome      # not app\: a process must not hold the app folder
+            $siExe = Join-Path $siApp 'Glyphix.exe'
+            if (Test-Path -LiteralPath $siExe -PathType Leaf) { Start-Process -FilePath $siExe -WorkingDirectory $siHome }      # not app\: a process must not hold the app folder
+            else { Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\wscript.exe') -ArgumentList ('"' + (Join-Path $siApp 'launch.vbs') + '"') -WorkingDirectory $siHome }
+        }
+        if ($siLiveWas -and (Test-Path -LiteralPath (Join-Path $siApp 'Glyphix.exe') -PathType Leaf)) {
+            try { Start-Process -FilePath (Join-Path $siApp 'Glyphix.exe') -ArgumentList '/live' -WorkingDirectory $siHome } catch { }      # it was running before the update
         }
     } catch {
         Write-Host ("  Install failed: " + $_.Exception.Message) -ForegroundColor Red

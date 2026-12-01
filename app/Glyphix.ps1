@@ -29,7 +29,9 @@ param(
     [switch]$NoAuto,
     [switch]$CommonOnly,
     [switch]$Variants,
-    [string[]]$UndoApp
+    [string[]]$UndoApp,
+    [string]$ApplySystemAdmin,
+    [switch]$UndoSystemAdmin
 )
 
 $ErrorActionPreference = 'Stop'
@@ -159,6 +161,10 @@ function Invoke-CheckUpdate {
     return 0
 }
 
+# 3.1: админская часть системных значков (повышенный CLI из GUI) - до остальных действий, миграцию данных не запускаем
+if ($ApplySystemAdmin -or $UndoSystemAdmin) {
+    exit (Invoke-SystemAdminCli -ApplyVariant $ApplySystemAdmin -Undo:$UndoSystemAdmin)
+}
 if ($CheckUpdate) {
     $rcCheck = Invoke-CheckUpdate
     if (-not ($Cli -or $List -or $Apply -or $Undo -or $Update -or $Variants -or $UndoApp)) { exit $rcCheck }
@@ -278,8 +284,75 @@ function Format-VariantLabel {
     return $Id
 }
 
+# ---- 3.1: цели применения ----
+# Цели в порядке показа и их подписи (.url показываются как «ярлыки»)
+$script:GxTargetOrder = @('shortcuts', 'urls', 'auto', 'tiles', 'system')
+$script:GxTargetLabel = @{ shortcuts = 'ярлыки'; urls = 'ярлыки'; auto = 'автоиконки'; tiles = 'плитки'; system = 'системные' }
+
+# список целей движка по галочкам: «Ярлыки и панель задач» = shortcuts + urls
+function Get-TargetList {
+    param([bool]$Shortcuts, [bool]$Auto, [bool]$Tiles, [bool]$System)
+    $l = [System.Collections.Generic.List[string]]::new()
+    if ($Shortcuts) { $l.Add('shortcuts'); $l.Add('urls') }
+    if ($Auto) { $l.Add('auto') }
+    if ($Tiles) { $l.Add('tiles') }
+    if ($System) { $l.Add('system') }
+    return $l.ToArray()
+}
+
+# какие цели сейчас стоят с этим вариантом: Map = @{ цель = id варианта } -> подписи без повторов («ярлыки», «плитки»)
+function Get-TargetLabelsFor {
+    param($Map, [string]$VariantId)
+    $out = [System.Collections.Generic.List[string]]::new()
+    if ($Map -and $VariantId) {
+        foreach ($t in $script:GxTargetOrder) {
+            if ($Map.ContainsKey($t) -and [string]$Map[$t] -eq $VariantId) { $l = [string]$script:GxTargetLabel[$t]; if (-not $out.Contains($l)) { $out.Add($l) } }
+        }
+    }
+    return $out.ToArray()
+}
+
+# «Shadow Violet» (секция и название; если совпадают - одно слово); нет в каталоге - как есть
+function Format-VariantShort {
+    param($Catalog, [string]$Id)
+    if ($Catalog -and $Catalog.ById.ContainsKey($Id)) {
+        $v = $Catalog.ById[$Id]; $a = [string]$v.SectionTitle; $b = [string]$v.Title
+        if (-not $a -or $a -eq $b) { return $b }
+        return ($a + ' ' + $b)
+    }
+    return $Id
+}
+
+# «Сейчас: ярлыки — Shadow Violet · плитки — System Blue · системные — Fluent»; цели с одним вариантом объединяются; ничего не применено - ''
+function Format-TargetsNow {
+    param($Map, $Catalog, [string]$Prefix = 'Сейчас: ')
+    if (-not $Map -or $Map.Count -eq 0) { return '' }
+    $ids = [System.Collections.Generic.List[string]]::new(); $by = @{}
+    foreach ($t in $script:GxTargetOrder) {
+        if (-not $Map.ContainsKey($t) -or -not [string]$Map[$t]) { continue }
+        if ($t -eq 'urls' -and $Map.ContainsKey('shortcuts')) { continue }
+        $vid = [string]$Map[$t]
+        if (-not $by.ContainsKey($vid)) { $by[$vid] = [System.Collections.Generic.List[string]]::new(); $ids.Add($vid) }
+        $l = [string]$script:GxTargetLabel[$t]
+        if (-not $by[$vid].Contains($l)) { $by[$vid].Add($l) }
+    }
+    if ($ids.Count -eq 0) { return '' }
+    $parts = [System.Collections.Generic.List[string]]::new()
+    foreach ($vid in $ids) { $parts.Add(([string]::Join(', ', $by[$vid].ToArray()) + ' — ' + (Format-VariantShort $Catalog $vid))) }
+    return ($Prefix + [string]::Join(' · ', $parts.ToArray()))
+}
+
+# текст плашки на карточке: «✓ ярлыки, плитки»; цели неизвестны - общий «✓ Применён»
+function Format-AppliedPill {
+    param($Labels, [string]$Default = '✓ Применён')
+    $l = @($Labels)
+    if ($l.Count -eq 0) { return $Default }
+    return ('✓ ' + [string]::Join(', ', [string[]]$l))
+}
+
 function New-CardModel {
-    param($Variant, $SectionSubtitle, $PackMap, [string]$AppliedId, $FavSet, $BaseUsers)
+    param($Variant, $SectionSubtitle, $PackMap, [string]$AppliedId, $FavSet, $BaseUsers, $TargetMap = $null)
+    $labels = @(Get-TargetLabelsFor $TargetMap ([string]$Variant.Id))
     $pk = $PackMap[[string]$Variant.Base]
     $users = @(); if ($BaseUsers -and $BaseUsers.ContainsKey([string]$Variant.Base)) { $users = $BaseUsers[[string]$Variant.Base].ToArray() }
     $author = ''; if ($pk -and $pk.Author) { $author = [string]$pk.Author }
@@ -289,7 +362,7 @@ function New-CardModel {
         Version = $(if ($pk) { [string]$pk.Version } else { '' }); IconCount = $(if ($pk) { [int]$pk.IconCount } else { 0 })
         Author = $(if ($author) { $author } else { 'F1KS' }); Blurb = (Get-VariantBlurb $Variant $SectionSubtitle)
         State = $(if ($pk -and $pk.State) { [string]$pk.State } else { 'none' }); PackDir = $(if ($pk) { [string]$pk.Dir } else { '' })
-        IsApplied = [bool]($AppliedId -and $AppliedId -eq [string]$Variant.Id); IsFavorite = [bool]$FavSet.ContainsKey([string]$Variant.Id)
+        IsApplied = [bool](($AppliedId -and $AppliedId -eq [string]$Variant.Id) -or $labels.Count -gt 0); AppliedTargets = $labels; IsFavorite = [bool]$FavSet.ContainsKey([string]$Variant.Id)
         PreviewPath = $(if ($Variant.PreviewPath) { [string]$Variant.PreviewPath } else { '' }); SharedWith = $users; Tags = @($Variant.Tags); IsBase = [bool]$Variant.IsBase
     }
 }
@@ -310,13 +383,13 @@ function Test-CardMatch {
 # Секции для показа: «★ Избранное» (только если есть избранные; порядок как в Get-Favorites; id, которых нет в каталоге, пропускаются) и секции каталога по порядку.
 # Секция с пустым результатом поиска не показывается; если поиск совпал с названием секции - показываются все её стили.
 function New-SectionModels {
-    param($Catalog, $Favorites, $Packs, [string]$AppliedId = '', [string]$Query = '', [string]$FavTitle = '★ Избранное', [string]$FavSubtitle = 'Ваши любимые стили')
+    param($Catalog, $Favorites, $Packs, [string]$AppliedId = '', [string]$Query = '', [string]$FavTitle = '★ Избранное', [string]$FavSubtitle = 'Ваши любимые стили', $TargetMap = $null)
     $packMap = @{}; foreach ($p in @($Packs)) { $packMap[[string]$p.Id] = $p }
     $favList = @(@($Favorites) | Where-Object { $_ -and $Catalog.ById.ContainsKey([string]$_) })
     $favSet = @{}; foreach ($f in $favList) { $favSet[[string]$f] = $true }
     $users = Get-BaseUsers $Catalog
     $subOf = @{}; foreach ($s in @($Catalog.Sections)) { $subOf[[string]$s.Id] = [string]$s.Subtitle }
-    $mk = { param($v) New-CardModel $v $subOf[[string]$v.SectionId] $packMap $AppliedId $favSet $users }
+    $mk = { param($v) New-CardModel $v $subOf[[string]$v.SectionId] $packMap $AppliedId $favSet $users $TargetMap }
     $out = [System.Collections.Generic.List[object]]::new()
     $favCards = @($favList | ForEach-Object { & $mk $Catalog.ById[[string]$_] } | Where-Object { Test-CardMatch $_ $Query })
     if ($favCards.Count -gt 0) { $out.Add([pscustomobject]@{ Id = 'fav'; Title = $FavTitle; Subtitle = $FavSubtitle; IsFavorites = $true; Cards = $favCards }) }
@@ -659,7 +732,30 @@ $T = @{
     TilesDone    = 'Плитки Start11: заменено {0}, уже стояли {1}'
     TilesFail    = ', ошибок: {0}'
     TilesUndone  = ', плиток Start11: {0}'
-    Auto         = 'Автоиконки для остальных приложений'
+    Auto         = 'Автоиконки'
+    Where        = 'Куда применять:'
+    Now          = 'Сейчас: '
+    ShortcutsChk = 'Ярлыки и панель задач'
+    ShortcutsTip = 'Ярлыки на рабочем столе, в меню «Пуск», на панели задач и интернет-ярлыки (.url)'
+    SysChk       = 'Системные иконки'
+    SysTip       = 'Папки «Документы/Загрузки/…», «Этот компьютер», «Корзина», «Сеть». Иконки всех папок и дисков — с правами администратора: Windows спросит разрешение'
+    SysAdminChk  = '+ папки и диски (нужны права администратора)'
+    LiveChk      = 'Иконки открытых окон'
+    LiveTip      = 'Меняет иконки запущенных незакреплённых программ на панели задач. Работает, пока в трее висит маленький Glyphix; можно выключить в любой момент'
+    LiveAutoChk  = 'запускать вместе с Windows'
+    LiveNoExe    = 'Живые значки: Glyphix.exe не найден в папке приложения'
+    LiveOn       = 'Иконки открытых окон включены'
+    LiveOff      = 'Иконки открытых окон выключены'
+    LiveBusy     = 'Подождите, идёт другая операция'
+    NoTargets    = 'Отметьте хотя бы одну цель в строке «Куда применять»'
+    SysOnlyNote  = 'Будут применены только системные иконки'
+    SysDone      = 'Системные иконки: применено {0}'
+    SysAdminDone = 'папки и диски (администратор) применены'
+    SysAdminFail = 'папки и диски (администратор) не применены (код {0})'
+    UndoOnly     = 'Откатить только…'
+    UndoOnlyHead = 'ОТКАТИТЬ ТОЛЬКО'
+    UndoOnlyNone = 'Пока ничего не применено'
+    UndoOnlyDone = 'Возвращено: {0}'
     AutoTip      = 'Приложения, для которых в паке нет иконки, получат СВОЮ родную иконку в стиле пака (создаётся на этом компьютере, сеть не нужна)'
     AutoNotSupported = 'В этом паке нет параметров автоиконок (auto.json) - для остальных приложений иконки не создаются.'
     # ---- 3.0: секции, избранное, план по приложениям ----
@@ -753,7 +849,7 @@ try {
 $script:ui = @{}
 $names = @('ImgLogo', 'TxtVersion', 'TxtAdmin', 'TxtPacksTitle', 'TxtPackSearch', 'TxtPackSearchHint', 'ScrSections', 'SectionsHost', 'TxtEmpty',
     'TxtMatchTitle', 'TxtSelectedPack', 'RbAll', 'RbReplace', 'RbCurrent', 'RbMissing', 'TxtPlanSearch', 'TxtPlanSearchHint', 'PlanList', 'TxtPlanEmpty',
-    'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto',
+    'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto', 'TxtWhere', 'ChkShortcuts', 'ChkSystem', 'ChkSystemAdmin', 'ChkLive', 'ChkLiveAutostart', 'TxtCurrent', 'BtnUndoOnly',
     'LnkGitHub', 'LnkAuthor', 'LnkDiscord', 'RunDiscord', 'PopMenu', 'PopChoice', 'PopChoiceItems', 'BtnCheckUpd', 'BtnReport', 'BtnUninstall', 'BtnClearCache',
     'TxtSelCount', 'BtnSelDownload', 'BtnSelAll', 'BtnSelNone', 'PrgBusy', 'TxtStatus', 'TxtPct', 'BtnLog', 'LogPanel', 'TxtLog', 'BtnAppUpdate')
 foreach ($n in $names) {
@@ -767,6 +863,7 @@ $script:Catalog = $null           # Get-VariantCatalog (секции и вари
 $script:Packs = @()               # Get-Packs: состояние паков-основ (State: ready | stale | none)
 $script:Favs = @()                # избранные id вариантов (по порядку)
 $script:AppliedId = ''            # применённый вариант (id каталога)
+$script:AppliedMap = @{}          # 3.1: цель -> id варианта каталога (state.json: AppliedTargets)
 $script:Cards = @{}               # id варианта -> карточка (Border); если вариант есть и в «Избранном», и в своей секции - последняя построенная
 $script:CardButtons = @()
 $script:CardChecks = @{}          # id варианта -> список CheckBox'ов карточек (в «Избранном» и в своей секции)
@@ -941,6 +1038,7 @@ function Write-StateOp {
             foreach ($f in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
             Set-AppOverride @a
         }
+        elseif ($Op.Kind -eq 'targets') { $st = Read-State; $st['GuiTargets'] = $Op.Values; Save-State $st }       # 3.1: галочки «Куда применять»
     } catch { Show-Error $_ 'запись состояния' }
 }
 
@@ -1323,7 +1421,7 @@ function New-VariantCard {
     $nm.VerticalAlignment = 'Center'
     $nm.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0)
     [void]$head.Children.Add($nm)
-    $stateText = if ($C.IsApplied) { $script:T.Applied } elseif ($C.State -eq 'ready') { $script:T.StateReady } elseif ($C.State -eq 'stale') { $script:T.StateStale } else { $script:T.StateNone }
+    $stateText = if ($C.IsApplied) { Format-AppliedPill $C.AppliedTargets $script:T.Applied } elseif ($C.State -eq 'ready') { $script:T.StateReady } elseif ($C.State -eq 'stale') { $script:T.StateStale } else { $script:T.StateNone }
     # размер пака на диске - обход всех его файлов (сотни мс на пак в PowerShell 5.1): считаем не при построении карточек, а при первом показе подсказки
     $script:CardModels[$id] = $C
     $pill = New-StatePill $stateText ([bool]$C.IsApplied)
@@ -1559,7 +1657,7 @@ function Show-Sections {
         foreach ($k in @($script:RowSV.Keys)) { $script:RowOffsets[$k] = [double]$script:RowSV[$k].HorizontalOffset }
     } catch { }
     $query = ([string]$script:ui.TxtPackSearch.Text).Trim()
-    $models = @(New-SectionModels $script:Catalog $script:Favs $script:Packs $script:AppliedId $query $script:T.FavTitle $script:T.FavSubtitle)
+    $models = @(New-SectionModels $script:Catalog $script:Favs $script:Packs $script:AppliedId $query $script:T.FavTitle $script:T.FavSubtitle $script:AppliedMap)
     $script:CardModels = @{}
     $script:Cards = @{}; $script:CardButtons = @(); $script:CardChecks = @{}; $script:RowSV = @{}
     $script:ThumbQueue.Clear()
@@ -1622,7 +1720,14 @@ function Load-StyleData {
         $script:Packs = @(Get-Packs)
         $script:Favs = @(Get-Favorites)
         $script:AppliedId = Get-AppliedAlias $script:Catalog (Get-AppliedVariantId)
+        $script:AppliedMap = @{}
+        $tm = Get-AppliedTargets
+        foreach ($tk in @($tm.Keys)) {
+            $al = Get-AppliedAlias $script:Catalog ([string]$tm[$tk])
+            $script:AppliedMap[[string]$tk] = $(if ($al) { $al } else { [string]$tm[$tk] })
+        }
     } catch { Show-Error $_ 'каталог стилей' }
+    Update-CurrentLine
     if ($script:Catalog) { foreach ($ck in @($script:Checked.Keys)) { if (-not $script:Catalog.ById.ContainsKey([string]$ck)) { $script:Checked.Remove($ck) } } }      # стиля уже нет - выбор снимаем
 }
 
@@ -1751,6 +1856,46 @@ function Set-PlanSummary {
 function Get-TilesWanted { return [bool]($script:HasStart11 -and [bool]$script:ui.ChkTiles.IsChecked) }
 function Get-AutoWanted { return [bool]$script:ui.ChkAuto.IsChecked }
 
+# 3.1: цели по галочкам; «Системные иконки» без подпункта «+ папки и диски» - только часть пользователя
+function Get-TargetsWanted {
+    return [string[]]@(Get-TargetList ([bool]$script:ui.ChkShortcuts.IsChecked) ([bool]$script:ui.ChkAuto.IsChecked) (Get-TilesWanted) ([bool]$script:ui.ChkSystem.IsChecked))
+}
+function Get-SystemAdminWanted { return [bool]([bool]$script:ui.ChkSystem.IsChecked -and [bool]$script:ui.ChkSystemAdmin.IsChecked) }
+
+# выбор целей запоминается в state.json (GuiTargets); автоиконки - прежним AutoIcons; по умолчанию ярлыки, автоиконки, плитки включены, система и живые значки - нет
+function Get-GuiTargetPrefs {
+    $d = @{ Shortcuts = $true; Tiles = $true; System = $false; SystemAdmin = $false }
+    try {
+        $st = Read-State
+        if ($st.ContainsKey('GuiTargets') -and $st['GuiTargets']) {
+            $g = $st['GuiTargets']
+            foreach ($k in @($d.Keys)) {
+                $v = $null
+                if ($g -is [System.Collections.IDictionary]) { if ($g.Contains($k)) { $v = $g[$k] } } elseif ($g.PSObject.Properties[$k]) { $v = $g.$k }
+                if ($null -ne $v) { $d[$k] = [bool]$v }
+            }
+        }
+    } catch { }
+    return $d
+}
+function Save-TargetPrefs {
+    Invoke-StateWrite @{ Kind = 'targets'; Values = @{ Shortcuts = [bool]$script:ui.ChkShortcuts.IsChecked; Tiles = [bool]$script:ui.ChkTiles.IsChecked; System = [bool]$script:ui.ChkSystem.IsChecked; SystemAdmin = [bool]$script:ui.ChkSystemAdmin.IsChecked } }
+}
+function Update-TargetControls {
+    $sys = [bool]$script:ui.ChkSystem.IsChecked
+    $script:ui.ChkSystemAdmin.IsEnabled = $sys
+    $script:ui.ChkLiveAutostart.IsEnabled = [bool]$script:ui.ChkLive.IsChecked
+    $script:ui.ChkNoName.IsEnabled = ($script:HasStart11 -and [bool]$script:ui.ChkTiles.IsChecked)
+}
+# строка «Сейчас: ярлыки — … · плитки — …» над карточками
+function Update-CurrentLine {
+    try {
+        $t = Format-TargetsNow $script:AppliedMap $script:Catalog $script:T.Now
+        $script:ui.TxtCurrent.Text = $t
+        $script:ui.TxtCurrent.Visibility = $(if ($t) { 'Visible' } else { 'Collapsed' })
+    } catch { }
+}
+
 function Get-BasePack {
     param([string]$VariantId)
     if (-not $script:Catalog -or -not $script:Catalog.ById.ContainsKey($VariantId)) { return $null }
@@ -1771,13 +1916,16 @@ function Select-Variant {
     $script:PlanAll = $null
     $script:RowIndex = @{}
     Update-PlanView
+    $tg = @(Get-TargetsWanted)
+    if ($tg.Count -eq 0) { $script:ui.TxtMatchSummary.Text = $script:T.NoTargets; return }
+    if (@($tg | Where-Object { $_ -ne 'system' }).Count -eq 0) { $script:ui.TxtMatchSummary.Text = $script:T.SysOnlyNote; return }
     $script:ui.TxtMatchSummary.Text = $script:T.Scanning
     Stop-RowThumbs
     $script:OvRecent = [System.Collections.Generic.List[hashtable]]::new()
     foreach ($w in @($script:PendingWrites.ToArray())) { if ($w.Kind -eq 'override') { $script:OvRecent.Add($w) } }      # ещё не записаны (идёт тихое обновление) - задание их не увидит
-    Start-Bg -Title $script:T.Scanning -Params @{ Id = $Id; All = [bool]$script:ui.ChkAllUsers.IsChecked; Tiles = (Get-TilesWanted); NoName = [bool]$script:ui.ChkNoName.IsChecked; Auto = (Get-AutoWanted); Render = $ready } -Body @'
+    Start-Bg -Title $script:T.Scanning -Params @{ Id = $Id; All = [bool]$script:ui.ChkAllUsers.IsChecked; Tiles = (Get-TilesWanted); NoName = [bool]$script:ui.ChkNoName.IsChecked; Auto = (Get-AutoWanted); Render = $ready; Targets = [string[]]$tg } -Body @'
 param($p)
-$o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoName; Auto = [bool]$p.Auto; Render = [bool]$p.Render; Sync = $false }
+$o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoName; Auto = [bool]$p.Auto; Render = [bool]$p.Render; Sync = $false; Targets = [string[]]$p.Targets }
 [pscustomobject]@{ Id = [string]$p.Id; Plan = @(Get-AppPlan -VariantId ([string]$p.Id) -Options $o) }
 '@ -OnDone {
         param($res)
@@ -2117,19 +2265,22 @@ function Invoke-Apply {
         [void][System.Windows.MessageBox]::Show($script:SI_MigrationPendingMsg, 'Glyphix', 'OK', 'Warning')
         return
     }
+    $tg = @(Get-TargetsWanted)
+    if ($tg.Count -eq 0) { Set-Status $script:T.NoTargets; return }
     $script:SelectedId = $Id
     Update-CardHighlight
     Stop-RowThumbs
-    $all = [bool]$script:ui.ChkAllUsers.IsChecked
+    $all = [bool]($script:ui.ChkAllUsers.IsChecked -and ($tg -contains 'shortcuts'))        # общие ярлыки - часть цели «ярлыки»
+    $sysAdmin = Get-SystemAdminWanted
     $restart = [bool]$script:ui.ChkRestart.IsChecked
     $title = Format-VariantLabel $script:Catalog $Id
     # общие ярлыки при обычных правах: один раз перезапускаем этот скрипт с UAC (режим CLI) и ждём его завершения
     $elevate = ($all -and -not (Test-Admin))
-    Start-Bg -WaitSilent -Title ($script:T.Applying -f $title) -Params @{ Id = $Id; Restart = $restart; All = $all; Elevate = $elevate; Tiles = (Get-TilesWanted); NoName = [bool]$script:ui.ChkNoName.IsChecked; Auto = (Get-AutoWanted) } -Body @'
+    Start-Bg -WaitSilent -Title ($script:T.Applying -f $title) -Params @{ Id = $Id; Restart = $restart; All = $all; Elevate = $elevate; Tiles = (Get-TilesWanted); NoName = [bool]$script:ui.ChkNoName.IsChecked; Auto = (Get-AutoWanted); Targets = [string[]]$tg; SysAdmin = $sysAdmin } -Body @'
 param($p)
 # План применяется целиком движком (Apply-Plan): качает пак-основу, рисует нужные иконки варианта, применяет с режимами и источниками приложений (state.json), плитки Start11.
 # Журнал («Рисую Glow: 12/40», «Скачиваю …») идёт в строку состояния и индикатор.
-$o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoName; Auto = [bool]$p.Auto; Render = $true; Sync = $true }
+$o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoName; Auto = [bool]$p.Auto; Render = $true; Sync = $true; Targets = [string[]]$p.Targets }
 $er = $null
 if ($p.Elevate) {
     # общие ярлыки - повышенным процессом (CLI), плитки Start11 - в реестре текущего пользователя, здесь (в CLI с UAC они выключены)
@@ -2140,10 +2291,12 @@ if ($p.Elevate) {
     $o.AllUsers = $false
 }
 $r = Apply-Plan -VariantId ([string]$p.Id) -Options $o -RestartExplorer:([bool]$p.Restart -and -not $p.Elevate)
+$sa = $null
+if ($p.SysAdmin) { try { $sa = Invoke-SystemAdmin -Mode Apply -VariantId ([string]$p.Id) } catch { Write-Log ('Системные иконки (админ): ' + $_.Exception.Message) } }       # папки и диски: повышенный CLI (-ApplySystemAdmin), один запрос UAC
 $cl = $null
 $okElev = ((-not $p.Elevate) -or ($er -and $er.Started -and -not $er.Cancelled -and [int]$er.ExitCode -eq 0))
 if ($r.Failed -eq 0 -and ($r.Changed + $r.Same) -gt 0 -and $okElev) { try { $cl = Clear-UnusedCopies } catch { Write-Log ('Очистка копий: ' + $_.Exception.Message) } }       # применено без ошибок - ненужные копии других паков и старых версий удаляем (после плиток)
-[pscustomobject]@{ Elevated = [bool]$p.Elevate; Elev = $er; Result = $r; Cleanup = $cl }
+[pscustomobject]@{ Elevated = [bool]$p.Elevate; Elev = $er; Result = $r; Cleanup = $cl; SysAdmin = $sa }
 '@ -OnDone {
         param($res)
         if ($res -and $res.Error) { Show-Error $res 'применение'; Reload-Styles; if ($script:SelectedId) { Select-Variant $script:SelectedId }; return }
@@ -2170,6 +2323,8 @@ if ($r.Failed -eq 0 -and ($r.Changed + $r.Same) -gt 0 -and $okElev) { try { $cl 
             if ($r.Tiles.Hint) { $ts += '. ' + $r.Tiles.Hint }
             $s += ' | ' + $ts
         }
+        if ($r -and $r.System) { $s += ' | ' + ($script:T.SysDone -f [int]$r.System.Applied) }
+        if ($res.SysAdmin) { $s += ' | ' + $(if ($res.SysAdmin.Ok) { $script:T.SysAdminDone } else { $script:T.SysAdminFail -f [int]$res.SysAdmin.ExitCode }) }
         if ($res.Cleanup -and [long]$res.Cleanup.Bytes -gt 0) { $s += ' | ' + ($script:T.Freed -f (Format-DownloadSize ([long]$res.Cleanup.Bytes))) }
         Set-Status $s
         Set-WindowIcon                 # иконка приложения из применённого стиля (если в нём есть 'glyphix') - сразу, без перезапуска
@@ -2297,6 +2452,63 @@ Undo-Routed -RestartExplorer:([bool]$p.Restart)
 }
 
 # «Откатить выбранные»: вернуть родные иконки и плитки только отмеченных приложений (Undo-Apps); остальное остаётся, полный «Откатить всё» вернёт его же
+# «Откатить только…»: Undo-Target по выбранной цели (ярлыки = shortcuts + urls); остальные цели остаются как есть
+function Invoke-UndoTargets {
+    param([string[]]$Targets)
+    Stop-RowThumbs
+    Start-Bg -WaitSilent -Title $script:T.Undoing -Params @{ Targets = [string[]]$Targets; Restart = [bool]$script:ui.ChkRestart.IsChecked } -Body @'
+param($p)
+$agg = [pscustomobject]@{ Restored = 0; TilesRestored = 0; Failed = 0; CommonPending = 0; Nothing = $true; Hint = '' }
+$list = @($p.Targets)
+for ($i = 0; $i -lt $list.Count; $i++) {
+    $t = [string]$list[$i]
+    $r = Undo-Target -Target $t -RestartExplorer:([bool]$p.Restart -and $i -eq ($list.Count - 1))
+    $agg.Restored += [int]$r.Restored; $agg.TilesRestored += [int]$r.TilesRestored; $agg.Failed += [int]$r.Failed; $agg.CommonPending += [int]$r.CommonPending
+    if (-not $r.Nothing) { $agg.Nothing = $false }
+    if ($r.Hint) { $agg.Hint = [string]$r.Hint }
+    if ($t -eq 'system' -and $r.AdminPending) { try { $sa = Invoke-SystemAdmin -Mode Undo; if (-not $sa.Ok) { $agg.Failed += 1 } else { $agg.Nothing = $false } } catch { $agg.Failed += 1 } }       # папки и диски (HKLM): повышенный CLI
+}
+$agg
+'@ -OnDone {
+        param($res)
+        if (-not $res) { Show-Error 'Откат не вернул результат'; return }
+        if ($res.Error) { Show-Error $res 'откат цели'; return }
+        if ($res.Nothing) { $s = $script:T.UndoNothing } else { $s = ($script:T.UndoOnlyDone -f ([int]$res.Restored + [int]$res.TilesRestored)) }
+        if ($res.Failed -gt 0) { $s += ($script:T.UndoFail -f $res.Failed) }
+        if ($res.CommonPending -gt 0) { $s += ($script:T.UndoCommon -f $res.CommonPending) }
+        if ($res.Hint) { $s += '. ' + $res.Hint }
+        Set-Status $s
+        Set-WindowIcon
+        Reload-Styles
+        if ($script:SelectedId) { Select-Variant $script:SelectedId }
+    }
+}
+
+# меню «Откатить только…»: кнопки по целям, которые сейчас применены (ярлыки = shortcuts + urls)
+function Show-UndoOnlyMenu {
+    $panel = $script:ui.PopChoiceItems
+    $panel.Children.Clear()
+    [void]$panel.Children.Add((New-ChoiceText $script:T.UndoOnlyHead))
+    $groups = @(@{ L = 'Ярлыки'; T = @('shortcuts', 'urls') }, @{ L = 'Автоиконки'; T = @('auto') }, @{ L = 'Плитки Start11'; T = @('tiles') }, @{ L = 'Системные иконки'; T = @('system') })
+    $n = 0
+    foreach ($g in $groups) {
+        $have = @($g.T | Where-Object { $script:AppliedMap.ContainsKey([string]$_) })
+        if ($have.Count -eq 0) { continue }
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = (Get-Res 'MiniButton')
+        $b.Height = 32
+        $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
+        $b.HorizontalAlignment = 'Stretch'
+        $b.Tag = ($have -join ',')
+        $b.Content = ([string]$g.L + ' — ' + (Format-VariantShort $script:Catalog ([string]$script:AppliedMap[[string]$have[0]])))
+        $b.Add_Click({ param($s, $e) try { $script:ui.PopChoice.IsOpen = $false; Invoke-UndoTargets ([string[]]([string]$s.Tag).Split(',')) } catch { Show-Error $_ 'откат цели' } })
+        [void]$panel.Children.Add($b)
+        $n++
+    }
+    if ($n -eq 0) { [void]$panel.Children.Add((New-ChoiceText $script:T.UndoOnlyNone)) }
+    Open-Choice $script:ui.BtnMenu
+}
+
 function Invoke-UndoSelected {
     $keys = @()
     if ($script:PlanAll) { $keys = @($script:PlanAll | Where-Object { $_.Checked } | ForEach-Object { [string]$_.AppKey }) }
@@ -2377,6 +2589,24 @@ $script:ui.ChkNoName.Content = $script:T.TilesNoName
 $script:ui.ChkAuto.Content = $script:T.Auto
 $script:ui.ChkAuto.ToolTip = $script:T.AutoTip
 $script:ui.ChkAuto.IsChecked = (Get-AutoEnabled)
+$script:ui.TxtWhere.Text = $script:T.Where
+$script:ui.ChkShortcuts.Content = $script:T.ShortcutsChk
+$script:ui.ChkShortcuts.ToolTip = $script:T.ShortcutsTip
+$script:ui.ChkSystem.Content = $script:T.SysChk
+$script:ui.ChkSystem.ToolTip = $script:T.SysTip
+$script:ui.ChkSystemAdmin.Content = $script:T.SysAdminChk
+$script:ui.ChkSystemAdmin.ToolTip = $script:T.SysTip
+$script:ui.ChkLive.Content = $script:T.LiveChk
+$script:ui.ChkLive.ToolTip = $script:T.LiveTip
+$script:ui.ChkLiveAutostart.Content = $script:T.LiveAutoChk
+$script:ui.BtnUndoOnly.Content = $script:T.UndoOnly
+$script:GuiPrefs = Get-GuiTargetPrefs
+$script:ui.ChkShortcuts.IsChecked = [bool]$script:GuiPrefs.Shortcuts
+$script:ui.ChkTiles.IsChecked = [bool]$script:GuiPrefs.Tiles
+$script:ui.ChkSystem.IsChecked = [bool]$script:GuiPrefs.System
+$script:ui.ChkSystemAdmin.IsChecked = [bool]$script:GuiPrefs.SystemAdmin
+try { $script:ui.ChkLive.IsChecked = [bool](Get-LiveEnabled); $script:ui.ChkLiveAutostart.IsChecked = [bool](Get-LiveAutostart) } catch { }
+Update-TargetControls
 $script:ui.LnkDiscord.ToolTip = $script:T.DiscordTip
 # галочки плиток видны только если Start11 найден (ключ реестра есть)
 $script:ui.ChkTiles.Visibility = if ($script:HasStart11) { 'Visible' } else { 'Collapsed' }
@@ -2472,10 +2702,48 @@ $script:ui.BtnOpen.Add_Click({
 $script:ui.ChkAllUsers.Add_Click({ try { if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'общие ярлыки' } })
 $script:ui.ChkTiles.Add_Click({
     try {
-        $script:ui.ChkNoName.IsEnabled = ($script:HasStart11 -and [bool]$script:ui.ChkTiles.IsChecked)
+        Update-TargetControls
+        Save-TargetPrefs
         if ($script:SelectedId) { Select-Variant $script:SelectedId }
     } catch { Show-Error $_ }
 })
+$script:ui.ChkShortcuts.Add_Click({ try { Save-TargetPrefs; if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'ярлыки' } })
+$script:ui.ChkSystem.Add_Click({ try { Update-TargetControls; Save-TargetPrefs; if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'системные иконки' } })
+$script:ui.ChkSystemAdmin.Add_Click({ try { Save-TargetPrefs } catch { Show-Error $_ 'папки и диски' } })
+# живые значки: включение - Start-LiveIcons (карта пишется внутри, после применений обновляется сама), выключение - Stop-LiveIcons; операция в фоне, при занятости галочка возвращается
+$script:ui.ChkLive.Add_Click({
+    try {
+        $on = [bool]$script:ui.ChkLive.IsChecked
+        Update-TargetControls
+        if ($script:Job -or $script:BgPending) { $script:ui.ChkLive.IsChecked = (-not $on); Update-TargetControls; Set-Status $script:T.LiveBusy; return }
+        Start-Bg -WaitSilent -Title $script:T.LiveChk -Params @{ On = $on } -Body @'
+param($p)
+if ($p.On) { [pscustomobject]@{ On = $true; Ok = [bool](Start-LiveIcons) } } else { [void](Stop-LiveIcons); [pscustomobject]@{ On = $false; Ok = $true } }
+'@ -OnDone {
+            param($res)
+            if ($res -and $res.Error) { Show-Error $res 'живые значки'; $res = $null }
+            if ($res -and $res.On -and -not $res.Ok) { $script:ui.ChkLive.IsChecked = $false; Update-TargetControls; Set-Status $script:T.LiveNoExe }
+            elseif ($res) { Set-Status $(if ($res.On) { $script:T.LiveOn } else { $script:T.LiveOff }) }
+            else { $script:ui.ChkLive.IsChecked = [bool](Get-LiveEnabled); Update-TargetControls }
+        }
+    } catch { Show-Error $_ 'иконки открытых окон' }
+})
+$script:ui.ChkLiveAutostart.Add_Click({
+    try {
+        $on = [bool]$script:ui.ChkLiveAutostart.IsChecked
+        if ($script:Job -or $script:BgPending) { $script:ui.ChkLiveAutostart.IsChecked = (-not $on); Set-Status $script:T.LiveBusy; return }
+        Start-Bg -WaitSilent -Title $script:T.LiveAutoChk -Params @{ On = $on } -Body @'
+param($p)
+try { [pscustomobject]@{ Ok = $true; On = [bool](Set-LiveAutostart ([bool]$p.On)) } } catch { [pscustomobject]@{ Ok = $false; On = $false; Msg = $_.Exception.Message } }
+'@ -OnDone {
+            param($res)
+            if ($res -and $res.Error) { Show-Error $res 'автозапуск живых значков'; $res = $null }
+            if ($res -and -not $res.Ok) { Set-Status $script:T.LiveNoExe }
+            try { $script:ui.ChkLiveAutostart.IsChecked = [bool](Get-LiveAutostart) } catch { }
+        }
+    } catch { Show-Error $_ 'автозапуск живых значков' }
+})
+$script:ui.BtnUndoOnly.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Show-UndoOnlyMenu } catch { Show-Error $_ 'Откатить только' } })
 $script:ui.ChkNoName.Add_Click({ try { if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'плитки без подписи' } })
 $script:ui.ChkAuto.Add_Click({
     try {

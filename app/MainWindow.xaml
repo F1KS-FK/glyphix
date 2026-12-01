@@ -526,6 +526,7 @@
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="Auto"/>
+          <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         <Grid Grid.Row="0" Margin="8,0,6,8">
@@ -539,18 +540,19 @@
             <TextBlock x:Name="TxtPackSearchHint" Foreground="#5F688F" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
         </Grid>
+        <TextBlock x:Name="TxtCurrent" Grid.Row="1" Foreground="#9C92FF" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="8,0,6,8" Visibility="Collapsed"/>
         <!-- панель выбора нескольких стилей: «Выбрано: N · Скачать выбранные · Выбрать все · Снять» -->
-        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="8,0,0,8">
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="8,0,0,8">
           <TextBlock x:Name="TxtSelCount" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,14,0"/>
           <Button x:Name="BtnSelDownload" Style="{StaticResource AccentButton}" Height="28" MinWidth="150" Padding="14,0" FontSize="12" Margin="0,2,10,2"/>
           <Button x:Name="BtnSelAll" Style="{StaticResource GhostButton}" Height="28" MinWidth="100" Padding="12,0" FontSize="12" Margin="0,2,10,2"/>
           <Button x:Name="BtnSelNone" Style="{StaticResource GhostButton}" Height="28" MinWidth="80" Padding="12,0" FontSize="12" Margin="0,2,0,2"/>
         </WrapPanel>
         <!-- вертикальный список секций (одна секция - одно семейство стилей, в ней ряд карточек с горизонтальной прокруткой); секции строятся из кода по одной -->
-        <ScrollViewer x:Name="ScrSections" Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+        <ScrollViewer x:Name="ScrSections" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
           <StackPanel x:Name="SectionsHost" Margin="0,0,6,12"/>
         </ScrollViewer>
-        <TextBlock x:Name="TxtEmpty" Grid.Row="2" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="30" Visibility="Collapsed"/>
+        <TextBlock x:Name="TxtEmpty" Grid.Row="3" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="30" Visibility="Collapsed"/>
       </Grid>
 
       <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16,16,10,14">
@@ -626,18 +628,25 @@
           <Hyperlink x:Name="LnkGitHub" NavigateUri="https://github.com/F1KS-FK/glyphix" Foreground="#7F9BFF" TextDecorations="None">GitHub</Hyperlink>
         </TextBlock>
       </Grid>
-      <!-- галочки: в WrapPanel, на узком окне переносятся на вторую строку -->
+      <!-- «Куда применять»: галочки целей в WrapPanel, на узком окне переносятся -->
       <WrapPanel Grid.Row="1" Orientation="Horizontal">
-        <CheckBox x:Name="ChkRestart" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,24,3"/>
-        <CheckBox x:Name="ChkAllUsers" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,24,3"/>
-        <CheckBox x:Name="ChkTiles" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,24,3" Visibility="Collapsed"/>
-        <CheckBox x:Name="ChkNoName" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,24,3" Visibility="Collapsed"/>
-        <CheckBox x:Name="ChkAuto" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,0,3"/>
+        <TextBlock x:Name="TxtWhere" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,3,14,3"/>
+        <CheckBox x:Name="ChkShortcuts" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3"/>
+        <CheckBox x:Name="ChkAuto" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3"/>
+        <CheckBox x:Name="ChkTiles" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3" Visibility="Collapsed"/>
+        <CheckBox x:Name="ChkSystem" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,8,3"/>
+        <CheckBox x:Name="ChkSystemAdmin" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,3,20,3"/>
+        <CheckBox x:Name="ChkLive" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,8,3"/>
+        <CheckBox x:Name="ChkLiveAutostart" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,3,20,3"/>
+        <CheckBox x:Name="ChkAllUsers" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,20,3"/>
+        <CheckBox x:Name="ChkNoName" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,20,3" Visibility="Collapsed"/>
+        <CheckBox x:Name="ChkRestart" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,0,3"/>
       </WrapPanel>
       <Popup x:Name="PopMenu" PlacementTarget="{Binding ElementName=BtnMenu}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
         <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="8">
           <StackPanel>
             <Button x:Name="BtnCheckUpd" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
+            <Button x:Name="BtnUndoOnly" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
             <Button x:Name="BtnReport" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
             <Button x:Name="BtnClearCache" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
             <Button x:Name="BtnUninstall" Style="{StaticResource GhostButton}" MinWidth="200"/>

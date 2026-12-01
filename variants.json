@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "updated": "2026-11-24",
+ "updated": "2026-12-01",
  "brand_colors": {
   "glyphix": "#7C5CFF",
   "shadowsystem": "#6D4AFF",
@@ -262,7 +262,25 @@
   "invisibleman": "#6DCC8E",
   "shadowsocks": "#197DBF",
   "koalaclash": "#228734",
-  "clashforwindows": "#3A63B5"
+  "clashforwindows": "#3A63B5",
+  "sys_folder": "#FFC83D",
+  "sys_folder_open": "#FFC83D",
+  "sys_thispc": "#2F80ED",
+  "sys_recycle_empty": "#4FB3E8",
+  "sys_recycle_full": "#4FB3E8",
+  "sys_network": "#2D8CF0",
+  "sys_userfiles": "#FFC83D",
+  "sys_controlpanel": "#3A96DD",
+  "sys_drive_system": "#3A86D1",
+  "sys_drive": "#5B9BD5",
+  "sys_drive_usb": "#34B27B",
+  "sys_drive_cd": "#8E6BE0",
+  "sys_desktop": "#FFC83D",
+  "sys_documents": "#FFC83D",
+  "sys_downloads": "#FFC83D",
+  "sys_pictures": "#FFC83D",
+  "sys_music": "#FFC83D",
+  "sys_videos": "#FFC83D"
  },
  "brand_flags": {
   "chatgpt": {
@@ -667,6 +685,132 @@
      "tags": [
       "dark",
       "warm"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fluent",
+   "title": "Fluent",
+   "subtitle": "В стиле Windows 11",
+   "variants": [
+    {
+     "id": "fluent-fluent",
+     "title": "Fluent",
+     "base": "fluent",
+     "ops": [],
+     "preview": "variants/fluent-fluent.jpg",
+     "tags": [
+      "fluent",
+      "bright",
+      "default"
+     ]
+    },
+    {
+     "id": "fluent-blue",
+     "title": "Fluent Blue",
+     "base": "fluent",
+     "ops": [
+      {
+       "op": "gradient_map",
+       "stops": [
+        [
+         0,
+         "#000000"
+        ],
+        [
+         0.14,
+         "#171C26"
+        ],
+        [
+         0.3,
+         "#0A5CAF"
+        ],
+        [
+         0.52,
+         "#0067C0"
+        ],
+        [
+         0.76,
+         "#2B93E8"
+        ],
+        [
+         1,
+         "#A6DCFF"
+        ]
+       ]
+      }
+     ],
+     "preview": "variants/fluent-blue.jpg",
+     "tags": [
+      "fluent",
+      "cool",
+      "mono"
+     ]
+    },
+    {
+     "id": "fluent-light",
+     "title": "Fluent Light",
+     "base": "fluent",
+     "ops": [
+      {
+       "op": "saturate",
+       "k": 0.62,
+       "target": "icons"
+      },
+      {
+       "op": "mix",
+       "color": "#FFFFFF",
+       "k": 0.36,
+       "target": "icons"
+      },
+      {
+       "op": "saturate",
+       "k": 0.6,
+       "target": "tiles"
+      },
+      {
+       "op": "gamma",
+       "g": 1.3,
+       "target": "tiles"
+      }
+     ],
+     "preview": "variants/fluent-light.jpg",
+     "tags": [
+      "fluent",
+      "light"
+     ]
+    },
+    {
+     "id": "fluent-dark",
+     "title": "Fluent Dark",
+     "base": "fluent",
+     "ops": [
+      {
+       "op": "brightness",
+       "k": 0.62,
+       "target": "icons"
+      },
+      {
+       "op": "saturate",
+       "k": 1.15,
+       "target": "icons"
+      },
+      {
+       "op": "brightness",
+       "k": 0.7,
+       "target": "tiles"
+      },
+      {
+       "op": "saturate",
+       "k": 1.1,
+       "target": "tiles"
+      }
+     ],
+     "preview": "variants/fluent-dark.jpg",
+     "tags": [
+      "fluent",
+      "dark"
      ]
     }
    ]

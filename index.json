@@ -1,150 +1,163 @@
 {
   "schema": 1,
   "app_min_version": "2.0.0",
-  "updated": "2026-11-24T15:11:56Z",
+  "updated": "2026-12-01T22:24:35Z",
   "packs": [
     {
       "id": "shadow",
       "name": "Shadow",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Чёрные иконки с сине-фиолетовой аурой",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/shadow/",
       "manifest": "packs/shadow/pack.json",
-      "manifest_sha256": "0c3bbd978a4916b3b757cafd0d0ae0864c0b217f5a7ee5eae9a71fc2bfbbd5c2",
+      "manifest_sha256": "a403487885c1823c773dcf41c9216bd7959757dfc6edb2e3de96a7e303315c2e",
       "preview": "packs/shadow/preview.png",
-      "preview_sha256": "fcc92922dc1cfc9d8b173c9c9363b6f99f135bcf9cc5e0788841b442c5c447f1"
+      "preview_sha256": "118d936defd8a2c00fb4a42f44a3575ae58bbc683c44c8dcc865994550b48e0f"
+    },
+    {
+      "id": "fluent",
+      "name": "Fluent",
+      "version": "2.7.0",
+      "author": "F1KS",
+      "description": "Мягкие цветные иконки в духе Windows 11: градиент, блик и тень, плитки как в «Пуске»",
+      "icon_count": 279,
+      "path": "packs/fluent/",
+      "manifest": "packs/fluent/pack.json",
+      "manifest_sha256": "45cf72de43a33edd280441ac0fe5a406a0b1c92b7f1d0a190a4d35a73226dec5",
+      "preview": "packs/fluent/preview.png",
+      "preview_sha256": "9bcd58892147dead2c75f4caa73040b6a26e1557a0b0cc4b911372c4d0b1e166"
     },
     {
       "id": "azure",
       "name": "Azure",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Голубые светящиеся иконки",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/azure/",
       "manifest": "packs/azure/pack.json",
-      "manifest_sha256": "e7a984eaaa6dddf78e83d332cd76c0e77f8c7df4900920e8b185d92444cba03d",
+      "manifest_sha256": "2f81dc142a8bcedd742055e5c2a735a18bf6c9ca3b6cc6cdfb78f2b7fb1e1359",
       "preview": "packs/azure/preview.png",
-      "preview_sha256": "5bfe32c1170e50738e8d0789f4b4fed3d14a15b0cc473a6264955a719ef2244b"
+      "preview_sha256": "4dd5c69c1bb21c24aa2c177fe452d3fc8fa49a7faa26e639ab57e00c50855cda"
     },
     {
       "id": "white",
       "name": "White",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Белые минималистичные иконки",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/white/",
       "manifest": "packs/white/pack.json",
-      "manifest_sha256": "c3d58e55eb834ff9d7e59ffd497e43ac31e5726cef049a983ed55ee942331739",
+      "manifest_sha256": "17d9d2e80e6040a6d2e70f6a1409b38f45d2fc1a6ffe1bc7cdca064ade401a6e",
       "preview": "packs/white/preview.png",
-      "preview_sha256": "4bf1efbacba1a7d56a690c08d4c4608d1ed9933f461a7b1fc73824f2d7a908ff"
+      "preview_sha256": "cfc59b345c4ff96c8e6bf7752f5c0823b6737d9da1af380e696076d543e30eb7"
     },
     {
       "id": "black",
       "name": "Black",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Чёрные иконки с серебряной кромкой",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/black/",
       "manifest": "packs/black/pack.json",
-      "manifest_sha256": "6148662f0054122952f47e748e5335aba2b458f6e50e01516e94eccf39b4cf7d",
+      "manifest_sha256": "b178d4240b240a80729b1a376d93f3b6616701cbe3905c286333d81d1fb80f3e",
       "preview": "packs/black/preview.png",
-      "preview_sha256": "d467c3c0efb936280034fd0f2163ee632d9a36be3a8cab0f3260ae26d134cc6f"
+      "preview_sha256": "4c7f9885bb9594641c4fb29e5d83c1ac4abe64501a10c533f72deabb336d6e93"
     },
     {
       "id": "neon",
       "name": "Neon",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Неоновые трубки: светящийся контур голубой–маджента в стиле синтвейв",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/neon/",
       "manifest": "packs/neon/pack.json",
-      "manifest_sha256": "7a421110217a98c78294cbb5fe4d4a4355039f84d05ba44ffac0abf8126a6f41",
+      "manifest_sha256": "21f1f9a96775adb7e4737a0be02cfa25468f55dca0ac35cf585b8f3f72252ff2",
       "preview": "packs/neon/preview.png",
-      "preview_sha256": "1a40d20e5a90000d935d789e6f5fa26c88cb9409b26f736e8308147196c463ae"
+      "preview_sha256": "c3507b7fb2b27c9c19ec08ae7632cc783220b8f8085da1eeda0e03f7fc8c325d"
     },
     {
       "id": "pixel",
       "name": "Pixel",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "8-битные пиксельные иконки в сине-голубой палитре с тёмным контуром",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/pixel/",
       "manifest": "packs/pixel/pack.json",
-      "manifest_sha256": "1a18ec6a2caef4178184ef190c0ebad1fb16abcdbc225f735ed5e3c909cb1055",
+      "manifest_sha256": "0fd992d0510348a4b803ab571490c3667217e49c63ed7697a28bc95b6029fcdd",
       "preview": "packs/pixel/preview.png",
-      "preview_sha256": "5f62e664311f81d0ada07fc142dfee350577fd0e69eba3bc90ed5e65d70587ac"
+      "preview_sha256": "45e04011faf3b93afa8dd62d363a820d31dff6c585a2489cead5efc83682cb3e"
     },
     {
       "id": "gold",
       "name": "Gold",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Полированное золото с фаской и бликами на тёмной роскошной плитке",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/gold/",
       "manifest": "packs/gold/pack.json",
-      "manifest_sha256": "691802460b2dc70de87478ba6435625682dab40a2b2d3f1b0e744a9e6e3318d4",
+      "manifest_sha256": "e70b72d6ed8d4e316419c068bfe59743f47f00e19c69fd47366ff56519da4ffb",
       "preview": "packs/gold/preview.png",
-      "preview_sha256": "cb2b459ff7f64f4c3d07652ca0b18beec3f70ec070d6d3d3b8622fafc1011f80"
+      "preview_sha256": "89fef116b7f89cf9d76b29c53a67f90ec1a15ef0231c3cc15ed98ef2e3257eac"
     },
     {
       "id": "holo",
       "name": "Holo",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Голографическое радужное стекло с перламутровым бликом",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/holo/",
       "manifest": "packs/holo/pack.json",
-      "manifest_sha256": "9267c6f1818acc81cc95801655d7f0017ccf03ecfefb7548623db866d664ed55",
+      "manifest_sha256": "217d7d61953a9c332eeac2d60c4b032109b2051ff6d87344c75e5d00b2b1040c",
       "preview": "packs/holo/preview.png",
-      "preview_sha256": "c759836ec3ad673ca6ce64618789e09c223922499bde4dc17d24b16816a14204"
+      "preview_sha256": "738fb2d25dc72e28db02e9597caa86cace8b8837e029948ccd2f56e7b0e5c446"
     },
     {
       "id": "glass",
       "name": "Glass",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Матовое прозрачное стекло с яркой кромкой на цветном фоне",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/glass/",
       "manifest": "packs/glass/pack.json",
-      "manifest_sha256": "0b0eed53ad3b62728fc520bcd489663208c93bbc5646789ea913547e307a12aa",
+      "manifest_sha256": "b447f6216750082a10e2df322ef21868444e70e12bdc8a28f72617323126e6b1",
       "preview": "packs/glass/preview.png",
-      "preview_sha256": "3f1f23b49483460d2cc1d40c6a0d3935c303147f2ddbe3b47026b50664b374bd"
+      "preview_sha256": "0ac3116a64aece3a98052facd5be903f2547f9ad95fef3b4b25493b78008ad65"
     },
     {
       "id": "system",
       "name": "System",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Интерфейс «Системы» из Solo Leveling: голубой HUD-глиф в рамке с угловыми скобками и сканлайнами",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/system/",
       "manifest": "packs/system/pack.json",
-      "manifest_sha256": "d7641509c3ac7f6719f0581f2675aa402dd83cbbdd37a8f6ec696f209a08e000",
+      "manifest_sha256": "e93ad7b57162aaba9bb45747d18c8cf2d8be3e4ee43365a6daec070bff945fff",
       "preview": "packs/system/preview.png",
-      "preview_sha256": "e6e0d17b9ef83e4870236916080851c81edb55f58da5c550e80e1d1bf669f69d"
+      "preview_sha256": "1910c4cc671a2e23dfef1d0ab91eaf088bcd77ab4f260e0d2c3465d6290b549c"
     },
     {
       "id": "sticker",
       "name": "Sticker",
-      "version": "2.6.0",
+      "version": "2.7.0",
       "author": "F1KS",
       "description": "Яркие плоские стикеры с толстой белой обводкой и жёсткой тенью",
-      "icon_count": 261,
+      "icon_count": 279,
       "path": "packs/sticker/",
       "manifest": "packs/sticker/pack.json",
-      "manifest_sha256": "199c5b1502d13cce50ab004b470d31977a5337fa8cee201afbee39643f61b5e6",
+      "manifest_sha256": "757957fd9c845e349f5cfa2f0598d2a734cc535e0a57d814af8873f0fda5eb77",
       "preview": "packs/sticker/preview.png",
-      "preview_sha256": "9f650152f7624fb6d028da602ef0f542160af941063164a5b48987def0090d71"
+      "preview_sha256": "505766b26122b1fb58c942f35c3d013cde65c79535bcd50500e241bbf037ae11"
     }
   ]
 }

@@ -1723,6 +1723,8 @@ function Get-ReferencedFiles {
         }
         foreach ($e in @((Load-S11Backup).Values)) { if (-not $e.Absent -and $e.Data) { & $add ([string]$e.Data) } }
         foreach ($e in @((Load-Backup).Values)) { if ($e.Icon) { & $add ([string]$e.Icon) } }
+        foreach ($x in @(Get-SystemReferencedIcons)) { & $add ([string]$x) }          # 3.1: значки системы (реестр / desktop.ini) и карта живых значков
+        foreach ($x in @(Get-LiveMapIcons)) { & $add ([string]$x) }
         $st = Read-State
         if ($st.ContainsKey('AppIcon') -and $st['AppIcon']) { & $add ([string]$st['AppIcon']) }
         foreach ($x in @($ExtraRefs)) { if ($x) { & $add $x } }
@@ -1816,7 +1818,7 @@ function Remove-PackDownload {
     param([Parameter(Mandatory)][string]$Id, $Refs = $null)
     $r = [pscustomobject]@{ Ok = $false; Skipped = $true; Message = ''; Files = 0; Bytes = [long]0 }
     if ($Id -notmatch '^[a-z0-9][a-z0-9_\-]{0,63}$') { $r.Message = "недопустимый id пака '$Id'"; return $r }
-    if ($Id -eq (Get-AppliedPackId)) { $r.Message = 'пак применён - удалить нельзя'; return $r }
+    if (@(Get-AppliedPackIds) -contains $Id) { $r.Message = 'пак применён - удалить нельзя'; return $r }
     $dir = Join-Path $script:SI_PacksDir $Id
     if (-not (Test-Path -LiteralPath $dir -PathType Container)) { $r.Message = 'пака нет на диске'; return $r }
     if (-not (Test-PathUnder (Get-NormalPath $dir) (Get-NormalPath $script:SI_PacksDir))) { $r.Message = 'путь вне папки паков'; return $r }
@@ -1854,8 +1856,7 @@ function Clear-UnusedCopies {
         if ($roots.Count -eq 0) { return $out }
         $refs = Get-ReferencedFiles -ExtraRefs $KeepRefs
         if (-not $refs.Ok) { $out.Ok = $false; $out.Reason = $refs.Reason; Write-Log ('  неиспользуемые копии иконок не удалены: ' + $refs.Reason); return $out }
-        $applied = Get-AppliedPackId
-        $appliedV = Get-AppliedVariantId
+        $appliedIds = @(Get-AppliedPackIds) + @(Get-AppliedVariantIds)          # 3.1: у каждой цели свой вариант - храним копии всех
         foreach ($s in $roots) {
             $root = Get-NormalPath $s.Dir
             if (-not (Test-PathUnder $root $home2)) { continue }
@@ -1864,7 +1865,7 @@ function Clear-UnusedCopies {
             foreach ($pd in @(Get-ChildItem -LiteralPath $root -Directory -Force -ErrorAction SilentlyContinue)) {
                 if (Test-IsReparse $pd) { continue }
                 if ($pd.Name -notmatch '^[a-z0-9][a-z0-9_\-]{0,63}$') { continue }
-                if ($s.Label -eq 'auto' -and ($pd.Name -eq $applied -or $pd.Name -eq $appliedV)) { continue }
+                if ($s.Label -eq 'auto' -and ($appliedIds -contains $pd.Name)) { continue }
                 $stems = @{}
                 if ($s.Label -eq 'auto') {      # у автоиконки .ico/.png/.jpg/.key одного ключа живут вместе: ссылка на любой из них сохраняет все
                     foreach ($k in @($refs.Paths.Keys)) { if ((Test-PathUnder $k $pd.FullName.ToLowerInvariant())) { $stems[([IO.Path]::GetFileName($k)).Split('.')[0]] = $true } }
@@ -1893,7 +1894,7 @@ function Clear-PackCache {
     $res = [pscustomobject]@{ Ok = $true; Bytes = [long]0; Files = 0; Packs = @(); Message = '' }
     $removed = [System.Collections.Generic.List[string]]::new()
     try {
-        $applied = Get-AppliedPackId
+        $appliedAll = @(Get-AppliedPackIds)
         $rf = Get-ReferencedFiles
         if (-not $rf.Ok) { Write-Log ('Очистка кэша: паки не тронуты (' + $rf.Reason + ')') }
         if (Test-Path -LiteralPath $script:SI_PacksDir -PathType Container) {
@@ -1911,7 +1912,7 @@ function Clear-PackCache {
                 }
                 if ($d.Name -notmatch '^[a-z0-9][a-z0-9_\-]{0,63}$') { continue }
                 if (-not $rf.Ok) { continue }
-                if ($d.Name -eq $applied) {
+                if ($appliedAll -contains $d.Name) {
                     $pk = @(Get-Packs -OnlyId $d.Name) | Select-Object -First 1
                     if ($pk) {
                         $exp = @($pk.Files); if ($pk.Preview) { $exp += [string]$pk.Preview }
@@ -1930,6 +1931,7 @@ function Clear-PackCache {
         # 3.0: отрисованные варианты (variants\): всё, кроме текущего ключа применённого варианта (копии для ярлыков лежат в applied\, а не здесь)
         $keepV = @{}
         try { $av = Get-AppliedVariantId; if ($av) { $vk = Get-AppliedVariantKey $av; if ($vk) { $keepV[$av] = $vk } } } catch { }
+        try { foreach ($tv in @(Get-AppliedTargetVariants)) { if ($tv.VariantId -and $tv.CacheKey) { $keepV[[string]$tv.VariantId] = [string]$tv.CacheKey } } } catch { }
         $vc = Clear-VariantCache -KeepKeys $keepV
         $res.Bytes += $vc.Bytes; $res.Files += $vc.Files
     } catch { $res.Ok = $false; $res.Message = $_.Exception.Message; Write-Log ('Очистка кэша: ' + $_.Exception.Message) }
@@ -1990,6 +1992,7 @@ function New-MatchIndex {
     param($Pack)
     $nameMap = @{}; $exeMap = @{}
     foreach ($ic in @($Pack.Icons)) {
+        if ([string]$ic.Id -like 'sys_*') { continue }          # 3.1: системные значки (sys_folder, sys_thispc ...) - только для цели system, обычным сопоставлением не выбираются
         foreach ($n in @($ic.Names)) { $k = Get-Key $n; if ($k -and ($script:SI_GenericNames -notcontains $k) -and -not $nameMap.ContainsKey($k)) { $nameMap[$k] = $ic } }
         foreach ($e in @($ic.Exes)) { $k = Get-Key $e; if ($k -and ($script:SI_GenericExes -notcontains $k) -and -not $exeMap.ContainsKey($k)) { $exeMap[$k] = $ic } }
     }
@@ -2140,10 +2143,16 @@ function Get-ReferenceLinks {
                     $stack.Push(@($c.FullName, ($depth + 1)))
                     continue
                 }
-                if (-not $c.Name.EndsWith('.lnk', [StringComparison]::OrdinalIgnoreCase)) { continue }
+                $isUrlF = $c.Name.EndsWith('.url', [StringComparison]::OrdinalIgnoreCase)
+                if (-not $isUrlF -and -not $c.Name.EndsWith('.lnk', [StringComparison]::OrdinalIgnoreCase)) { continue }
                 $lk = $c.FullName.ToLowerInvariant()
                 if ($seen.ContainsKey($lk)) { continue }
                 $seen[$lk] = $true
+                if ($isUrlF) {         # 3.1: интернет-ярлык - ссылка на файл иконки (IconFile) тоже «на это ещё ссылаются»
+                    try { [pscustomobject]@{ Path = $c.FullName; Icon = (Get-UrlIconLocation $c.FullName) } }
+                    catch { $script:SI_LnkReadFails++; Write-Log "  не прочитан ярлык $($c.Name): $($_.Exception.Message)" }
+                    continue
+                }
                 try { [pscustomobject]@{ Path = $c.FullName; Icon = [string]$wsh.CreateShortcut($c.FullName).IconLocation } }
                 catch { $script:SI_LnkReadFails++; Write-Log "  не прочитан ярлык $($c.Name): $($_.Exception.Message)" }
             }
@@ -2273,7 +2282,7 @@ function Test-BackupEntry {
         if (-not (Test-PathUnder $fc ([IO.Path]::GetFullPath($script:SI_BackupDir)))) { return 'копия вне папки бэкапа' }
         if ([IO.Path]::GetFileName($fc) -ieq 'index.json') { return 'копия указывает на index.json' }
         $ext = [IO.Path]::GetExtension($fp).ToLowerInvariant()
-        if ($ext -eq '.lnk') {
+        if ($ext -eq '.lnk' -or $ext -eq '.url') {
             foreach ($r in @(Get-ShortcutRoots -Common)) {
                 if (-not $r.Path) { continue }
                 $rp = [IO.Path]::GetFullPath($r.Path)
@@ -2306,7 +2315,9 @@ function Load-Backup {
             if ($e.PSObject.Properties['Icon'] -and $null -ne $e.Icon) { $icon = [string]$e.Icon }
             $ak = $null
             if ($e.PSObject.Properties['AppKey'] -and $e.AppKey) { $ak = [string]$e.AppKey }          # 3.0: к какому приложению (AppKey плана) относится запись - для частичного отката
-            $map[[string]$e.Path] = [pscustomobject]@{ Copy = [string]$e.Copy; Icon = $icon; AppKey = $ak }
+            $cl = $null
+            if ($e.PSObject.Properties['Class'] -and $e.Class) { $cl = [string]$e.Class }               # 3.1: цель записи (shortcuts | auto | urls)
+            $map[[string]$e.Path] = [pscustomobject]@{ Copy = [string]$e.Copy; Icon = $icon; AppKey = $ak; Class = $cl }
         }
     }
     return $map
@@ -2322,6 +2333,7 @@ function Save-Backup {
     $arr = foreach ($k in $Map.Keys) {
         $o = [ordered]@{ Path = $k; Copy = $Map[$k].Copy; Icon = $Map[$k].Icon }
         if ($Map[$k].PSObject.Properties['AppKey'] -and $Map[$k].AppKey) { $o['AppKey'] = [string]$Map[$k].AppKey }
+        if ($Map[$k].PSObject.Properties['Class'] -and $Map[$k].Class) { $o['Class'] = [string]$Map[$k].Class }
         [pscustomobject]$o
     }
     $json = ConvertTo-Json -InputObject @($arr)
@@ -2336,13 +2348,13 @@ function Save-Backup {
 
 # $Icon - исходный IconLocation ярлыка ("путь,индекс"); для .ico не нужен
 function Backup-File {
-    param([hashtable]$Map, [string]$Path, $Icon = $null, [string]$AppKey = '')
+    param([hashtable]$Map, [string]$Path, $Icon = $null, [string]$AppKey = '', [string]$Class = '')
     if ($Map.ContainsKey($Path)) { return }
     if (-not (Test-Path -LiteralPath $script:SI_BackupDir)) { New-Item -ItemType Directory -Path $script:SI_BackupDir -Force | Out-Null }
     $name = [IO.Path]::GetFileName($Path)
     $copy = Join-Path $script:SI_BackupDir (([guid]::NewGuid().ToString('N').Substring(0, 8)) + '_' + $name)
     Copy-Item -LiteralPath $Path -Destination $copy -Force
-    $Map[$Path] = [pscustomobject]@{ Copy = $copy; Icon = $(if ($null -ne $Icon) { [string]$Icon } else { $null }); AppKey = $(if ($AppKey) { $AppKey } else { $null }) }
+    $Map[$Path] = [pscustomobject]@{ Copy = $copy; Icon = $(if ($null -ne $Icon) { [string]$Icon } else { $null }); AppKey = $(if ($AppKey) { $AppKey } else { $null }); Class = $(if ($Class) { $Class } else { $null }) }
     Save-Backup $Map
 }
 
@@ -2559,6 +2571,7 @@ function Apply-Pack {
     $dests = [System.Collections.Generic.List[string]]::new()          # копии applied\, нужные в этом применении
     $destsBy = @{}                                                         # то же по пакам-источникам (3.0: у приложения может быть свой вариант - PackId элемента)
     $keepRefs = [System.Collections.Generic.List[string]]::new()       # иконки ярлыков, которые остались как были (не удалять копии, на которые они смотрят)
+    $okClasses = @{}                                                       # 3.1: какие цели (shortcuts / auto / urls) реально применены
     foreach ($m in @($Items)) {
         try {
             $regen = $false
@@ -2588,23 +2601,25 @@ function Apply-Pack {
                 $destsBy[$itemPack].Add($ico)
                 $already = Test-IconIsSet ([string]$m.Icon) $ico
             }
-            if ($already -and -not $regen) { $same++; $keepRefs.Add([string]$m.Icon); continue }
+            if ($already -and -not $regen) { $same++; $keepRefs.Add([string]$m.Icon); $okClasses[(Get-LinkClass $m)] = $true; continue }
             $how = 'обновлён файл'
             if ((Test-CommonLocation ([string]$m.Location)) -and -not $script:SI_CommonNoteLogged) {
                 $script:SI_CommonNoteLogged = $true
                 Write-Log '  общие ярлыки указывают на иконку в папке данных текущего пользователя: другие пользователи Windows могут видеть стандартные иконки'
             }
+            $isUrl = ([IO.Path]::GetExtension([string]$m.Path) -ieq '.url')
             if (-not $already) {
-                Backup-File $backup $m.Path ([string]$m.Icon) (Get-ItemAppKey $m)
-                $how = Set-LinkIcon $m.Path $ico
+                Backup-File $backup $m.Path ([string]$m.Icon) (Get-ItemAppKey $m) (Get-LinkClass $m)
+                if ($isUrl) { Set-UrlIcon $m.Path $ico 0; $how = 'url' } else { $how = Set-LinkIcon $m.Path $ico }
             }
-            $after = [string](Get-WshShell).CreateShortcut($m.Path).IconLocation
+            $after = if ($isUrl) { Get-UrlIconLocation $m.Path } else { [string](Get-WshShell).CreateShortcut($m.Path).IconLocation }
             Send-ItemNotify $m.Path
             $changed++
+            $okClasses[(Get-LinkClass $m)] = $true
             if (Test-AutoItem $m) { $autoDone++ }
             # приложение может пересоздать ярлык со своей иконкой - подменяем и сам .ico, на который он указывал
             # (автоиконки не трогаем: иначе следующий Apply прочитал бы уже стилизованную иконку как исходную)
-            if ((-not (Test-AutoItem $m)) -and $m.Icon -match '^(.+?),\s*(-?\d+)$') {
+            if ((-not (Test-AutoItem $m)) -and (-not $isUrl) -and $m.Icon -match '^(.+?),\s*(-?\d+)$') {
                 $orig = [Environment]::ExpandEnvironmentVariables($Matches[1].Trim().Trim('"'))
                 if ((Test-IcoSwapPath $orig) -and (Test-Path -LiteralPath $orig -PathType Leaf)) {
                     if ((Get-FileSha256 $orig) -ne (Get-FileSha256 $m.IcoPath)) {
@@ -2630,10 +2645,12 @@ function Apply-Pack {
     }
     foreach ($dp in @($destsBy.Keys)) { [void](Clear-StaleAppliedIcons ([string]$dp) $destsBy[$dp].ToArray() $keepRefs.ToArray()) }
     [void](Set-AppIconState $Pack)               # иконка самого приложения следует за паком (иконка с id 'glyphix')
+    [void](Get-AppliedTargetInfo)                  # 3.1: прежний Applied (если был) переносится по целям ДО перезаписи
     $st = Read-State
     if ($changed -gt 0 -or $same -gt 0) {
         $st['Applied'] = @{ PackId = $(if ($Pack.PSObject.Properties['BaseId'] -and $Pack.BaseId) { [string]$Pack.BaseId } else { [string]$Pack.Id }); VariantId = [string]$Pack.Id; CacheKey = $(if ($Pack.PSObject.Properties['CacheKey']) { [string]$Pack.CacheKey } else { '' }); Version = $Pack.Version; At = (Get-Date).ToString('s'); Count = ($changed + $same) }
         Save-State $st
+        try { Set-AppliedTargetEntry -Targets @($okClasses.Keys) -Pack $Pack -Count ($changed + $same) -NoMigrate } catch { Write-Log ('AppliedTargets: ' + $_.Exception.Message) }
     }
     Write-Log "Пак $($Pack.Name) $($Pack.Version): заменено $changed, уже стояли $same, ошибок $failed$(if ($autoDone -gt 0 -or $autoSkipped -gt 0) { ', автоиконок: ' + $autoDone + ' (пропущено: ' + $autoSkipped + ')' })"
     if ($failed -eq 0 -and ($changed + $same) -gt 0) { Invoke-LegacyCleanup }     # прежняя папка данных больше не нужна, если на неё не ссылается ни один ярлык
@@ -3307,6 +3324,10 @@ function Apply-Start11Tiles {
     if ($changed -gt 0 -or $same -gt 0) {
         $st['Tiles'] = @{ PackId = $(if ($Pack.PSObject.Properties['BaseId'] -and $Pack.BaseId) { [string]$Pack.BaseId } else { [string]$Pack.Id }); VariantId = [string]$Pack.Id; Version = $Pack.Version; At = (Get-Date).ToString('s'); Count = ($changed + $same) }
         Save-State $st
+        try {
+            $tcl = @(); if (@($Items | Where-Object { -not (Test-AutoItem $_) }).Count -gt 0) { $tcl += 'tiles' }; if (@($Items | Where-Object { Test-AutoItem $_ }).Count -gt 0) { $tcl += 'auto' }
+            Set-AppliedTargetEntry -Targets $tcl -Pack $Pack -Count ($changed + $same)
+        } catch { Write-Log ('AppliedTargets: ' + $_.Exception.Message) }
     }
     Write-Log "Плитки Start11: заменено $changed, уже стояли $same, ошибок $failed"
     $reload = $null; $hint = ''
@@ -4463,7 +4484,11 @@ function Get-AutoSkipReason {
     if (-not (Get-AutoAppKey $name)) { return 'нет имени' }
     if ($name -match $script:SI_AutoJunkNameRx) { return 'справка/сайт/удаление/панель управления' }
     $path = [string]$S.Path
-    if ($path -and [IO.Path]::GetExtension($path) -ine '.lnk') { return 'не .lnk (.url и т.п.)' }
+    if ($path -and [IO.Path]::GetExtension($path) -ieq '.url') {          # 3.1: Steam / Epic .url с файлом иконки - автоиконка из него; сайты и ярлыки без иконки пропускаем
+        if ($S.PSObject.Properties['Url'] -and ([string]$S.Url) -match '^(?i)(https?|ftp|file)://') { return 'веб-ссылка' }
+        if (-not ([string]$S.Icon).Trim()) { return '.url без файла иконки' }
+    }
+    elseif ($path -and [IO.Path]::GetExtension($path) -ine '.lnk') { return 'не .lnk (.url и т.п.)' }
     $target = [string]$S.Target
     $ar = [string]$S.Args
     $tk = if ($target) { Get-Key (Get-BaseNameSafe $target) } else { '' }
@@ -4619,6 +4644,7 @@ function Get-AutoLinkSources {
             }
         }
         elseif ($hasTarget -and (-not $ip -or ($loc.Index -eq 0 -and $ip -ieq $target))) { $direct = $target }
+        elseif ($lnk -and [IO.Path]::GetExtension($lnk) -ieq '.url' -and $loc.Index -eq 0 -and $ip -match '(?i)\.(exe|dll)$' -and (Test-Path -LiteralPath $ip -PathType Leaf)) { $direct = $ip }       # .url: IconFile = exe (Epic)
     }
     if ($direct) { $list.Add(@{ Kind = 'shell'; Path = $direct }) }
     if ($copy) { $list.Add(@{ Kind = 'shell'; Path = $copy }) }
@@ -4779,6 +4805,8 @@ function Undo-All {
     $backup = Load-Backup
     if ($CommonOnly) { $NoTiles = $true }
     $commonRoots = @(Get-CommonRootPaths)
+    $sysRes = $null
+    if (-not $CommonOnly -and (Test-SystemBackupExists)) { try { $sysRes = Undo-SystemIcons } catch { Write-Log ('Системные значки не возвращены: ' + $_.Exception.Message) } }      # 3.1: цель system (часть пользователя)
     $s11 = 0
     if (-not $NoTiles) { try { $s11 = (Load-S11Backup).Count } catch { $s11 = 1; Write-Log ('start11.json не прочитан: ' + $_.Exception.Message) } }
     $todo = @($backup.Keys | Where-Object {
@@ -4787,7 +4815,8 @@ function Undo-All {
     $pendingCommon = if ($SkipCommon) { @($backup.Keys).Count - $todo.Count } else { 0 }
     if ($todo.Count -eq 0 -and $s11 -eq 0) {
         if ($pendingCommon -eq 0) { Write-Log 'Бэкапа нет - восстанавливать нечего.'; if (-not $CommonOnly) { Clear-AppIconState } }
-        return [pscustomobject]@{ Restored = 0; Failed = 0; Skipped = 0; Nothing = ($pendingCommon -eq 0); CommonPending = $pendingCommon; TilesRestored = 0; Hint = '' }
+        if ($sysRes -and $sysRes.Restored -gt 0) { Clear-AppliedTargets -Only @('system') }
+        return [pscustomobject]@{ Restored = 0; Failed = 0; Skipped = 0; Nothing = ($pendingCommon -eq 0 -and -not ($sysRes -and $sysRes.Restored -gt 0)); CommonPending = $pendingCommon; TilesRestored = 0; Hint = ''; System = $sysRes }
     }
     $n = 0; $failed = 0; $skipped = 0
     foreach ($path in $todo) {
@@ -4796,7 +4825,11 @@ function Undo-All {
         $bad = Test-BackupEntry $path $copy
         if ($bad) { Write-Log "  запись бэкапа отклонена ($bad): $path"; $backup.Remove($path); $skipped++; continue }
         try {
-            if ([IO.Path]::GetExtension($path) -ieq '.lnk') {
+            if ([IO.Path]::GetExtension($path) -ieq '.url') {
+                if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Write-Log "  ярлык удалён, не воскрешаю: $(Get-BaseNameSafe $path)"; Remove-CopyQuiet $copy; $backup.Remove($path); $skipped++; continue }
+                if (-not (Test-Path -LiteralPath $copy -PathType Leaf)) { Write-Log "  нет копии для $path - пропускаю"; $backup.Remove($path); $skipped++; continue }
+                Restore-UrlIcon $path $copy
+            } elseif ([IO.Path]::GetExtension($path) -ieq '.lnk') {
                 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
                     Write-Log "  ярлык удалён, не воскрешаю: $(Get-BaseNameSafe $path)"
                     Remove-CopyQuiet $copy; $backup.Remove($path); $skipped++; continue
@@ -4830,12 +4863,14 @@ function Undo-All {
     $failed += $tileFailed
     $st = Read-State
     if ($st.ContainsKey('Applied') -and $failed -eq 0 -and $pendingCommon -eq 0 -and -not $CommonOnly) { $st.Remove('Applied'); [void]$st.Remove('AppIcon'); Save-State $st }
+    if ($failed -eq 0 -and $pendingCommon -eq 0 -and -not $CommonOnly) { Clear-AppliedTargets -Except $(if ($NoTiles) { @('tiles') } else { @() }) }
     $tail = if ($failed -gt 0) { ", не удалось: $failed (для общих ярлыков отметьте «Также общие ярлыки» - нужны права администратора)" } else { '' }
     Write-Log "Восстановлено: $n$tail"
     if ($failed -eq 0 -and -not $CommonOnly) { Invoke-LegacyCleanup }
     if ($failed -eq 0 -and -not $CommonOnly -and $pendingCommon -eq 0 -and $backup.Count -eq 0) { Remove-AutoFiles; Remove-AppliedFiles -KeepReferenced }      # всё возвращено - созданные автоиконки и копии применённых иконок больше не нужны (копии, на которые ещё смотрит ярлык без записи в бэкапе, остаются)
     if ($n -gt 0) { Update-IconView -RestartExplorer ([bool]$RestartExplorer) -ClearCache $true }
-    return [pscustomobject]@{ Restored = $n; Failed = $failed; Skipped = $skipped; Nothing = $false; CommonPending = $pendingCommon; TilesKept = $tilesKept; TilesRestored = $tilesRestored; Hint = $hint }
+    if (-not $CommonOnly) { Update-LiveMapIfOn }
+    return [pscustomobject]@{ Restored = $n; Failed = $failed; Skipped = $skipped; Nothing = $false; CommonPending = $pendingCommon; TilesKept = $tilesKept; TilesRestored = $tilesRestored; Hint = $hint; System = $sysRes }
 }
 
 # Откат для GUI и удаления: записи общих папок при обычных правах возвращает повышенный CLI (один UAC), ярлыки пользователя
@@ -4939,6 +4974,7 @@ function Get-ShortcutAppId {
 # (меню «Пуск» / рабочий стол) есть, а ID на нём нет или другой - один раз тихо пересоздаём ярлыки (Install-AppShortcuts -OnlyExisting) и пишем одну строку в журнал.
 # Проверка (она компилирует C#) - один раз на версию приложения: результат в state.json (AumidChecked). Возвращает $true, если ярлыки пересоздавали.
 function Repair-AppShortcutAppId {
+    try { [void](Repair-AppShortcutTarget) } catch { Write-Log ('Проверка цели ярлыка Glyphix: ' + $_.Exception.Message) }
     try {
         $ver = Get-AppVersion
         $st = Read-State
@@ -4962,14 +4998,16 @@ function Install-AppShortcuts {
     $wsh = Get-WshShell
     $vbs = Join-Path $script:SI_AppDir 'launch.vbs'
     $ico = Join-Path (Join-Path $script:SI_AppDir 'assets') 'app.ico'
+    $exe = Get-AppExePath                     # 3.1: есть Glyphix.exe - ярлык на него без аргументов, иначе wscript + launch.vbs
     foreach ($p in (Get-AppShortcutPaths)) {
         if ($OnlyExisting -and -not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
         try {
             $d = [IO.Path]::GetDirectoryName($p)
             if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
             $sc = $wsh.CreateShortcut($p)
-            $sc.TargetPath = Join-Path $env:SystemRoot 'System32\wscript.exe'
-            $sc.Arguments = '"' + $vbs + '"'
+            $lt = Get-AppShortcutLaunch $exe $vbs
+            $sc.TargetPath = $lt.Target
+            $sc.Arguments = $lt.Arguments
             $sc.WorkingDirectory = $script:SI_Home      # не app\: рабочая папка запущенного процесса мешала бы заменить app\ при обновлении
             $sc.IconLocation = "$ico,0"
             $sc.Description = 'Glyphix'
@@ -5457,6 +5495,11 @@ function Uninstall-App {
         Write-Log $msg
         return [pscustomobject]@{ Ok = $false; KeptBackup = $true; Aborted = $true; Message = $msg }
     }
+    try {      # 3.1: живые значки - остановить и убрать автозапуск; системные значки HKLM возвращает только повышенный процесс (Invoke-SystemAdmin -Mode Undo)
+        if (Get-LiveAutostart) { [void](Set-LiveAutostart $false) }
+        if (Get-LiveEnabled) { [void](Stop-LiveIcons) }
+        if (Test-SystemAdminBackupExists) { Write-Log 'Системные значки HKLM (Program Files\Glyphix\system-icons) остались: верните их откатом от имени администратора.' }
+    } catch { Write-Log ('Живые значки: ' + $_.Exception.Message) }
     if ($u.PSObject.Properties['TilesKept'] -and $u.TilesKept) { Write-Log 'Start11 работает и не перезапущен: PNG плиток оставлены.' }
     else { Remove-Start11Files }       # PNG плиток - только теперь, когда значения реестра уже возвращены (иначе плитки остались бы без картинок)
     Remove-AutoFiles                     # созданные автоиконки (откат уже вернул все ярлыки)
@@ -7169,14 +7212,25 @@ $script:SI_LocationOrder = @('Start', 'Taskbar', 'Desktop', 'CommonStart', 'Comm
 
 function Get-PlanOptions {
     param($O)
-    $r = @{ AllUsers = $false; Tiles = $null; NoName = $false; Auto = $null; Render = $true; Sync = $true }
+    $r = @{ AllUsers = $false; Tiles = $null; NoName = $false; Auto = $null; Render = $true; Sync = $true; Targets = $null; SystemAdmin = $false }
     if ($O) {
         if ($O -is [System.Collections.IDictionary]) { foreach ($k in @($O.Keys)) { if ($r.ContainsKey([string]$k)) { $r[[string]$k] = $O[$k] } } }
         else { foreach ($p in $O.PSObject.Properties) { if ($r.ContainsKey($p.Name)) { $r[$p.Name] = $p.Value } } }
     }
     if ($null -eq $r.Tiles) { $r.Tiles = [bool](Test-Start11) }
     if ($null -eq $r.Auto) { $r.Auto = [bool](Get-AutoEnabled) }
-    foreach ($k in @('AllUsers', 'Tiles', 'NoName', 'Auto', 'Render', 'Sync')) { $r[$k] = [bool]$r[$k] }
+    foreach ($k in @('AllUsers', 'Tiles', 'NoName', 'Auto', 'Render', 'Sync', 'SystemAdmin')) { $r[$k] = [bool]$r[$k] }
+    # 3.1: цели применения. Не заданы - то, что подразумевали прежние опции (ярлыки и .url всегда, auto если Auto, tiles если Tiles); заданы - они главнее Tiles / Auto
+    if ($null -eq $r.Targets) {
+        $t = [System.Collections.Generic.List[string]]::new(); $t.Add('shortcuts'); $t.Add('urls')
+        if ($r.Auto) { $t.Add('auto') }
+        if ($r.Tiles) { $t.Add('tiles') }
+        $r.Targets = ConvertTo-TargetList $t.ToArray()
+    } else {
+        $r.Targets = ConvertTo-TargetList $r.Targets
+        $r.Tiles = [bool]($r.Targets -contains 'tiles')
+        $r.Auto = [bool](($r.Targets -contains 'auto') -or (($r.Targets -contains 'urls') -and $r.Auto))      # автоиконки для .url: по настройке; для остального - только цель auto
+    }
     return $r
 }
 
@@ -7251,10 +7305,18 @@ function Get-AppPlan {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$VariantId, $Options = $null, $Shortcuts = $null, $Candidates = $null, [scriptblock]$OnProgress = $null)
     $o = Get-PlanOptions $Options
+    $T = @($o.Targets)
     $vp = Resolve-VariantPack -VariantId $VariantId -Parts @() -NoSync:(-not $o.Sync)
-    $links = @(Get-Matches -Pack $vp -Shortcuts $Shortcuts -AllUsers:$o.AllUsers -Auto:$o.Auto -Overrides @{})
+    if ($null -eq $Shortcuts) {            # 3.1: читаем только то, что нужно выбранным целям (.lnk - shortcuts / auto, .url - urls)
+        $scl = [System.Collections.Generic.List[object]]::new()
+        if ($T -contains 'shortcuts' -or $T -contains 'auto') { foreach ($x in @(Get-ShortcutList -AllUsers:$o.AllUsers)) { $scl.Add($x) } }
+        if ($T -contains 'urls') { foreach ($x in @(Get-UrlShortcutList -AllUsers:$o.AllUsers)) { $scl.Add($x) } }
+        $Shortcuts = $scl.ToArray()
+    }
+    $links = @(Get-Matches -Pack $vp -Shortcuts $Shortcuts -AllUsers:$o.AllUsers -Auto:$o.Auto -Overrides @{} | Where-Object { Test-LinkTargeted $_ $T })
     $tiles = @()
-    if ($o.Tiles) { $tiles = @(Get-Start11Matches -Pack $vp -Candidates $Candidates -NoName:$o.NoName -Auto:$o.Auto -Overrides @{}) }
+    if ($o.Tiles) { $tiles = @(Get-Start11Matches -Pack $vp -Candidates $Candidates -NoName:$o.NoName -Auto:($o.Auto -and ($T -contains 'auto')) -Overrides @{} | Where-Object { Test-TileTargeted $_ $T }) }
+    $appliedT = Get-AppliedTargets
     $by = @{}
     $order = [System.Collections.Generic.List[string]]::new()
     $touch = {
@@ -7354,6 +7416,14 @@ function Get-AppPlan {
         $tState = Merge-AppState @($e.Ti | ForEach-Object { Get-TileState ([string]$_.TileId) })
         $want = 'ours:' + $eff
         $cur = ((($e.Sh.Count -eq 0) -or $iState -eq $want) -and (($e.Ti.Count -eq 0) -or $tState -eq $want))
+        # 3.1: какой вариант будет у иконки / плитки при выбранных целях (выбрана цель - $eff; иначе остаётся применённый к ней) и что стоит сейчас
+        $iTargets = @($e.Sh.ToArray() | ForEach-Object { Get-LinkClass $_ } | Select-Object -Unique)
+        $tTargets = @(); if ($e.Ti.Count -gt 0) { $tTargets = @($e.Ti.ToArray() | ForEach-Object { if (Test-AutoItem $_) { 'auto' } else { 'tiles' } } | Select-Object -Unique) }
+        $selI = @($iTargets | Where-Object { $T -contains $_ }).Count -gt 0
+        $selT = ($e.Ti.Count -gt 0 -and $o.Tiles)
+        $curI = ''; foreach ($x in $iTargets) { if ($appliedT.ContainsKey($x)) { $curI = [string]$appliedT[$x]; break } }
+        $curT = ''; foreach ($x in $tTargets) { if ($appliedT.ContainsKey($x)) { $curT = [string]$appliedT[$x]; break } }
+        if (-not $curT -and $appliedT.ContainsKey('tiles')) { $curT = [string]$appliedT['tiles'] }
         $out.Add([pscustomobject]@{
             AppKey = $k; Name = $e.Name; IconId = $e.IconId; Group = $e.Group; Rank = (Get-GroupRank (Get-GroupKey $e.Group)); Auto = $e.Auto
             Variant = $eff; Source = $src; SourceMissing = $srcMissing
@@ -7362,6 +7432,9 @@ function Get-AppPlan {
             Locations = $locs; ShortcutCount = $e.Sh.Count; TileCount = $e.Ti.Count; Shortcuts = $e.Sh.ToArray(); Tiles = $e.Ti.ToArray()
             IconState = $iState; TileState = $tState; IsCurrent = [bool]$cur
             IconMode = $(if ($ovE) { [string]$ovE.Icon } else { 'apply' }); TileMode = $(if ($ovE) { [string]$ovE.Tile } else { 'apply' })
+            IconTargets = $iTargets; TileTargets = $tTargets
+            IconVariant = $(if ($e.Sh.Count -eq 0) { '' } elseif ($selI) { $eff } else { $curI }); IconAppliedVariant = $curI
+            TileVariant = $(if ($e.Ti.Count -eq 0) { '' } elseif ($selT) { $eff } else { $curT }); TileAppliedVariant = $curT
         })
     }
     $res = @($out | Sort-Object @{ Expression = { $_.Rank } }, @{ Expression = { $_.Name } })
@@ -7379,8 +7452,10 @@ function Apply-Plan {
     Assert-ElevationSafe
     Assert-LegacyMigrationComplete
     $o = Get-PlanOptions $Options
-    if ($null -eq $Plan) { $Plan = @(Get-AppPlan -VariantId $VariantId -Options $o -OnProgress $OnProgress) }
-    $Plan = @($Plan)
+    $T = @($o.Targets)
+    $needPlan = ($T -contains 'shortcuts' -or $T -contains 'auto' -or $T -contains 'urls' -or $T -contains 'tiles')
+    if ($null -eq $Plan -and $needPlan) { $Plan = @(Get-AppPlan -VariantId $VariantId -Options $o -OnProgress $OnProgress) }
+    $Plan = @($Plan | Where-Object { $_ })
     $iconApply = [System.Collections.Generic.List[object]]::new(); $tileApply = [System.Collections.Generic.List[object]]::new()
     $restoreLinks = [System.Collections.Generic.List[string]]::new(); $restoreTiles = [System.Collections.Generic.List[string]]::new()
     $skipped = 0
@@ -7388,22 +7463,24 @@ function Apply-Plan {
     $needOf = { param([string]$v) if (-not $need.ContainsKey($v)) { $need[$v] = @{ Ids = @{}; Icons = $false; Tiles = $false } }; return $need[$v] }
     foreach ($e in $Plan) {
         $eff = if ($e.Variant) { [string]$e.Variant } else { $VariantId }
-        if (@($e.Shortcuts).Count -gt 0) {
+        $selLinks = @(@($e.Shortcuts) | Where-Object { $_ -and (Test-LinkTargeted $_ $T) })          # 3.1: только ярлыки выбранных целей, остальные цели не трогаем
+        if ($selLinks.Count -gt 0) {
             switch ([string]$e.IconMode) {
-                'apply' { foreach ($m in @($e.Shortcuts)) { $iconApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Icons = $true } }
-                'restore' { foreach ($m in @($e.Shortcuts)) { $restoreLinks.Add([string]$m.Path) } }
+                'apply' { foreach ($m in $selLinks) { $iconApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Icons = $true } }
+                'restore' { foreach ($m in $selLinks) { $restoreLinks.Add([string]$m.Path) } }
                 default { $skipped++ }
             }
         }
-        if ($o.Tiles -and @($e.Tiles).Count -gt 0) {
+        $selTiles = @(@($e.Tiles) | Where-Object { $_ -and (Test-TileTargeted $_ $T) })
+        if ($o.Tiles -and $selTiles.Count -gt 0) {
             switch ([string]$e.TileMode) {
-                'apply' { foreach ($m in @($e.Tiles)) { $tileApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Tiles = $true } }
-                'restore' { foreach ($m in @($e.Tiles)) { $restoreTiles.Add([string]$m.TileId) } }
+                'apply' { foreach ($m in $selTiles) { $tileApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Tiles = $true } }
+                'restore' { foreach ($m in $selTiles) { $restoreTiles.Add([string]$m.TileId) } }
                 default { $skipped++ }
             }
         }
     }
-    $res = [pscustomobject]@{ Variant = $VariantId; Icons = $null; Tiles = $null; RestoredShortcuts = 0; RestoredTiles = 0; Skipped = $skipped; Changed = 0; Same = 0; Failed = 0; Rendered = 0; RenderFailed = @() }
+    $res = [pscustomobject]@{ Variant = $VariantId; Icons = $null; Tiles = $null; RestoredShortcuts = 0; RestoredTiles = 0; Skipped = $skipped; Changed = 0; Same = 0; Failed = 0; Rendered = 0; RenderFailed = @(); Targets = $T; System = $null; Live = $null }
     # нужные иконки / плитки нужных вариантов (по умолчанию - ничего лишнего)
     [void](& $needOf $VariantId)
     $packs = @{}; $renderFailed = [System.Collections.Generic.List[object]]::new()
@@ -7455,6 +7532,17 @@ function Apply-Plan {
         $ut = Undo-Start11Tiles -NoReload:$NoReload -Ids $restoreTiles.ToArray()
         $res.RestoredTiles = [int]$ut.Restored; $failedPre += [int]$ut.Failed
     }
+    # 3.1: системные значки (цель system) и живые значки окон (цель live)
+    if ($T -contains 'system') {
+        try {
+            $sr = Apply-SystemIcons -VariantId $VariantId -Options $o
+            $res.System = $sr; $res.Changed += [int]$sr.Applied; $res.Failed += [int]$sr.Failed
+            if ($o.SystemAdmin) { $sr.Admin = Invoke-SystemAdmin -Mode Apply -VariantId $VariantId; if ($sr.Admin -and -not $sr.Admin.Ok) { $res.Failed += 1 } }
+        } catch { $res.Failed++; Write-Log ('Системные значки не применены: ' + $_.Exception.Message) }
+    }
+    if ($T -contains 'live') {
+        try { $res.Live = [pscustomobject]@{ Items = (Write-LiveMap); Started = (Start-LiveIcons) } } catch { Write-Log ('Живые значки: ' + $_.Exception.Message) }
+    } else { Update-LiveMapIfOn }
     $res.Failed += $failedPre + @($renderFailed | Where-Object { $_.Kind -eq 'icon' -or $_.Kind -eq 'tile' }).Count
     Write-Log ("План применён ($VariantId): изменено $($res.Changed), уже стояли $($res.Same), возвращено родных: $($res.RestoredShortcuts + $res.RestoredTiles), пропущено приложений: $skipped, ошибок: $($res.Failed)")
     return $res
@@ -7480,13 +7568,20 @@ function Restore-AppShortcuts {
         if ($bad) { Write-Log "  запись бэкапа отклонена ($bad): $path"; $backup.Remove($path); continue }
         try {
             if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { Write-Log "  ярлык удалён, не воскрешаю: $(Get-BaseNameSafe $path)"; Remove-CopyQuiet $copy; $backup.Remove($path); continue }
-            $loc = $e.Icon
-            if ($null -eq $loc) {
-                if (-not (Test-Path -LiteralPath $copy)) { Write-Log "  нет копии для $path - пропускаю"; $backup.Remove($path); continue }
-                $loc = [string](Get-WshShell).CreateShortcut($copy).IconLocation
+            $sp = $null
+            if ([IO.Path]::GetExtension($path) -ieq '.url') {
+                if (-not (Test-Path -LiteralPath $copy -PathType Leaf)) { Write-Log "  нет копии для $path - пропускаю"; $backup.Remove($path); continue }
+                Restore-UrlIcon $path $copy
+                $sp = Split-IconLocation ([string]$e.Icon)
+            } else {
+                $loc = $e.Icon
+                if ($null -eq $loc) {
+                    if (-not (Test-Path -LiteralPath $copy)) { Write-Log "  нет копии для $path - пропускаю"; $backup.Remove($path); continue }
+                    $loc = [string](Get-WshShell).CreateShortcut($copy).IconLocation
+                }
+                $sp = Split-IconLocation $loc
+                [void](Set-LinkIcon $path $sp.Path $sp.Index)
             }
-            $sp = Split-IconLocation $loc
-            [void](Set-LinkIcon $path $sp.Path $sp.Index)
             if ($sp.Path) { try { $origIco[[IO.Path]::GetFullPath([Environment]::ExpandEnvironmentVariables($sp.Path.Trim('"'))).ToLowerInvariant()] = $true } catch { } }
             if ($e.AppKey) { $keys[[string]$e.AppKey] = $true }
             Remove-CopyQuiet $copy
@@ -7553,6 +7648,1012 @@ function Undo-Apps {
         $res.TilesRestored = [int]$ut.Restored; $res.Failed += [int]$ut.Failed; $res.Hint = [string]$ut.Hint
         if ($ut.Restored -gt 0) { $res.Nothing = $false }
     }
+    if ($res.Restored -gt 0) { Update-LiveMapIfOn }
     Write-Log ("Откат приложений ($((@($keys.Keys)) -join ', ')): ярлыков $($res.Restored), плиток $($res.TilesRestored), ошибок $($res.Failed)")
     return $res
+}
+
+
+# =====================================================================================================================================
+# ======================================================  GLYPHIX 3.1  ================================================================
+# =====================================================================================================================================
+# Цели применения (shortcuts, auto, tiles, system, urls [+ live]), .url-ярлыки, системные значки, живые значки окон, ярлык на Glyphix.exe.
+# Windows-вызовы (реестр, атрибуты, ProgramFiles) стоят за тонкими функциями Get-/Set-/Remove-SysReg*, Get-PathAttr / Set-PathAttr, Get-SystemAdminDir -
+# в тестах на Linux они подменяются; чистые функции (план операций, разбор INI, карта живых значков) тестируются напрямую.
+
+# ---------- 1. Цели ----------
+$script:SI_AllTargets = @('shortcuts', 'auto', 'tiles', 'system', 'urls')
+$script:SI_TargetsExtra = @('live')                                      # не цель иконок: живые значки окон (после применения)
+
+# Список целей -> канонический порядок без повторов; неизвестная цель - ошибка
+function ConvertTo-TargetList {
+    param($Targets)
+    $want = @{}
+    foreach ($t in @($Targets)) {
+        $k = ([string]$t).Trim().ToLowerInvariant()
+        if (-not $k) { continue }
+        if (($script:SI_AllTargets -notcontains $k) -and ($script:SI_TargetsExtra -notcontains $k)) { throw "неизвестная цель '$t' (допустимо: $($script:SI_AllTargets -join ', '), live)" }
+        $want[$k] = $true
+    }
+    return @(@($script:SI_AllTargets) + @($script:SI_TargetsExtra) | Where-Object { $want.ContainsKey($_) })
+}
+
+# к какой цели относится найденный ярлык: .url -> urls; автоиконка -> auto; остальное -> shortcuts
+function Get-LinkClass {
+    param($M)
+    if ([IO.Path]::GetExtension([string]$M.Path) -ieq '.url') { return 'urls' }
+    if (Test-AutoItem $M) { return 'auto' }
+    return 'shortcuts'
+}
+function Test-LinkTargeted { param($M, $Targets) return [bool](@($Targets) -contains (Get-LinkClass $M)) }
+# плитка выбрана целью tiles; автоплитка - ещё и целью auto
+function Test-TileTargeted { param($M, $Targets) return [bool](($Targets -contains 'tiles') -and ((-not (Test-AutoItem $M)) -or ($Targets -contains 'auto'))) }
+
+function ConvertTo-TargetEntry {
+    param([string]$Target, $E)
+    $g = { param($n) if ($E -is [System.Collections.IDictionary]) { if ($E.Contains($n)) { return $E[$n] } } elseif ($E -and $E.PSObject.Properties[$n]) { return $E.$n }; return $null }
+    $vid = [string](& $g 'VariantId')
+    if (-not $vid) { return $null }
+    return [pscustomobject]@{ Target = $Target; VariantId = $vid; PackId = [string](& $g 'PackId'); CacheKey = [string](& $g 'CacheKey'); Version = [string](& $g 'Version'); At = [string](& $g 'At'); Count = [int](& $g 'Count') }
+}
+
+# Применённые варианты по целям: хэш-таблица цель -> { Target; VariantId; PackId; CacheKey; Version; At; Count }. state.json -> AppliedTargets.
+# Нет AppliedTargets, но есть прежний Applied (2.x / 3.0) - переносим: shortcuts всегда, tiles если есть бэкап плиток, auto если есть папка auto\<вариант>.
+function Get-AppliedTargetInfo {
+    $res = @{}
+    try {
+        $st = Read-State
+        if ($st.ContainsKey('AppliedTargets') -and $st['AppliedTargets']) {
+            $o = $st['AppliedTargets']
+            $pairs = if ($o -is [System.Collections.IDictionary]) { @($o.Keys | ForEach-Object { @{ N = [string]$_; V = $o[$_] } }) } else { @($o.PSObject.Properties | ForEach-Object { @{ N = $_.Name; V = $_.Value } }) }
+            foreach ($pr in $pairs) {
+                if (($script:SI_AllTargets -notcontains $pr.N)) { continue }
+                $e = ConvertTo-TargetEntry $pr.N $pr.V
+                if ($e) { $res[$pr.N] = $e }
+            }
+        } elseif (-not $st.ContainsKey('AppliedTargets') -and $st.ContainsKey('Applied') -and $st['Applied']) {
+            $base = ConvertTo-TargetEntry 'shortcuts' $st['Applied']
+            if ($base) {
+                $ts = [System.Collections.Generic.List[string]]::new(); $ts.Add('shortcuts')
+                $nTiles = 0; try { $nTiles = (Load-S11Backup).Count } catch { }
+                if ($nTiles -gt 0) { $ts.Add('tiles') }
+                if (Test-Path -LiteralPath (Join-Path $script:SI_AutoDir ([string]$base.VariantId)) -PathType Container) { $ts.Add('auto') }
+                $store = @{}
+                foreach ($t in $ts) { $res[$t] = ConvertTo-TargetEntry $t $st['Applied']; $store[$t] = @{ VariantId = $res[$t].VariantId; PackId = $res[$t].PackId; CacheKey = $res[$t].CacheKey; Version = $res[$t].Version; At = $res[$t].At; Count = $res[$t].Count } }
+                $st['AppliedTargets'] = $store; Save-State $st
+                Write-Log ('Применённый вариант перенесён по целям: ' + ($ts -join ', '))
+            }
+        }
+    } catch { Write-Log ('AppliedTargets не прочитан: ' + $_.Exception.Message) }
+    return $res
+}
+
+# Применённые варианты по целям: хэш-таблица цель -> id варианта (пример: shortcuts = 'shadow-violet'; tiles = 'system-blue'). Цели без варианта нет.
+function Get-AppliedTargets {
+    $r = @{}
+    $info = Get-AppliedTargetInfo
+    foreach ($k in @($info.Keys)) { $r[$k] = [string]$info[$k].VariantId }
+    return $r
+}
+
+function Set-AppliedTargetEntry {
+    param([string[]]$Targets, $Pack, [int]$Count = 0, [switch]$NoMigrate)
+    $ts = @(@($Targets) | Where-Object { $_ -and ($script:SI_AllTargets -contains $_) })
+    if ($ts.Count -eq 0) { return }
+    if (-not $NoMigrate) { [void](Get-AppliedTargetInfo) }                       # перенос прежнего Applied до первой записи
+    $st = Read-State
+    $cur = @{}
+    if ($st.ContainsKey('AppliedTargets') -and $st['AppliedTargets']) {
+        $o = $st['AppliedTargets']
+        if ($o -is [System.Collections.IDictionary]) { foreach ($k in @($o.Keys)) { $cur[[string]$k] = $o[$k] } } else { foreach ($p in $o.PSObject.Properties) { $cur[$p.Name] = $p.Value } }
+    }
+    $entry = @{ VariantId = [string]$Pack.Id; PackId = $(if ($Pack.PSObject.Properties['BaseId'] -and $Pack.BaseId) { [string]$Pack.BaseId } else { [string]$Pack.Id }); CacheKey = $(if ($Pack.PSObject.Properties['CacheKey']) { [string]$Pack.CacheKey } else { '' }); Version = [string]$Pack.Version; At = (Get-Date).ToString('s'); Count = $Count }
+    foreach ($t in $ts) { $cur[$t] = $entry }
+    $st['AppliedTargets'] = $cur
+    Save-State $st
+}
+
+# убрать цели из AppliedTargets (-Only: только эти; -Except: все, кроме этих; без параметров - все)
+function Clear-AppliedTargets {
+    param([string[]]$Only = $null, [string[]]$Except = @())
+    [void](Get-AppliedTargetInfo)
+    $st = Read-State
+    if (-not $st.ContainsKey('AppliedTargets')) { return }
+    $o = $st['AppliedTargets']; $cur = @{}
+    if ($o) { if ($o -is [System.Collections.IDictionary]) { foreach ($k in @($o.Keys)) { $cur[[string]$k] = $o[$k] } } else { foreach ($p in $o.PSObject.Properties) { $cur[$p.Name] = $p.Value } } }
+    foreach ($k in @($cur.Keys)) {
+        if ($null -ne $Only -and @($Only) -notcontains $k) { continue }
+        if (@($Except) -contains $k) { continue }
+        $cur.Remove($k)
+    }
+    if ($cur.Count -eq 0) { [void]$st.Remove('AppliedTargets') } else { $st['AppliedTargets'] = $cur }
+    Save-State $st
+}
+
+# пары { VariantId; PackId; CacheKey } всех применённых целей (плюс прежний Applied) - для очистки кэша: нужное хотя бы одной цели не удаляем
+function Get-AppliedTargetVariants {
+    $l = [System.Collections.Generic.List[object]]::new()
+    foreach ($e in @((Get-AppliedTargetInfo).Values)) { $l.Add([pscustomobject]@{ VariantId = [string]$e.VariantId; PackId = [string]$e.PackId; CacheKey = [string]$e.CacheKey }) }
+    try {
+        $st = Read-State
+        if ($st.ContainsKey('Applied') -and $st['Applied']) { $e = ConvertTo-TargetEntry 'shortcuts' $st['Applied']; if ($e) { $l.Add([pscustomobject]@{ VariantId = $e.VariantId; PackId = $e.PackId; CacheKey = $e.CacheKey }) } }
+    } catch { }
+    return $l.ToArray()
+}
+function Get-AppliedPackIds {
+    $ids = [System.Collections.Generic.List[string]]::new()
+    $p0 = Get-AppliedPackId; if ($p0) { $ids.Add($p0) }
+    foreach ($v in @(Get-AppliedTargetVariants)) { if ($v.PackId) { $ids.Add($v.PackId) } }
+    return @($ids | Select-Object -Unique)
+}
+function Get-AppliedVariantIds {
+    $ids = [System.Collections.Generic.List[string]]::new()
+    $v0 = Get-AppliedVariantId; if ($v0) { $ids.Add($v0) }
+    foreach ($v in @(Get-AppliedTargetVariants)) { if ($v.VariantId) { $ids.Add($v.VariantId) } }
+    return @($ids | Select-Object -Unique)
+}
+
+# к какой цели относится запись бэкапа ярлыков: Class (3.1) | .url -> urls | AppKey 'auto:...' -> auto | иначе shortcuts (для записей без AppKey - по иконке ярлыка)
+function Get-BackupClass {
+    param([string]$Path, $Entry)
+    if ($Entry -and $Entry.PSObject.Properties['Class'] -and $Entry.Class) { return [string]$Entry.Class }
+    $ext = [IO.Path]::GetExtension($Path).ToLowerInvariant()
+    if ($ext -eq '.url') { return 'urls' }
+    $ak = ''; if ($Entry -and $Entry.PSObject.Properties['AppKey'] -and $Entry.AppKey) { $ak = [string]$Entry.AppKey }
+    if ($ak.StartsWith('auto:')) { return 'auto' }
+    if ($ak -or $ext -ne '.lnk') { return 'shortcuts' }
+    try { if (Test-AutoIconLocation ([string](Get-WshShell).CreateShortcut($Path).IconLocation)) { return 'auto' } } catch { }
+    return 'shortcuts'
+}
+
+# Откат одной цели из бэкапов (так же, как полный Undo-All, но только эта цель; остальные остаются как есть и в бэкапе).
+# shortcuts / auto / urls - записи backup\index.json этого класса; tiles / auto - плитки Start11 (AppKey 'auto:...' - auto, остальные - tiles);
+# system - значки системы (часть пользователя; часть администратора - если процесс повышен, иначе AdminPending).
+# Возвращает { Target; Restored; TilesRestored; Failed; CommonPending; Nothing; AdminPending; Hint; System }.
+function Undo-Target {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$Target, [switch]$NoReload, [switch]$RestartExplorer)
+    Assert-ElevationSafe
+    $t = ([string]$Target).Trim().ToLowerInvariant()
+    if ($script:SI_AllTargets -notcontains $t) { throw "неизвестная цель '$Target'" }
+    $res = [pscustomobject]@{ Target = $t; Restored = 0; TilesRestored = 0; Failed = 0; CommonPending = 0; Nothing = $true; AdminPending = $false; Hint = ''; System = $null }
+    if ($t -eq 'system') {
+        $sr = Undo-SystemIcons
+        $res.System = $sr; $res.Restored = [int]$sr.Restored; $res.Failed = [int]$sr.Failed
+        if ($sr.Restored -gt 0) { $res.Nothing = $false }
+        if (Test-SystemAdminBackupExists) {
+            if (Test-Admin) { $ar = Undo-SystemIconsAdmin; $res.Failed += [int]$ar.Failed; if ($ar.Restored -gt 0) { $res.Nothing = $false } } else { $res.AdminPending = $true }
+        }
+        if ($res.Failed -eq 0) { Clear-AppliedTargets -Only @('system') }
+        Write-Log ("Откат цели system: возвращено $($res.Restored), ошибок $($res.Failed)$(if ($res.AdminPending) { ', часть администратора ждёт повышения' })")
+        return $res
+    }
+    if ($t -ne 'tiles') {
+        $backup = Load-Backup
+        $paths = [System.Collections.Generic.List[string]]::new(); $keys = [System.Collections.Generic.List[string]]::new()
+        foreach ($p in @($backup.Keys)) {
+            if ([IO.Path]::GetExtension($p) -ieq '.ico') { continue }                       # подменённые .ico возвращает Restore-AppShortcuts по AppKey
+            if ((Get-BackupClass $p $backup[$p]) -ne $t) { continue }
+            $paths.Add($p); if ($backup[$p].AppKey) { $keys.Add([string]$backup[$p].AppKey) }
+        }
+        if ($paths.Count -gt 0) {
+            $rr = Restore-AppShortcuts -Paths $paths.ToArray() -AppKeys $keys.ToArray()
+            $res.Restored = [int]$rr.Restored; $res.Failed += [int]$rr.Failed; $res.CommonPending = [int]$rr.CommonPending
+            if ($rr.Restored -gt 0) { $res.Nothing = $false; Update-IconView -RestartExplorer ([bool]$RestartExplorer) -ClearCache $true }
+        }
+    }
+    if ($t -eq 'tiles' -or $t -eq 'auto') {
+        $s11 = Load-S11Backup
+        $ids = @($s11.Keys | Where-Object { $a = ([string]$s11[$_].AppKey).StartsWith('auto:'); if ($t -eq 'auto') { $a } else { -not $a } })
+        if ($ids.Count -gt 0) {
+            $ut = Undo-Start11Tiles -NoReload:$NoReload -Ids $ids
+            $res.TilesRestored = [int]$ut.Restored; $res.Failed += [int]$ut.Failed; $res.Hint = [string]$ut.Hint
+            if ($ut.Restored -gt 0) { $res.Nothing = $false }
+        }
+    }
+    if ($res.Failed -eq 0 -and $res.CommonPending -eq 0) { Clear-AppliedTargets -Only @($t) }
+    if ($t -ne 'tiles') { Update-LiveMapIfOn }
+    Write-Log ("Откат цели ${t}: ярлыков $($res.Restored), плиток $($res.TilesRestored), ошибок $($res.Failed)")
+    return $res
+}
+
+# ---------- 2. INI-файлы и .url ----------
+# Чистые функции над текстом: сохраняют все остальные строки, комментарии и тип перевода строки; кодировку определяет Read-IniBytes.
+$script:SI_IniAnsiOverride = $null                  # только для тестов
+function Get-IniAnsiEncoding {
+    if ($script:SI_IniAnsiOverride) { return $script:SI_IniAnsiOverride }
+    try { return [Text.Encoding]::GetEncoding([Globalization.CultureInfo]::CurrentCulture.TextInfo.ANSICodePage) } catch { return [Text.Encoding]::Default }
+}
+
+# байты -> { Text; Kind } , Kind: utf8bom | utf16le | utf16be | utf8 (без BOM, есть не-ASCII) | ansi (ASCII или системная кодовая страница)
+function Read-IniBytes {
+    param([byte[]]$Bytes)
+    $n = $Bytes.Length
+    if ($n -ge 3 -and $Bytes[0] -eq 0xEF -and $Bytes[1] -eq 0xBB -and $Bytes[2] -eq 0xBF) { return [pscustomobject]@{ Text = [Text.UTF8Encoding]::new($false).GetString($Bytes, 3, $n - 3); Kind = 'utf8bom' } }
+    if ($n -ge 2 -and $Bytes[0] -eq 0xFF -and $Bytes[1] -eq 0xFE) { return [pscustomobject]@{ Text = [Text.UnicodeEncoding]::new($false, $false).GetString($Bytes, 2, $n - 2); Kind = 'utf16le' } }
+    if ($n -ge 2 -and $Bytes[0] -eq 0xFE -and $Bytes[1] -eq 0xFF) { return [pscustomobject]@{ Text = [Text.UnicodeEncoding]::new($true, $false).GetString($Bytes, 2, $n - 2); Kind = 'utf16be' } }
+    $hi = $false; foreach ($b in $Bytes) { if ($b -ge 0x80) { $hi = $true; break } }
+    if ($hi) {
+        try { return [pscustomobject]@{ Text = [Text.UTF8Encoding]::new($false, $true).GetString($Bytes); Kind = 'utf8' } } catch { }
+    }
+    return [pscustomobject]@{ Text = (Get-IniAnsiEncoding).GetString($Bytes); Kind = 'ansi' }
+}
+
+# текст + Kind -> байты; в ANSI не помещается (кириллица в пути при западной кодовой странице) - файл становится UTF-16 LE с BOM
+function ConvertTo-IniBytes {
+    param([string]$Text, [string]$Kind)
+    $u16 = { [byte[]](@(0xFF, 0xFE) + [Text.UnicodeEncoding]::new($false, $false).GetBytes($Text)) }
+    switch ($Kind) {
+        'utf8bom' { return [byte[]](@(0xEF, 0xBB, 0xBF) + [Text.UTF8Encoding]::new($false).GetBytes($Text)) }
+        'utf16le' { return (& $u16) }
+        'utf16be' { return [byte[]](@(0xFE, 0xFF) + [Text.UnicodeEncoding]::new($true, $false).GetBytes($Text)) }
+        'utf8' { return [Text.UTF8Encoding]::new($false).GetBytes($Text) }
+        default {
+            $enc = Get-IniAnsiEncoding
+            $b = $enc.GetBytes($Text)
+            if ($enc.GetString($b) -ne $Text) { return (& $u16) }
+            return $b
+        }
+    }
+}
+
+
+# текст -> список строк { T = текст без перевода строки; E = перевод строки (\r\n | \n | \r | '') }
+function Split-IniText {
+    param([string]$Text)
+    $l = [System.Collections.Generic.List[object]]::new()
+    $parts = [regex]::Split($Text, '(\r\n|\n|\r)')
+    for ($i = 0; $i -lt $parts.Length; $i += 2) {
+        $eol = ''; if ($i + 1 -lt $parts.Length) { $eol = $parts[$i + 1] }
+        if ($i -ge $parts.Length - 1 -and $parts[$i] -eq '' -and $eol -eq '') { continue }          # текст кончается переводом строки
+        $l.Add(@{ T = $parts[$i]; E = $eol })
+    }
+    return , $l
+}
+function Join-IniLines {
+    param($Lines)
+    $sb = [System.Text.StringBuilder]::new()
+    foreach ($ln in $Lines) { [void]$sb.Append($ln.T).Append($ln.E) }
+    return $sb.ToString()
+}
+function Get-IniEol {
+    param($Lines)
+    foreach ($ln in $Lines) { if ($ln.E) { return [string]$ln.E } }
+    return "`r`n"
+}
+# границы секции: @{ Start (строка заголовка); End (следующая за последней строка секции) } или $null
+function Find-IniSection {
+    param($Lines, [string]$Section)
+    $start = -1
+    for ($i = 0; $i -lt $Lines.Count; $i++) {
+        $m = [regex]::Match([string]$Lines[$i].T, '^\s*\[(.*?)\]\s*$')
+        if (-not $m.Success) { continue }
+        if ($start -ge 0) { return @{ Start = $start; End = $i } }
+        if ($m.Groups[1].Value.Trim() -ieq $Section) { $start = $i }
+    }
+    if ($start -ge 0) { return @{ Start = $start; End = $Lines.Count } }
+    return $null
+}
+function Find-IniKeyLine {
+    param($Lines, $Sec, [string]$Key)
+    for ($i = $Sec.Start + 1; $i -lt $Sec.End; $i++) {
+        $m = [regex]::Match([string]$Lines[$i].T, '^(\s*)([^=;#\[][^=]*?)(\s*=\s*)(.*)$')
+        if ($m.Success -and $m.Groups[2].Value.Trim() -ieq $Key) { return $i }
+    }
+    return -1
+}
+function Get-IniValue {
+    param([string]$Text, [string]$Section, [string]$Key)
+    $lines = Split-IniText $Text
+    $sec = Find-IniSection $lines $Section
+    if (-not $sec) { return $null }
+    $i = Find-IniKeyLine $lines $sec $Key
+    if ($i -lt 0) { return $null }
+    return ([regex]::Match([string]$lines[$i].T, '^(\s*)([^=;#\[][^=]*?)(\s*=\s*)(.*)$').Groups[4].Value.Trim())
+}
+# Задать Key=Value в секции (значение первой найденной строки заменяется, иначе строка добавляется в конец секции). Секции нет: -CreateSection или ошибка.
+function Set-IniValue {
+    param([string]$Text, [string]$Section, [string]$Key, [string]$Value, [switch]$CreateSection)
+    $lines = Split-IniText $Text
+    $eol = Get-IniEol $lines
+    $sec = Find-IniSection $lines $Section
+    if (-not $sec) {
+        if (-not $CreateSection) { throw "в файле нет секции [$Section]" }
+        if ($lines.Count -gt 0 -and -not $lines[$lines.Count - 1].E) { $lines[$lines.Count - 1].E = $eol }
+        $lines.Add(@{ T = "[$Section]"; E = $eol }); $lines.Add(@{ T = "$Key=$Value"; E = $eol })
+        return (Join-IniLines $lines)
+    }
+    $i = Find-IniKeyLine $lines $sec $Key
+    if ($i -ge 0) {
+        $m = [regex]::Match([string]$lines[$i].T, '^(\s*)([^=;#\[][^=]*?)(\s*=\s*)(.*)$')
+        $lines[$i].T = $m.Groups[1].Value + $m.Groups[2].Value + $m.Groups[3].Value + $Value
+        return (Join-IniLines $lines)
+    }
+    $last = $sec.Start
+    for ($j = $sec.Start + 1; $j -lt $sec.End; $j++) { if (([string]$lines[$j].T).Trim()) { $last = $j } }
+    $prev = $lines[$last]
+    $newE = $prev.E
+    if (-not $prev.E) { $prev.E = $eol; $newE = '' }
+    $lines.Insert($last + 1, @{ T = "$Key=$Value"; E = $newE })
+    return (Join-IniLines $lines)
+}
+function Remove-IniValue {
+    param([string]$Text, [string]$Section, [string]$Key)
+    $lines = Split-IniText $Text
+    $sec = Find-IniSection $lines $Section
+    if (-not $sec) { return $Text }
+    $i = Find-IniKeyLine $lines $sec $Key
+    if ($i -lt 0) { return $Text }
+    $lines.RemoveAt($i)
+    return (Join-IniLines $lines)
+}
+# сколько строк Key=Value во всех секциях (desktop.ini без них больше не нужен)
+function Get-IniKeyCount {
+    param([string]$Text)
+    $n = 0
+    foreach ($ln in (Split-IniText $Text)) { if ([regex]::IsMatch([string]$ln.T, '^\s*[^=;#\[][^=]*=')) { $n++ } }
+    return $n
+}
+
+# --- .url ---
+function Read-UrlShortcut {
+    param([string]$Path)
+    $fi = [IO.FileInfo]::new($Path)
+    if ($fi.Length -gt 262144) { throw 'файл .url слишком большой' }
+    $r = Read-IniBytes ([IO.File]::ReadAllBytes($Path))
+    $sec = 'InternetShortcut'
+    $icon = Get-IniValue $r.Text $sec 'IconFile'; $idx = Get-IniValue $r.Text $sec 'IconIndex'; $url = Get-IniValue $r.Text $sec 'URL'
+    $i = 0; if ($idx -and $idx -match '^\s*(-?\d+)') { $i = [int]$Matches[1] }
+    return [pscustomobject]@{ Url = [string]$url; IconFile = [string]$icon; IconIndex = $i; HasIconFile = ($null -ne $icon); HasIconIndex = ($null -ne $idx); HasSection = [bool](Find-IniSection (Split-IniText $r.Text) $sec); Kind = $r.Kind }
+}
+# "IconFile,IconIndex" - как IconLocation у .lnk; '' если IconFile нет
+function Get-UrlIconLocation {
+    param([string]$Path)
+    $u = Read-UrlShortcut $Path
+    if (-not $u.IconFile) { return '' }
+    return ($u.IconFile + ',' + $u.IconIndex)
+}
+
+# Записать файл целиком без потери атрибутов и кодировки: временный файл рядом + замена (Save-FileAtomic)
+function Write-IniFileText {
+    param([string]$Path, [string]$Text, [string]$Kind)
+    $bytes = ConvertTo-IniBytes $Text $Kind
+    # ReplaceFile не заменяет файл с атрибутами ReadOnly / Hidden / System (desktop.ini): на время записи снимаем, потом возвращаем
+    $attr = 0
+    try { if (Test-Path -LiteralPath $Path -PathType Leaf) { $attr = [int](Get-PathAttr $Path); if (($attr -band 7) -ne 0) { Set-PathAttr $Path 32 } } } catch { $attr = 0 }
+    try { Save-FileAtomic $Path $bytes }
+    finally { if (($attr -band 7) -ne 0) { try { Set-PathAttr $Path $attr } catch { } } }
+}
+
+# IconFile / IconIndex в [InternetShortcut]; остальное содержимое, перевод строк и кодировка остаются
+function Set-UrlIcon {
+    param([string]$Path, [string]$Ico, [int]$Index = 0)
+    $it = Get-Item -LiteralPath $Path -Force
+    if (Test-IsReparse $it) { throw 'ярлык .url - ссылка (symlink), не меняю' }
+    $r = Read-IniBytes ([IO.File]::ReadAllBytes($Path))
+    if (-not (Find-IniSection (Split-IniText $r.Text) 'InternetShortcut')) { throw 'в файле нет секции [InternetShortcut]' }
+    $t = Set-IniValue $r.Text 'InternetShortcut' 'IconFile' $Ico
+    $t = Set-IniValue $t 'InternetShortcut' 'IconIndex' ([string]$Index)
+    Write-IniFileText $Path $t $r.Kind
+}
+
+# вернуть IconFile / IconIndex из копии бэкапа: что было в копии (значение или его отсутствие), то и станет; остальное в текущем файле не трогаем
+function Restore-UrlIcon {
+    param([string]$Path, [string]$Copy)
+    $c = Read-IniBytes ([IO.File]::ReadAllBytes($Copy))
+    $r = Read-IniBytes ([IO.File]::ReadAllBytes($Path))
+    if (-not (Find-IniSection (Split-IniText $r.Text) 'InternetShortcut')) { throw 'в файле нет секции [InternetShortcut]' }
+    $t = $r.Text
+    foreach ($k in @('IconFile', 'IconIndex')) {
+        $v = Get-IniValue $c.Text 'InternetShortcut' $k
+        if ($null -eq $v) { $t = Remove-IniValue $t 'InternetShortcut' $k } else { $t = Set-IniValue $t 'InternetShortcut' $k $v }
+    }
+    if ($t -ne $r.Text) { Write-IniFileText $Path $t $r.Kind }
+}
+
+# Интернет-ярлыки *.url в тех же папках, что и .lnk (рабочий стол, Пуск рекурсивно, панель задач; -AllUsers - общие).
+# Элемент как у Get-ShortcutList: { Name; Path; Location; Target (пусто); Args; Icon ("IconFile,IconIndex"); Url; IsUrl }
+function Get-UrlShortcutList {
+    param([switch]$AllUsers)
+    $seen = @{}
+    foreach ($r in (Get-ShortcutRoots -Common:$AllUsers)) {
+        if (-not $r.Path -or -not (Test-Path -LiteralPath $r.Path)) { continue }
+        foreach ($f in @(Get-ChildItem -LiteralPath $r.Path -Filter *.url -File -Recurse:([bool]$r.Recurse) -ErrorAction SilentlyContinue)) {
+            if ($f.Extension -ine '.url') { continue }
+            $lk = $f.FullName.ToLowerInvariant()
+            if ($seen.ContainsKey($lk)) { continue }
+            $seen[$lk] = $true
+            try {
+                $u = Read-UrlShortcut $f.FullName
+                if (-not $u.HasSection) { continue }
+                [pscustomobject]@{ Name = $f.BaseName; Path = $f.FullName; Location = $r.Location; Target = ''; Args = ''; Icon = $(if ($u.IconFile) { $u.IconFile + ',' + $u.IconIndex } else { '' }); Url = $u.Url; IsUrl = $true }
+            } catch { $script:SI_LnkReadFails++; Write-Log "  не прочитан ярлык $($f.Name): $($_.Exception.Message)" }
+        }
+    }
+}
+
+# ---------- 3. Системные значки ----------
+$script:SI_SysExplorerKey = 'Software\Microsoft\Windows\CurrentVersion\Explorer'
+$script:SI_SysClsids = @(
+    [pscustomobject]@{ Guid = '{20D04FE0-3AEA-1069-A2D8-08002B30309D}'; Title = 'Этот компьютер'; Values = @(@{ Name = ''; Id = 'sys_thispc' }) },
+    [pscustomobject]@{ Guid = '{645FF040-5081-101B-9F08-00AA002F954E}'; Title = 'Корзина'; Values = @(@{ Name = ''; Id = 'sys_recycle_empty' }, @{ Name = 'empty'; Id = 'sys_recycle_empty' }, @{ Name = 'full'; Id = 'sys_recycle_full' }) },
+    [pscustomobject]@{ Guid = '{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}'; Title = 'Сеть'; Values = @(@{ Name = ''; Id = 'sys_network' }) },
+    [pscustomobject]@{ Guid = '{59031A47-3F72-44A7-89C5-5595FE6B30EE}'; Title = 'Папка пользователя'; Values = @(@{ Name = ''; Id = 'sys_userfiles' }) },
+    [pscustomobject]@{ Guid = '{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}'; Title = 'Панель управления'; Values = @(@{ Name = ''; Id = 'sys_controlpanel' }) })
+$script:SI_SysFolders = @(@{ Id = 'sys_desktop'; Folder = 'Desktop' }, @{ Id = 'sys_documents'; Folder = 'Documents' }, @{ Id = 'sys_downloads'; Folder = 'Downloads' },
+    @{ Id = 'sys_pictures'; Folder = 'Pictures' }, @{ Id = 'sys_music'; Folder = 'Music' }, @{ Id = 'sys_videos'; Folder = 'Videos' })
+$script:SI_SysShellIcons = @(@{ Name = '3'; Id = 'sys_folder' }, @{ Name = '4'; Id = 'sys_folder_open' }, @{ Name = '7'; Id = 'sys_drive_usb' }, @{ Name = '8'; Id = 'sys_drive' }, @{ Name = '11'; Id = 'sys_drive_cd' })
+$script:SI_SysShellIconsKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Shell Icons'
+$script:SI_SysDriveIconsKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\DriveIcons'
+$script:SI_SysIconIds = @(@('sys_thispc', 'sys_recycle_empty', 'sys_recycle_full', 'sys_network', 'sys_userfiles', 'sys_controlpanel', 'sys_desktop', 'sys_documents', 'sys_downloads', 'sys_pictures', 'sys_music', 'sys_videos',
+        'sys_folder', 'sys_folder_open', 'sys_drive', 'sys_drive_usb', 'sys_drive_cd', 'sys_drive_system'))
+$script:SI_SysBackupFile = Join-Path $script:SI_BackupDir 'system.json'
+
+# Чистая функция: список операций (реестр и desktop.ini) для набора иконок. -Icons: id иконки -> путь к .ico (нет id - операция пропускается),
+# -Folders: Desktop|Documents|Downloads|Pictures|Music|Videos -> настоящий путь папки, -SystemDrive: буква системного диска,
+# -Part user (HKCU + desktop.ini) | admin (HKLM). Операция: { Part; Kind reg|ini; Hive; Key; Name; Value ("путь,0"); IconId; Folder; File; Section; IniKey }.
+function Get-SystemIconOps {
+    param([hashtable]$Icons, [hashtable]$Folders = @{}, [string]$SystemDrive = '', [string]$Part = 'user')
+    $ops = [System.Collections.Generic.List[object]]::new()
+    $has = { param($id) [bool]($Icons.ContainsKey($id) -and [string]$Icons[$id]) }
+    if ($Part -eq 'user') {
+        foreach ($c in $script:SI_SysClsids) {
+            foreach ($v in $c.Values) {
+                if (-not (& $has $v.Id)) { continue }
+                $ops.Add([pscustomobject]@{ Part = 'user'; Kind = 'reg'; Hive = 'HKCU'; Key = ($script:SI_SysExplorerKey + '\CLSID\' + $c.Guid + '\DefaultIcon'); Name = [string]$v.Name; Value = ([string]$Icons[$v.Id] + ',0'); IconId = $v.Id; Folder = ''; File = ''; Section = ''; IniKey = '' })
+            }
+        }
+        foreach ($f in $script:SI_SysFolders) {
+            if (-not (& $has $f.Id)) { continue }
+            $dir = [string]$Folders[$f.Folder]
+            if (-not $dir) { continue }
+            $ops.Add([pscustomobject]@{ Part = 'user'; Kind = 'ini'; Hive = ''; Key = ''; Name = ''; Value = ([string]$Icons[$f.Id] + ',0'); IconId = $f.Id; Folder = $dir; File = ($dir.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar + 'desktop.ini'); Section = '.ShellClassInfo'; IniKey = 'IconResource' })
+        }
+    } else {
+        foreach ($s in $script:SI_SysShellIcons) {
+            if (-not (& $has $s.Id)) { continue }
+            $ops.Add([pscustomobject]@{ Part = 'admin'; Kind = 'reg'; Hive = 'HKLM'; Key = $script:SI_SysShellIconsKey; Name = [string]$s.Name; Value = ([string]$Icons[$s.Id] + ',0'); IconId = $s.Id; Folder = ''; File = ''; Section = ''; IniKey = '' })
+        }
+        if ($SystemDrive -match '^[A-Za-z]:?$' -and (& $has 'sys_drive_system')) {
+            $ops.Add([pscustomobject]@{ Part = 'admin'; Kind = 'reg'; Hive = 'HKLM'; Key = ($script:SI_SysDriveIconsKey + '\' + $SystemDrive.Substring(0, 1).ToUpperInvariant() + '\DefaultIcon'); Name = ''; Value = ([string]$Icons['sys_drive_system'] + ',0'); IconId = 'sys_drive_system'; Folder = ''; File = ''; Section = ''; IniKey = '' })
+        }
+    }
+    return $ops.ToArray()
+}
+
+# --- реестр (в тестах подменяется) ---
+function Get-SysRegBase {
+    param([string]$Hive)
+    $h = if ($Hive -eq 'HKLM') { [Microsoft.Win32.RegistryHive]::LocalMachine } else { [Microsoft.Win32.RegistryHive]::CurrentUser }
+    return [Microsoft.Win32.RegistryKey]::OpenBaseKey($h, [Microsoft.Win32.RegistryView]::Registry64)
+}
+function Test-SysRegKey {
+    param([string]$Hive, [string]$Key)
+    $b = Get-SysRegBase $Hive
+    try { $k = $b.OpenSubKey($Key, $false); if ($k) { $k.Close(); return $true }; return $false } finally { $b.Close() }
+}
+# { Exists; Value; Kind }
+function Get-SysRegValue {
+    param([string]$Hive, [string]$Key, [string]$Name)
+    $b = Get-SysRegBase $Hive
+    try {
+        $k = $b.OpenSubKey($Key, $false)
+        if (-not $k) { return [pscustomobject]@{ Exists = $false; Value = $null; Kind = '' } }
+        try {
+            if (@($k.GetValueNames()) -notcontains $Name) { return [pscustomobject]@{ Exists = $false; Value = $null; Kind = '' } }
+            return [pscustomobject]@{ Exists = $true; Value = $k.GetValue($Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames); Kind = [string]$k.GetValueKind($Name) }
+        } finally { $k.Close() }
+    } finally { $b.Close() }
+}
+function Set-SysRegValue {
+    param([string]$Hive, [string]$Key, [string]$Name, [string]$Value, [string]$Kind = 'String')
+    $b = Get-SysRegBase $Hive
+    try {
+        $k = $b.CreateSubKey($Key)
+        try { $k.SetValue($Name, $Value, $(if ($Kind -eq 'ExpandString') { [Microsoft.Win32.RegistryValueKind]::ExpandString } else { [Microsoft.Win32.RegistryValueKind]::String })) } finally { $k.Close() }
+    } finally { $b.Close() }
+}
+function Remove-SysRegValue {
+    param([string]$Hive, [string]$Key, [string]$Name)
+    $b = Get-SysRegBase $Hive
+    try { $k = $b.OpenSubKey($Key, $true); if ($k) { try { if (@($k.GetValueNames()) -contains $Name) { $k.DeleteValue($Name) } } finally { $k.Close() } } } finally { $b.Close() }
+}
+# ключ удаляется, только если в нём нет значений и подключей
+function Remove-SysRegKeyIfEmpty {
+    param([string]$Hive, [string]$Key)
+    $b = Get-SysRegBase $Hive
+    try {
+        $k = $b.OpenSubKey($Key, $false)
+        if (-not $k) { return }
+        $empty = ($k.ValueCount -eq 0 -and $k.SubKeyCount -eq 0); $k.Close()
+        if ($empty) { $b.DeleteSubKey($Key, $false) }
+    } finally { $b.Close() }
+}
+# --- атрибуты (в тестах подменяются) ---
+function Get-PathAttr { param([string]$Path) return [int][IO.File]::GetAttributes($Path) }
+function Set-PathAttr { param([string]$Path, [int]$Attr) [IO.File]::SetAttributes($Path, [IO.FileAttributes]$Attr) }
+
+# цепочка ключей, которых ещё нет (от глубины 6: Software\Microsoft\Windows\CurrentVersion\Explorer\<...> и глубже) - их мы и создадим, их и уберём при откате
+function Get-MissingKeyChain {
+    param([string]$Hive, [string]$Key)
+    $seg = $Key.Split('\')
+    $miss = [System.Collections.Generic.List[string]]::new()
+    for ($i = 6; $i -le $seg.Length; $i++) {
+        $p = ($seg[0..($i - 1)] -join '\')
+        if (-not (Test-SysRegKey $Hive $p)) { $miss.Add($p) }
+    }
+    return $miss.ToArray()
+}
+
+function Get-SysOpId {
+    param($Op)
+    if ($Op.Kind -eq 'reg') { return ('reg|' + $Op.Hive + '|' + $Op.Key + '|' + $Op.Name).ToLowerInvariant() }
+    return ('ini|' + $Op.File).ToLowerInvariant()
+}
+
+# бэкап системных значков: { Version; Variant; At; Entries[] } в JSON; хэш-таблица Id -> запись (порядок применения сохраняется в списке Order)
+function Load-SystemBackup {
+    param([string]$Path = $script:SI_SysBackupFile)
+    $r = [pscustomobject]@{ Variant = ''; Entries = [System.Collections.Generic.List[object]]::new() }
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return $r }
+    $j = Read-JsonFile $Path
+    if ($j.PSObject.Properties['Variant']) { $r.Variant = [string]$j.Variant }
+    foreach ($e in @($j.Entries)) { if ($e -and $e.Id) { $r.Entries.Add($e) } }
+    return $r
+}
+function Save-SystemBackup {
+    param($Backup, [string]$Path = $script:SI_SysBackupFile)
+    if ($Backup.Entries.Count -eq 0) { if (Test-Path -LiteralPath $Path) { Remove-Item -LiteralPath $Path -Force }; return }
+    Save-JsonAtomic $Path (ConvertTo-Json -InputObject ([ordered]@{ Version = 1; Variant = [string]$Backup.Variant; At = (Get-Date).ToString('s'); Entries = @($Backup.Entries.ToArray()) }) -Depth 6)
+}
+function Test-SystemBackupExists {
+    try { return [bool]((Load-SystemBackup).Entries.Count -gt 0) } catch { return $true }
+}
+
+# Применить одну операцию: сначала в бэкап (если такой записи ещё нет - иначе вторая раскраска записала бы НАШЕ значение как исходное), потом в систему.
+# Возвращает 'changed' | 'same' | 'skipped'; ошибка - исключение.
+function Invoke-SystemOp {
+    param($Op, $Backup, [string]$BackupPath = $script:SI_SysBackupFile)
+    $id = Get-SysOpId $Op
+    $known = $null; foreach ($e in $Backup.Entries) { if ($e.Id -eq $id) { $known = $e; break } }
+    if ($Op.Kind -eq 'reg') {
+        $cur = Get-SysRegValue $Op.Hive $Op.Key $Op.Name
+        if ($cur.Exists -and [string]$cur.Value -ceq [string]$Op.Value) { return 'same' }
+        if (-not $known) {
+            $Backup.Entries.Add([pscustomobject]@{ Id = $id; Kind = 'reg'; Hive = $Op.Hive; Key = $Op.Key; Name = $Op.Name; Existed = [bool]$cur.Exists; Old = $(if ($cur.Exists) { [string]$cur.Value } else { $null }); OldKind = [string]$cur.Kind
+                    Created = @(Get-MissingKeyChain $Op.Hive $Op.Key); New = $Op.Value })
+            Save-SystemBackup $Backup $BackupPath
+        } else { $known.New = $Op.Value; Save-SystemBackup $Backup $BackupPath }
+        Set-SysRegValue $Op.Hive $Op.Key $Op.Name $Op.Value 'String'
+        return 'changed'
+    }
+    # desktop.ini папки
+    if (-not (Test-Path -LiteralPath $Op.Folder -PathType Container)) { return 'skipped' }
+    $existed = (Test-Path -LiteralPath $Op.File -PathType Leaf)
+    $text = ''; $kind = 'utf16le'; $oldVal = $null
+    if ($existed) {
+        if (Test-IsReparse (Get-Item -LiteralPath $Op.File -Force)) { throw 'desktop.ini - ссылка (symlink), не меняю' }
+        $r = Read-IniBytes ([IO.File]::ReadAllBytes($Op.File)); $text = $r.Text; $kind = $r.Kind
+        $oldVal = Get-IniValue $text $Op.Section $Op.IniKey
+        if ($null -ne $oldVal -and $oldVal -ceq $Op.Value) { return 'same' }
+    }
+    if (-not $known) {
+        $Backup.Entries.Add([pscustomobject]@{ Id = $id; Kind = 'ini'; Folder = $Op.Folder; File = $Op.File; Section = $Op.Section; IniKey = $Op.IniKey; FileExisted = $existed; Old = $oldVal
+                FileAttr = $(if ($existed) { [int](Get-PathAttr $Op.File) } else { $null }); FolderAttr = [int](Get-PathAttr $Op.Folder); New = $Op.Value })
+        Save-SystemBackup $Backup $BackupPath
+    } else { $known.New = $Op.Value; Save-SystemBackup $Backup $BackupPath }
+    $new = if ($existed) { Set-IniValue $text $Op.Section $Op.IniKey $Op.Value -CreateSection } else { "[$($Op.Section)]`r`n$($Op.IniKey)=$($Op.Value)`r`n" }
+    $fileAttr = 0; if ($existed) { $fileAttr = [int](Get-PathAttr $Op.File); if (($fileAttr -band 1) -ne 0) { Set-PathAttr $Op.File ($fileAttr -band (-bnot 1)) } }       # ReadOnly мешает замене файла
+    Write-IniFileText $Op.File $new $kind
+    Set-PathAttr $Op.File (($fileAttr -bor 2 -bor 4) -band (-bnot 1))                                    # Hidden + System, как у desktop.ini Windows (ReadOnly не нужен)
+    $fa = [int](Get-PathAttr $Op.Folder)
+    if (($fa -band 5) -eq 0) { Set-PathAttr $Op.Folder ($fa -bor 1) }                                    # папке нужен ReadOnly или System, иначе Проводник не читает desktop.ini
+    return 'changed'
+}
+
+# вернуть одну запись бэкапа; исключение при ошибке (запись остаётся)
+function Restore-SystemEntry {
+    param($E)
+    if ($E.Kind -eq 'reg') {
+        $old = $null; if ($E.Existed) { $old = [string]$E.Old }
+        if ($E.Existed) { Set-SysRegValue $E.Hive $E.Key $E.Name $old ([string]$E.OldKind) } else { Remove-SysRegValue $E.Hive $E.Key $E.Name }
+        foreach ($k in @(@($E.Created) | Sort-Object { $_.Length } -Descending)) { if ($k) { Remove-SysRegKeyIfEmpty $E.Hive ([string]$k) } }
+        return
+    }
+    $file = [string]$E.File; $folder = [string]$E.Folder
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { return }
+    $r = Read-IniBytes ([IO.File]::ReadAllBytes($file))
+    $t = if ($null -ne $E.Old) { Set-IniValue $r.Text ([string]$E.Section) ([string]$E.IniKey) ([string]$E.Old) -CreateSection } else { Remove-IniValue $r.Text ([string]$E.Section) ([string]$E.IniKey) }
+    if (-not $E.FileExisted -and (Get-IniKeyCount $t) -eq 0) {
+        $a = [int](Get-PathAttr $file); if (($a -band 1) -ne 0) { Set-PathAttr $file ($a -band (-bnot 1)) }
+        Remove-Item -LiteralPath $file -Force
+        if ($null -ne $E.FolderAttr -and (Test-Path -LiteralPath $folder -PathType Container)) { Set-PathAttr $folder ([int]$E.FolderAttr) }
+        return
+    }
+    $a2 = [int](Get-PathAttr $file); if (($a2 -band 1) -ne 0) { Set-PathAttr $file ($a2 -band (-bnot 1)) }
+    if ($t -ne $r.Text) { Write-IniFileText $file $t $r.Kind }
+    if ($null -ne $E.FileAttr) { Set-PathAttr $file ([int]$E.FileAttr) } else { Set-PathAttr $file ($a2 -bor 2 -bor 4) }
+}
+
+# Known folders: настоящие пути (с учётом переноса папок / OneDrive)
+$script:SI_KnownFolderCode = @'
+using System;
+using System.Runtime.InteropServices;
+namespace GlyphixNative
+{
+    public static class KnownFolders
+    {
+        [DllImport("shell32.dll")]
+        private static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid rfid, uint dwFlags, IntPtr hToken, out IntPtr ppszPath);
+
+        public static string Get(string guid)
+        {
+            IntPtr p;
+            int hr = SHGetKnownFolderPath(new Guid(guid), 0, IntPtr.Zero, out p);
+            if (hr != 0) { return null; }
+            try { return Marshal.PtrToStringUni(p); }
+            finally { Marshal.FreeCoTaskMem(p); }
+        }
+    }
+}
+'@
+function Get-KnownFolderPathReal {
+    param([string]$Guid, [string]$Fallback = '')
+    try {
+        if (-not ('GlyphixNative.KnownFolders' -as [type])) { Add-Type -TypeDefinition $script:SI_KnownFolderCode -Language CSharp }
+        $p = [GlyphixNative.KnownFolders]::Get($Guid)
+        if ($p) { return $p }
+    } catch { }
+    return $Fallback
+}
+function Get-SystemFolderPaths {
+    $h = @{}
+    $h['Desktop'] = [Environment]::GetFolderPath('DesktopDirectory')
+    $h['Documents'] = [Environment]::GetFolderPath('MyDocuments')
+    $h['Pictures'] = [Environment]::GetFolderPath('MyPictures')
+    $h['Music'] = [Environment]::GetFolderPath('MyMusic')
+    $h['Videos'] = [Environment]::GetFolderPath('MyVideos')
+    $h['Downloads'] = Get-KnownFolderPathReal '{374DE290-123F-4565-9164-39C4925E467B}' $(if ($env:USERPROFILE) { Join-Path $env:USERPROFILE 'Downloads' } else { '' })
+    return $h
+}
+
+# .ico системных значков варианта: id -> путь копии в applied\<вариант>\ (sha-версионная). Нет иконки в паке - id в Missing.
+function Publish-SystemIcons {
+    param($Pack)
+    $icons = @{}; $missing = [System.Collections.Generic.List[string]]::new()
+    foreach ($id in $script:SI_SysIconIds) {
+        $ic = @($Pack.Icons | Where-Object { [string]$_.Id -eq $id }) | Select-Object -First 1
+        if ($ic -and $ic.IcoPath -and (Test-Path -LiteralPath ([string]$ic.IcoPath) -PathType Leaf)) { $icons[$id] = Publish-AppliedIcon ([string]$Pack.Id) $id ([string]$ic.IcoPath) }
+        else { $missing.Add($id) }
+    }
+    return [pscustomobject]@{ Icons = $icons; Missing = $missing.ToArray() }
+}
+
+# Цель system, часть пользователя (без прав администратора): значки «Этот компьютер», «Корзина», «Сеть», «Папка пользователя», «Панель управления»
+# (HKCU\...\Explorer\CLSID\{GUID}\DefaultIcon) и пользовательские папки (desktop.ini -> IconResource). Бэкап: backup\system.json. Возвращает
+# { Ok; Variant; Applied; Same; Skipped; Failed; Missing (id без иконки в паке); Ops; Admin; Hint }.
+function Apply-SystemIcons {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$VariantId, $Options = $null, $Pack = $null, $Folders = $null)
+    Assert-ElevationSafe
+    $o = Get-PlanOptions $Options
+    if ($null -eq $Pack) { $Pack = Resolve-VariantPack -VariantId $VariantId -IconIds $script:SI_SysIconIds -Parts @('icons') -NoSync:(-not $o.Sync) }
+    $pub = Publish-SystemIcons $Pack
+    if ($null -eq $Folders) { $Folders = Get-SystemFolderPaths }
+    $ops = @(Get-SystemIconOps -Icons $pub.Icons -Folders $Folders -Part 'user')
+    $res = [pscustomobject]@{ Ok = $true; Variant = $VariantId; Applied = 0; Same = 0; Skipped = 0; Failed = 0; Missing = $pub.Missing; Ops = $ops.Count; Admin = $null; Hint = '' }
+    if ($pub.Missing.Count -gt 0) { Write-Log ('Системные значки: в варианте нет иконок: ' + ($pub.Missing -join ', ')) }
+    if ($ops.Count -eq 0) { $res.Ok = ($pub.Icons.Count -gt 0); return $res }
+    $bk = Load-SystemBackup
+    foreach ($op in $ops) {
+        try {
+            switch (Invoke-SystemOp $op $bk) { 'changed' { $res.Applied++ } 'same' { $res.Same++ } default { $res.Skipped++ } }
+        } catch { $res.Failed++; Write-Log ("  системный значок $($op.IconId): $($_.Exception.Message)") }
+    }
+    $bk.Variant = $VariantId; if ($bk.Entries.Count -gt 0) { Save-SystemBackup $bk }
+    if ($res.Applied -gt 0 -or $res.Same -gt 0) {
+        try { Set-AppliedTargetEntry -Targets @('system') -Pack $Pack -Count ($res.Applied + $res.Same) } catch { Write-Log ('AppliedTargets: ' + $_.Exception.Message) }
+        $keep = @($pub.Icons.Values | ForEach-Object { [string]$_ + ',0' })
+        [void](Clear-StaleAppliedIcons ([string]$Pack.Id) @($pub.Icons.Values) $keep)
+    }
+    if ($res.Applied -gt 0) {
+        Update-IconView -RestartExplorer $false -ClearCache $false          # SHCNE_ASSOCCHANGED + ie4uinit -show
+        $res.Hint = 'Значки рабочего стола и папок могут обновиться только после перезапуска проводника'
+    }
+    Write-Log "Системные значки ($VariantId): изменено $($res.Applied), уже стояли $($res.Same), пропущено $($res.Skipped), ошибок $($res.Failed)"
+    return $res
+}
+
+# Откат системных значков (часть пользователя). Записи, которые вернуть не удалось, остаются. { Restored; Failed; Nothing }
+function Undo-SystemIcons {
+    [CmdletBinding()]
+    param()
+    $bk = Load-SystemBackup
+    $res = [pscustomobject]@{ Restored = 0; Failed = 0; Nothing = ($bk.Entries.Count -eq 0) }
+    if ($bk.Entries.Count -eq 0) { return $res }
+    $rev = @($bk.Entries.ToArray()); [array]::Reverse($rev)                   # в обратном порядке: ключ, созданный первой записью, убирается последним
+    foreach ($e in $rev) {
+        try { Restore-SystemEntry $e; [void]$bk.Entries.Remove($e); $res.Restored++ }
+        catch { $res.Failed++; Write-Log ("  системный значок не возвращён ($($e.Id)): $($_.Exception.Message)") }
+    }
+    Save-SystemBackup $bk
+    if ($res.Failed -eq 0) { Clear-AppliedTargets -Only @('system') }
+    if ($res.Restored -gt 0) { Update-IconView -RestartExplorer $false -ClearCache $false }
+    Write-Log "Системные значки возвращены: $($res.Restored)$(if ($res.Failed -gt 0) { ', не удалось: ' + $res.Failed })"
+    return $res
+}
+
+# файлы, на которые ссылаются системные значки (для очистки кэша копий)
+function Get-SystemReferencedIcons {
+    $l = [System.Collections.Generic.List[string]]::new()
+    try {
+        $bk = Load-SystemBackup
+        foreach ($e in $bk.Entries) {
+            foreach ($v in @($e.New, $e.Old)) { if ($v) { $l.Add(([string]$v)) } }
+        }
+    } catch { }
+    return $l.ToArray()
+}
+
+# --- часть администратора (HKLM) ---
+function Get-SystemAdminDir { return (Join-Path ([string]$env:ProgramFiles) 'Glyphix\system-icons') }
+
+# каталог и все его родители внутри ProgramFiles - не точки повторной обработки (junction/symlink); $true - можно писать
+function Test-SystemAdminDirSafe {
+    param([string]$Dir, [string]$Root = [string]$env:ProgramFiles)
+    $d = Get-NormalPath $Dir; $r = Get-NormalPath $Root
+    if (-not $d -or -not $r -or -not (Test-PathUnder $d $r)) { return $false }
+    $cur = $d
+    while ($cur -and ($cur.Length -gt $r.Length)) {
+        if (Test-Path -LiteralPath $cur) { if (Test-IsReparse (Get-Item -LiteralPath $cur -Force)) { return $false } }
+        $cur = [IO.Path]::GetDirectoryName($cur)
+    }
+    if (Test-Path -LiteralPath $r) { if (Test-IsReparse (Get-Item -LiteralPath $r -Force)) { return $false } }
+    return $true
+}
+
+# запись бэкапа HKLM допустима только для наших ключей (бэкап лежит в папке, куда обычный пользователь не пишет, но проверяем всё равно)
+function Test-SystemAdminEntry {
+    param($E)
+    if ($E.Kind -ne 'reg' -or $E.Hive -ne 'HKLM') { return $false }
+    $nameOk = $false
+    if ($E.Key -ieq $script:SI_SysShellIconsKey) { $nameOk = (@('3', '4', '7', '8', '11') -contains [string]$E.Name) }
+    elseif ($E.Key -match ('^' + [regex]::Escape($script:SI_SysDriveIconsKey) + '\\[A-Za-z]\\DefaultIcon$')) { $nameOk = ([string]$E.Name -eq '') }
+    if (-not $nameOk) { return $false }
+    if ($E.Existed -and ([string]$E.Old -notmatch '^[^\x00-\x1F"<>|]{1,400}$')) { return $false }
+    foreach ($c in @($E.Created)) { if ($c -and ([string]$c -notlike (($script:SI_SysShellIconsKey -replace '\\Shell Icons$', '') + '\*') )) { return $false } }
+    return $true
+}
+
+function Test-SystemAdminBackupExists {
+    try { return [bool](Test-Path -LiteralPath (Join-Path (Get-SystemAdminDir) 'backup.json') -PathType Leaf) } catch { return $false }
+}
+
+function Test-IcoBytes { param([byte[]]$B) return [bool]($B -and $B.Length -ge 22 -and $B.Length -le 4194304 -and $B[0] -eq 0 -and $B[1] -eq 0 -and $B[2] -eq 1 -and $B[3] -eq 0) }
+
+# Часть администратора: копирует иконки в "%ProgramFiles%\Glyphix\system-icons\<id>.<sha8>.ico" (писать туда может только администратор; ProgramData не используется),
+# пишет HKLM\...\Explorer\Shell Icons (3, 4, 7, 8, 11) и DriveIcons\<системный диск>\DefaultIcon. Бэкап - там же (backup.json). Требует повышенный процесс.
+function Apply-SystemIconsAdmin {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][string]$VariantId, $Options = $null, $Pack = $null, [string]$SystemDrive = '', [string]$Dir = '')
+    if (-not (Test-Admin)) { throw 'нужны права администратора' }
+    if (-not $Dir) { $Dir = Get-SystemAdminDir }
+    if (-not $SystemDrive) { $SystemDrive = ([string]$env:SystemDrive).TrimEnd(':', '\') }
+    if (-not (Test-SystemAdminDirSafe $Dir)) { throw "папка $Dir недоступна: внутри ссылка (junction/symlink) или она вне Program Files" }
+    $o = Get-PlanOptions $Options
+    if ($null -eq $Pack) { $Pack = Resolve-VariantPack -VariantId $VariantId -IconIds $script:SI_SysIconIds -Parts @('icons') -NoSync:(-not $o.Sync) }
+    $res = [pscustomobject]@{ Ok = $true; Variant = $VariantId; Applied = 0; Same = 0; Failed = 0; Missing = @(); Dir = $Dir }
+    $adminIds = @(@($script:SI_SysShellIcons | ForEach-Object { $_.Id }) + 'sys_drive_system')
+    if (-not (Test-Path -LiteralPath $Dir)) { New-Item -ItemType Directory -Path $Dir -Force | Out-Null }
+    if (-not (Test-SystemAdminDirSafe $Dir)) { throw "папка $Dir недоступна: внутри ссылка (junction/symlink)" }
+    $icons = @{}; $missing = [System.Collections.Generic.List[string]]::new()
+    foreach ($id in $adminIds) {
+        $ic = @($Pack.Icons | Where-Object { [string]$_.Id -eq $id }) | Select-Object -First 1
+        if (-not $ic -or -not $ic.IcoPath -or -not (Test-Path -LiteralPath ([string]$ic.IcoPath) -PathType Leaf)) { $missing.Add($id); continue }
+        $bytes = [IO.File]::ReadAllBytes([string]$ic.IcoPath)
+        if (-not (Test-IcoBytes $bytes)) { $missing.Add($id); Write-Log "  $id : файл не похож на .ico, пропускаю"; continue }
+        $dest = Join-Path $Dir ($id + '.' + (Get-BytesSha256 $bytes).Substring(0, 8) + '.ico')
+        if (-not (Test-Path -LiteralPath $dest -PathType Leaf) -or ((Get-FileSha256 $dest) -ne (Get-BytesSha256 $bytes))) { Save-FileAtomic $dest $bytes }
+        $icons[$id] = $dest
+    }
+    $res.Missing = $missing.ToArray()
+    $ops = @(Get-SystemIconOps -Icons $icons -SystemDrive $SystemDrive -Part 'admin')
+    $bpath = Join-Path $Dir 'backup.json'
+    $bk = Load-SystemBackup $bpath
+    foreach ($op in $ops) {
+        try { switch (Invoke-SystemOp $op $bk $bpath) { 'changed' { $res.Applied++ } 'same' { $res.Same++ } } }
+        catch { $res.Failed++; Write-Log ("  системный значок (HKLM) $($op.IconId): $($_.Exception.Message)") }
+    }
+    $bk.Variant = $VariantId; if ($bk.Entries.Count -gt 0) { Save-SystemBackup $bk $bpath }
+    # прежние копии, на которые больше не ссылается ни одно значение
+    $keep = @{}; foreach ($v in $icons.Values) { $keep[[string]$v] = $true }
+    foreach ($f in @(Get-ChildItem -LiteralPath $Dir -File -ErrorAction SilentlyContinue)) {
+        if ($f.Name -notmatch '^sys_[a-z_]+\.[0-9a-f]{8}\.ico$' -or $keep.ContainsKey($f.FullName) -or (Test-IsReparse $f)) { continue }
+        try { Remove-Item -LiteralPath $f.FullName -Force } catch { }
+    }
+    if ($res.Applied -gt 0) { Update-IconView -RestartExplorer $false -ClearCache $false }
+    $res.Ok = ($res.Failed -eq 0 -and ($res.Applied + $res.Same) -gt 0)
+    Write-Log "Системные значки HKLM ($VariantId): изменено $($res.Applied), уже стояли $($res.Same), ошибок $($res.Failed)"
+    return $res
+}
+
+function Undo-SystemIconsAdmin {
+    [CmdletBinding()]
+    param([string]$Dir = '')
+    if (-not (Test-Admin)) { throw 'нужны права администратора' }
+    if (-not $Dir) { $Dir = Get-SystemAdminDir }
+    $res = [pscustomobject]@{ Restored = 0; Failed = 0; Rejected = 0 }
+    if (-not (Test-SystemAdminDirSafe $Dir)) { throw "папка $Dir недоступна: внутри ссылка (junction/symlink) или она вне Program Files" }
+    $bpath = Join-Path $Dir 'backup.json'
+    $bk = Load-SystemBackup $bpath
+    $rev = @($bk.Entries.ToArray()); [array]::Reverse($rev)
+    foreach ($e in $rev) {
+        if (-not (Test-SystemAdminEntry $e)) { $res.Rejected++; [void]$bk.Entries.Remove($e); Write-Log "  запись бэкапа HKLM отклонена: $($e.Id)"; continue }
+        try { Restore-SystemEntry $e; [void]$bk.Entries.Remove($e); $res.Restored++ } catch { $res.Failed++; Write-Log "  HKLM не возвращён ($($e.Id)): $($_.Exception.Message)" }
+    }
+    Save-SystemBackup $bk $bpath
+    if ($res.Failed -eq 0) {
+        foreach ($f in @(Get-ChildItem -LiteralPath $Dir -File -ErrorAction SilentlyContinue)) {
+            if ($f.Name -match '^sys_[a-z_]+\.[0-9a-f]{8}\.ico$' -and -not (Test-IsReparse $f)) { try { Remove-Item -LiteralPath $f.FullName -Force } catch { } }
+        }
+        try { if (-not (Get-ChildItem -LiteralPath $Dir -Force -ErrorAction SilentlyContinue | Select-Object -First 1)) { Remove-Item -LiteralPath $Dir -Recurse -Force -Confirm:$false } } catch { }
+    }
+    if ($res.Restored -gt 0) { Update-IconView -RestartExplorer $false -ClearCache $false }
+    Write-Log "Системные значки HKLM возвращены: $($res.Restored)$(if ($res.Failed -gt 0) { ', не удалось: ' + $res.Failed })"
+    return $res
+}
+
+# Админская часть из GUI: уже администратор - выполняем здесь; иначе - повышенный CLI (один UAC): Glyphix.ps1 -Cli -ApplySystemAdmin <вариант> | -UndoSystemAdmin.
+# Возвращает { Ok; Elevated; ExitCode; Result }.
+function Invoke-SystemAdmin {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][ValidateSet('Apply', 'Undo')][string]$Mode, [string]$VariantId = '')
+    if (Test-Admin) {
+        try {
+            $r = if ($Mode -eq 'Apply') { Apply-SystemIconsAdmin -VariantId $VariantId } else { Undo-SystemIconsAdmin }
+            return [pscustomobject]@{ Ok = [bool]($(if ($Mode -eq 'Apply') { $r.Ok } else { $r.Failed -eq 0 })); Elevated = $false; ExitCode = 0; Result = $r }
+        } catch { Write-Log ('Системные значки (админ): ' + $_.Exception.Message); return [pscustomobject]@{ Ok = $false; Elevated = $false; ExitCode = 1; Result = $null } }
+    }
+    $a = @('-Cli'); if ($Mode -eq 'Apply') { $a += @('-ApplySystemAdmin', $VariantId) } else { $a += '-UndoSystemAdmin' }
+    $er = Invoke-ElevatedCli -CliArgs $a
+    return [pscustomobject]@{ Ok = [bool]($er.Started -and $er.ExitCode -eq 0); Elevated = $true; ExitCode = [int]$er.ExitCode; Result = $null }
+}
+
+# вход CLI для повышенного процесса: -ApplySystemAdmin <вариант> / -UndoSystemAdmin; возвращает код выхода
+function Invoke-SystemAdminCli {
+    param([string]$ApplyVariant = '', [switch]$Undo)
+    try {
+        if ($Undo) { $r = Undo-SystemIconsAdmin; return $(if ($r.Failed -eq 0) { 0 } else { 1 }) }
+        if (-not $ApplyVariant -or $ApplyVariant -notmatch '^[a-z0-9][a-z0-9_\-]{0,63}$') { Write-Log 'ApplySystemAdmin: неверный id варианта'; return 2 }
+        $r = Apply-SystemIconsAdmin -VariantId $ApplyVariant
+        return $(if ($r.Ok) { 0 } else { 1 })
+    } catch { Write-Log ('Системные значки (админ): ' + $_.Exception.Message); return 1 }
+}
+
+# ---------- 4. Живые значки окон (Glyphix.exe /live) ----------
+$script:SI_LiveFile = Join-Path $script:SI_Home 'live.json'
+$script:SI_LiveRunName = 'Glyphix Live'
+$script:SI_RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run'
+
+function Get-AppExePath {
+    $p = Join-Path $script:SI_AppDir 'Glyphix.exe'
+    if (Test-Path -LiteralPath $p -PathType Leaf) { return $p }
+    return ''
+}
+
+# Чистая функция: ярлыки { Target; Args; Icon } -> элементы карты { path (необязательно); exe; ico }. Берём только ярлыки с НАШЕЙ .ico (applied\ или auto\),
+# цель - .exe (не wscript / cmd / powershell); Update.exe с --processStart X.exe -> exe = X.exe без пути; повтор того же exe - первый побеждает.
+function New-LiveItems {
+    param($Links)
+    $items = [System.Collections.Generic.List[object]]::new(); $seen = @{}
+    foreach ($l in @($Links)) {
+        try {
+            $ico = ((Split-IconLocation ([Environment]::ExpandEnvironmentVariables([string]$l.Icon))).Path).Trim('"')
+            if (-not $ico -or $ico -notmatch '(?i)\.ico$' -or -not (Get-OurPathVariant $ico)) { continue }
+            if ((Get-NormalPath $ico) -and (Test-PathUnder (Get-NormalPath $ico) (Get-NormalPath $script:SI_S11Dir))) { continue }
+            $t = ([Environment]::ExpandEnvironmentVariables([string]$l.Target)).Trim().Trim('"')
+            if (-not $t -or $t -notmatch '(?i)\.exe$' -or (Test-LauncherHostName $t)) { continue }
+            $exe = [IO.Path]::GetFileName($t.Replace('\', '/')); $path = $t
+            if ($exe -ieq 'update.exe' -and ([string]$l.Args) -match '(?i)--processStart(?:AndWait)?[ =]+"?([^"\s]+\.exe)') { $exe = $Matches[1]; $path = '' }
+            if (-not $exe -or $seen.ContainsKey($exe.ToLowerInvariant())) { continue }
+            $seen[$exe.ToLowerInvariant()] = $true
+            $it = [ordered]@{}
+            if ($path) { $it['path'] = $path }
+            $it['exe'] = $exe; $it['ico'] = $ico
+            $items.Add($it)
+        } catch { }
+    }
+    return $items.ToArray()
+}
+
+function ConvertTo-LiveJson {
+    param($Items)
+    return (ConvertTo-Json -InputObject ([ordered]@{ version = 1; items = @($Items) }) -Depth 4)
+}
+
+# Карта живых значков из текущих ярлыков (shortcuts / auto): exe приложения -> применённая .ico. Атомарная запись в live.json. Возвращает число элементов.
+function Write-LiveMap {
+    [CmdletBinding()]
+    param($Shortcuts = $null)
+    if ($null -eq $Shortcuts) { $Shortcuts = @(Get-ShortcutList -AllUsers) }
+    $items = @(New-LiveItems $Shortcuts)
+    Save-FileAtomic $script:SI_LiveFile ([System.Text.UTF8Encoding]::new($false).GetBytes((ConvertTo-LiveJson $items)))
+    Write-Log "Карта живых значков: $($items.Count)"
+    return $items.Count
+}
+function Get-LiveMapIcons {
+    $l = [System.Collections.Generic.List[string]]::new()
+    try {
+        if (Test-Path -LiteralPath $script:SI_LiveFile -PathType Leaf) { foreach ($i in @((Read-JsonFile $script:SI_LiveFile).items)) { if ($i.ico) { $l.Add(([string]$i.ico) + ',0') } } }
+    } catch { }
+    return $l.ToArray()
+}
+function Get-LiveEnabled {
+    try { $st = Read-State; if ($st.ContainsKey('LiveOn')) { return [bool]$st['LiveOn'] } } catch { }
+    return $false
+}
+function Set-LiveEnabled { param([bool]$On) $st = Read-State; if ($On) { $st['LiveOn'] = $true } else { [void]$st.Remove('LiveOn') }; Save-State $st }
+# после применения / отката ярлыков: живые значки включены - карта пересобирается
+function Update-LiveMapIfOn {
+    try { if (Get-LiveEnabled) { [void](Write-LiveMap) } } catch { Write-Log ('Карта живых значков не обновлена: ' + $_.Exception.Message) }
+}
+function Test-LiveRunning {
+    try {
+        foreach ($w in @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'Glyphix.exe'" -ErrorAction Stop)) { if ([string]$w.CommandLine -match '(?i)\s/live(\s|$)') { return $true } }
+    } catch { }
+    return $false
+}
+function Start-LiveIcons {
+    $exe = Get-AppExePath
+    if (-not $exe) { Write-Log 'Живые значки: Glyphix.exe не найден в папке приложения'; return $false }
+    [void](Write-LiveMap)
+    Start-NonElevated -Path $exe -Arguments '/live'
+    Set-LiveEnabled $true
+    return $true
+}
+function Stop-LiveIcons {
+    $exe = Get-AppExePath
+    Set-LiveEnabled $false
+    if (-not $exe) { return $false }
+    try { Start-Process -FilePath $exe -ArgumentList '/live-stop' -WindowStyle Hidden -Wait; return $true } catch { Write-Log ('Живые значки: ' + $_.Exception.Message); return $false }
+}
+function Get-LiveAutostart {
+    try { $v = Get-SysRegValue 'HKCU' $script:SI_RunKey $script:SI_LiveRunName; return [bool]$v.Exists } catch { return $false }
+}
+# Автозапуск живых значков (только по желанию): HKCU\...\Run, значение «Glyphix Live» = "<папка приложения>\Glyphix.exe" /live
+function Set-LiveAutostart {
+    param([bool]$On)
+    if ($On) {
+        $exe = Get-AppExePath
+        if (-not $exe) { throw 'Glyphix.exe не найден в папке приложения' }
+        Set-SysRegValue 'HKCU' $script:SI_RunKey $script:SI_LiveRunName ('"' + $exe + '" /live') 'String'
+    } else { Remove-SysRegValue 'HKCU' $script:SI_RunKey $script:SI_LiveRunName }
+    return (Get-LiveAutostart)
+}
+function Get-LiveState {
+    $n = 0; try { if (Test-Path -LiteralPath $script:SI_LiveFile -PathType Leaf) { $n = @((Read-JsonFile $script:SI_LiveFile).items).Count } } catch { }
+    return [pscustomobject]@{ HelperPresent = [bool](Get-AppExePath); Enabled = (Get-LiveEnabled); Running = (Test-LiveRunning); Autostart = (Get-LiveAutostart); MapItems = $n; MapFile = $script:SI_LiveFile }
+}
+
+# ---------- 5. Ярлык приложения на Glyphix.exe ----------
+# Цель ярлыка: Glyphix.exe (без аргументов), если он лежит в папке приложения, иначе wscript.exe + launch.vbs
+function Get-AppShortcutLaunch {
+    param([string]$Exe, [string]$Vbs)
+    if ($Exe) { return [pscustomobject]@{ Target = $Exe; Arguments = '' } }
+    return [pscustomobject]@{ Target = [IO.Path]::Combine([string]$env:SystemRoot, 'System32\wscript.exe'); Arguments = ('"' + $Vbs + '"') }
+}
+
+# При запуске GUI: свои ярлыки ещё смотрят на wscript, а Glyphix.exe уже есть - один раз перенацеливаем (потом цель уже не wscript). $true - перенацелили
+function Repair-AppShortcutTarget {
+    if (-not (Get-AppExePath)) { return $false }
+    $wsh = Get-WshShell
+    $old = [System.Collections.Generic.List[string]]::new()
+    foreach ($p in @(Get-AppShortcutPaths)) {
+        if (-not $p -or -not (Test-Path -LiteralPath $p -PathType Leaf)) { continue }
+        try { if (([string]$wsh.CreateShortcut($p).TargetPath) -match '(?i)wscript\.exe$') { $old.Add($p) } } catch { }
+    }
+    if ($old.Count -eq 0) { return $false }
+    Write-Log ('Ярлык Glyphix указывает на wscript, а Glyphix.exe есть - перенацеливаю: ' + ($old -join '; '))
+    Install-AppShortcuts -OnlyExisting
+    return $true
 }
