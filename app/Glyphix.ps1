@@ -323,9 +323,47 @@ function Format-VariantShort {
     return $Id
 }
 
+# 3.1.2: строки плана, чьи иконки НЕ поменяются при «Применить» из-за пометок «Не трогать» / «Вернуть родную» (только для применяемых целей)
+function Get-ApplySkipRows {
+    param($Rows, [string[]]$Targets)
+    $t = @($Targets)
+    $out = [System.Collections.Generic.List[object]]::new()
+    foreach ($r in @($Rows)) {
+        if (-not $r) { continue }
+        $iconT = if ([bool]$r.IsAuto) { ($t -contains 'auto') -or ($t -contains 'urls') } else { ($t -contains 'shortcuts') -or ($t -contains 'urls') }
+        $tileT = (($t -contains 'tiles') -and ((-not [bool]$r.IsAuto) -or ($t -contains 'auto')))
+        $im = [string]$r.IconMode; $tm = [string]$r.TileMode
+        $bad = ([bool]$r.HasIcon -and $iconT -and ($im -eq 'skip' -or $im -eq 'restore')) -or ([bool]$r.HasTile -and $tileT -and ($tm -eq 'skip' -or $tm -eq 'restore'))
+        if ($bad) { $out.Add($r) }
+    }
+    return $out.ToArray()
+}
+
+# «N приложение помечено / приложения помечены / приложений помечены» и «для N приложения / приложений» (русские числа)
+function Format-AppsMarked {
+    param([int]$N)
+    $m10 = $N % 10; $m100 = $N % 100
+    if ($m10 -eq 1 -and $m100 -ne 11) { return ('{0} приложение помечено' -f $N) }
+    if ($m10 -ge 2 -and $m10 -le 4 -and ($m100 -lt 12 -or $m100 -gt 14)) { return ('{0} приложения помечены' -f $N) }
+    return ('{0} приложений помечены' -f $N)
+}
+function Format-AppsFor {
+    param([int]$N)
+    $m10 = $N % 10; $m100 = $N % 100
+    if ($m10 -eq 1 -and $m100 -ne 11) { return ('{0} приложения' -f $N) }
+    return ('{0} приложений' -f $N)
+}
+
+# буфер обмена занят другим процессом: COMException (CLIPBRD_E_CANTOPEN 0x800401D0) / ExternalException, в том числе внутри обёртки PowerShell
+function Test-ClipboardBusy {
+    param($Ex)
+    for ($e = $Ex; $e; $e = $e.InnerException) { if ($e -is [System.Runtime.InteropServices.ExternalException]) { return $true } }
+    return $false
+}
+
 # «Сейчас: ярлыки — Shadow Violet · плитки — System Blue · системные — Fluent»; цели с одним вариантом объединяются; ничего не применено - ''
 function Format-TargetsNow {
-    param($Map, $Catalog, [string]$Prefix = 'Сейчас: ')
+    param($Map, $Catalog, [string]$Prefix = 'Сейчас: ', $Partial = $null)
     if (-not $Map -or $Map.Count -eq 0) { return '' }
     $ids = [System.Collections.Generic.List[string]]::new(); $by = @{}
     foreach ($t in $script:GxTargetOrder) {
@@ -334,6 +372,7 @@ function Format-TargetsNow {
         $vid = [string]$Map[$t]
         if (-not $by.ContainsKey($vid)) { $by[$vid] = [System.Collections.Generic.List[string]]::new(); $ids.Add($vid) }
         $l = [string]$script:GxTargetLabel[$t]
+        if (@($Partial) -contains $t) { $l += ' (частично)' }        # 3.1.2: после частичного отката стоит лишь часть приложений цели
         if (-not $by[$vid].Contains($l)) { $by[$vid].Add($l) }
     }
     if ($ids.Count -eq 0) { return '' }
@@ -712,7 +751,11 @@ $T = @{
     Applying     = 'Применяю: {0}…'
     Undoing      = 'Возвращаю исходные ярлыки...'
     Uninstalling = 'Удаляю приложение...'
-    ApplyDone    = '{0}: заменено {1}, уже стояли {2}'
+    ApplyDone    = '{0}: изменено {1}, уже стояли {2}'
+    ApplySkipped = ', не тронуты по твоим пометкам: {0}'
+    ApplyProtected = ', защищённых ярлыков пропущено: {0}'
+    ConfirmSkip  = '{0} «Не трогать» или «Вернуть родную» — их иконки не поменяются.' + "`n`n" + 'Да — сбросить эти пометки и применить ко всем' + "`n" + 'Нет — применить как есть' + "`n" + 'Отмена — ничего не менять'
+    ConfirmUndoSel = 'Вернуть родные иконки и плитки Start11 для {0}? Это не сбрасывает пометки «Ставить / Не трогать».'
     ApplyCached  = 'Не удалось обновить пак с GitHub — применена сохранённая версия {0}'
     WaitSilent   = 'Жду обновления паков…'
     ApplyFail    = ', ошибок: {0}'
@@ -881,6 +924,7 @@ $script:Catalog = $null           # Get-VariantCatalog (секции и вари
 $script:Packs = @()               # Get-Packs: состояние паков-основ (State: ready | stale | none)
 $script:Favs = @()                # избранные id вариантов (по порядку)
 $script:AppliedId = ''            # применённый вариант (id каталога)
+$script:AppliedPartial = @()        # 3.1.2: цели, применённые лишь частично (после частичного отката)
 $script:AppliedMap = @{}          # 3.1: цель -> id варианта каталога (state.json: AppliedTargets)
 $script:Cards = @{}               # id варианта -> карточка (Border); если вариант есть и в «Избранном», и в своей секции - последняя построенная
 $script:CardButtons = @()
@@ -1747,6 +1791,7 @@ function Load-StyleData {
         $script:Favs = @(Get-Favorites)
         $script:AppliedId = Get-AppliedAlias $script:Catalog (Get-AppliedVariantId)
         $script:AppliedMap = @{}
+        $script:AppliedPartial = @(Get-AppliedTargetPartial)
         $tm = Get-AppliedTargets
         foreach ($tk in @($tm.Keys)) {
             $al = Get-AppliedAlias $script:Catalog ([string]$tm[$tk])
@@ -1917,7 +1962,7 @@ function Update-TargetControls {
 # строка «Сейчас: ярлыки — … · плитки — …» над карточками
 function Update-CurrentLine {
     try {
-        $t = Format-TargetsNow $script:AppliedMap $script:Catalog $script:T.Now
+        $t = Format-TargetsNow $script:AppliedMap $script:Catalog $script:T.Now @($script:AppliedPartial)
         $script:ui.TxtCurrent.Text = $t
         $script:ui.TxtCurrent.Visibility = $(if ($t) { 'Visible' } else { 'Collapsed' })
     } catch { }
@@ -2360,8 +2405,12 @@ function Set-PlanAllChecked {
 # буфер обмена: занят другим процессом (CLIPBRD_E_CANTOPEN) - несколько попыток; возвращает $true, если текст скопирован
 function Copy-ToClipboard {
     param([string]$Text)
-    for ($i = 0; $i -lt 4; $i++) {
-        try { [System.Windows.Clipboard]::SetDataObject($Text, $true); return $true } catch { Start-Sleep -Milliseconds 60 }
+    for ($i = 0; $i -lt 10; $i++) {          # 3.1.2: до 10 попыток по 100 мс, пока буфер занят (COMException / ExternalException)
+        try { [System.Windows.Clipboard]::SetDataObject($Text, $true); return $true }
+        catch {
+            if (-not (Test-ClipboardBusy $_.Exception)) { return $false }
+            if ($i -lt 9) { Start-Sleep -Milliseconds 100 }
+        }
     }
     return $false
 }
@@ -2398,6 +2447,16 @@ function Invoke-Apply {
     }
     $tg = @(Get-TargetsWanted)
     if ($tg.Count -eq 0) { Set-Status $script:T.NoTargets; return }
+    # 3.1.2: приложения с пометкой «Не трогать» / «Вернуть родную» при применении молча пропускались - спрашиваем один раз
+    $skipRows = @(Get-ApplySkipRows $script:PlanAll $tg)
+    if ($skipRows.Count -gt 0) {
+        $ans = [System.Windows.MessageBox]::Show($script:Window, ($script:T.ConfirmSkip -f (Format-AppsMarked $skipRows.Count)), $script:T.Title, [System.Windows.MessageBoxButton]::YesNoCancel, [System.Windows.MessageBoxImage]::Question)
+        if ($ans -eq [System.Windows.MessageBoxResult]::Cancel) { return }
+        if ($ans -eq [System.Windows.MessageBoxResult]::Yes) {
+            Invoke-StateWrite @{ Kind = 'overrideReset'; Keys = [string[]]@($skipRows | ForEach-Object { [string]$_.AppKey }) }          # через очередь записи; Start-Bg сбрасывает её до старта задания
+            foreach ($sr in $skipRows) { try { Set-RowOverrideFields $sr @{ Icon = 'apply'; Tile = 'apply'; Source = '' }; Update-PlanRowState $sr $script:Catalog $script:T } catch { } }
+        }
+    }
     $script:SelectedId = $Id
     Update-CardHighlight
     Stop-RowThumbs
@@ -2443,6 +2502,8 @@ if ($r.Failed -eq 0 -and ($r.Changed + $r.Same) -gt 0 -and $okElev) { try { $cl 
             $s = ($script:T.ApplyDone -f (Format-VariantLabel $script:Catalog ([string]$r.Variant)), $r.Changed, $r.Same)
             $back = [int]$r.RestoredShortcuts + [int]$r.RestoredTiles
             if ($back -gt 0) { $s += ($script:T.ApplyRestored -f $back) }
+            if ([int]$r.Skipped -gt 0) { $s += ($script:T.ApplySkipped -f [int]$r.Skipped) }
+            if ($r.PSObject.Properties['ProtectedSkipped'] -and [int]$r.ProtectedSkipped -gt 0) { $s += ($script:T.ApplyProtected -f [int]$r.ProtectedSkipped) }
             if ($r.Failed -gt 0) { $s += ($script:T.ApplyFail -f $r.Failed) }
             $rh = ''
             try { if ($r.Icons -and $r.Icons.PSObject.Properties['Running']) { $rh = Format-RunningHint @($r.Icons.Running) } } catch { }       # приложение запущено - окно может показывать прежнюю иконку (один раз, до 3 имён)
@@ -2644,6 +2705,10 @@ function Invoke-UndoSelected {
     $keys = @()
     if ($script:PlanAll) { $keys = @($script:PlanAll | Where-Object { $_.Checked } | ForEach-Object { [string]$_.AppKey }) }
     if ($keys.Count -eq 0) { Set-Status $script:T.UndoSelNothing; return }
+    if ($keys.Count -ge 20) {          # 3.1.2: массовый откат (например «Все видимые») - подтверждение
+        $ans = [System.Windows.MessageBox]::Show($script:Window, ($script:T.ConfirmUndoSel -f (Format-AppsFor $keys.Count)), $script:T.Title, [System.Windows.MessageBoxButton]::YesNo, [System.Windows.MessageBoxImage]::Question)
+        if ($ans -ne [System.Windows.MessageBoxResult]::Yes) { return }
+    }
     Stop-RowThumbs
     Start-Bg -WaitSilent -Title ($script:T.UndoSelDoing -f $keys.Count) -Params @{ Keys = [string[]]$keys; Restart = [bool]$script:ui.ChkRestart.IsChecked } -Body @'
 param($p)
@@ -2658,6 +2723,7 @@ Undo-Apps -AppKeys ([string[]]$p.Keys) -RestartExplorer:([bool]$p.Restart) -Vari
         if ($res.CommonPending -gt 0) { $s += ($script:T.UndoCommon -f $res.CommonPending) }
         if ($res.Hint) { $s += '. ' + $res.Hint }
         Set-Status $s
+        Reload-Styles          # 3.1.2: «Сейчас:» и плашки карточек читают AppliedTargets, который откат мог изменить
         if ($script:SelectedId) { Select-Variant $script:SelectedId }
     }
 }

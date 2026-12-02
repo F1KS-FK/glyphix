@@ -2367,6 +2367,22 @@ function Split-IconLocation {
 }
 
 # ---------- Применение иконки ----------
+# 3.1.2: ярлык, который Windows не даёт сохранить даже администратору (ProgramData\...\Start Menu\Programs\Immersive Control Panel.lnk, «Не удается сохранить ярлык»,
+# UnauthorizedAccess): пропускаем тихо, а не считаем ошибкой. Общий ярлык при обычных правах сюда не попадает (его ловит CommonPending / отдельный запрос прав).
+function Test-ProtectedShortcutFailure {
+    param([string]$Path, $Err)
+    if ($Path -match '(?i)[\\/]Microsoft[\\/]Windows[\\/]Start Menu[\\/]Programs[\\/]Immersive Control Panel\.lnk$') { return $true }
+    $ex = if ($Err -is [System.Management.Automation.ErrorRecord]) { $Err.Exception } else { $Err }
+    $denied = $false
+    for ($e = $ex; $e -and -not $denied; $e = $e.InnerException) { if ($e -is [UnauthorizedAccessException]) { $denied = $true } }
+    $msg = if ($ex) { [string]$ex.Message } else { '' }
+    $saveFail = [bool]($msg -match 'Не удается сохранить ярлык|Cannot save (the )?shortcut|Unable to save (the )?shortcut')
+    if (-not ($denied -or $saveFail)) { return $false }
+    $common = $false
+    try { $common = [bool](Test-CommonPath $Path @(Get-CommonRootPaths)) } catch { }
+    return [bool]($common -or (Test-Admin))
+}
+
 function Set-LinkIcon {
     param([string]$Path, [string]$Ico, [int]$Index = 0)
     # 1) Shell.Application (IShellLink) - работает и с ярлыками без пути (UWP и т.п.)
@@ -2565,7 +2581,7 @@ function Apply-Pack {
     Write-LegacyCommonIconsNote
     if ($null -eq $Items) { $Items = @(Get-Matches -Pack $Pack -Auto:((-not $NoAuto) -and (Get-AutoEnabled))) }
     $backup = Load-Backup
-    $changed = 0; $same = 0; $failed = 0; $autoDone = 0; $autoSkipped = 0
+    $changed = 0; $same = 0; $failed = 0; $autoDone = 0; $autoSkipped = 0; $protectedSkipped = 0
     $autoP = $null; $autoTried = $false; $autoReady = $false; $ov = $null
     $running = [System.Collections.Generic.List[string]]::new()
     $dests = [System.Collections.Generic.List[string]]::new()          # копии applied\, нужные в этом применении
@@ -2609,8 +2625,19 @@ function Apply-Pack {
             }
             $isUrl = ([IO.Path]::GetExtension([string]$m.Path) -ieq '.url')
             if (-not $already) {
+                $hadBackup = $backup.ContainsKey([string]$m.Path)
                 Backup-File $backup $m.Path ([string]$m.Icon) (Get-ItemAppKey $m) (Get-LinkClass $m)
-                if ($isUrl) { Set-UrlIcon $m.Path $ico 0; $how = 'url' } else { $how = Set-LinkIcon $m.Path $ico }
+                try {
+                    if ($isUrl) { Set-UrlIcon $m.Path $ico 0; $how = 'url' } else { $how = Set-LinkIcon $m.Path $ico }
+                } catch {
+                    if (-not (Test-ProtectedShortcutFailure ([string]$m.Path) $_)) { throw }
+                    # 3.1.2: защищённый системный ярлык (его не сохранить даже с правами администратора) - не ошибка: пропускаем одной строкой, записи в бэкапе не оставляем
+                    if (-not $hadBackup -and $backup.ContainsKey([string]$m.Path)) { Remove-CopyQuiet ([string]$backup[[string]$m.Path].Copy); $backup.Remove([string]$m.Path); Save-Backup $backup }
+                    $protectedSkipped++
+                    $keepRefs.Add([string]$m.Icon)
+                    Write-Log ('  пропущен защищённый ярлык: ' + [string]$m.Path)
+                    continue
+                }
             }
             $after = if ($isUrl) { Get-UrlIconLocation $m.Path } else { [string](Get-WshShell).CreateShortcut($m.Path).IconLocation }
             Send-ItemNotify $m.Path
@@ -2652,11 +2679,11 @@ function Apply-Pack {
         Save-State $st
         try { Set-AppliedTargetEntry -Targets @($okClasses.Keys) -Pack $Pack -Count ($changed + $same) -NoMigrate } catch { Write-Log ('AppliedTargets: ' + $_.Exception.Message) }
     }
-    Write-Log "Пак $($Pack.Name) $($Pack.Version): заменено $changed, уже стояли $same, ошибок $failed$(if ($autoDone -gt 0 -or $autoSkipped -gt 0) { ', автоиконок: ' + $autoDone + ' (пропущено: ' + $autoSkipped + ')' })"
+    Write-Log "Пак $($Pack.Name) $($Pack.Version): заменено $changed, уже стояли $same, ошибок $failed$(if ($autoDone -gt 0 -or $autoSkipped -gt 0) { ', автоиконок: ' + $autoDone + ' (пропущено: ' + $autoSkipped + ')' })$(if ($protectedSkipped -gt 0) { ', защищённых ярлыков пропущено: ' + $protectedSkipped })"
     if ($failed -eq 0 -and ($changed + $same) -gt 0) { Invoke-LegacyCleanup }     # прежняя папка данных больше не нужна, если на неё не ссылается ни один ярлык
     $restarted = $false
     if ($changed -gt 0) { Update-IconView -RestartExplorer ([bool]$RestartExplorer) -ClearCache $true; $restarted = [bool]$RestartExplorer }
-    return [pscustomobject]@{ Changed = $changed; Same = $same; Failed = $failed; Total = @($Items).Count; Restarted = $restarted; Auto = $autoDone; AutoSkipped = $autoSkipped; Running = $running.ToArray()
+    return [pscustomobject]@{ Changed = $changed; Same = $same; Failed = $failed; Total = @($Items).Count; Restarted = $restarted; Auto = $autoDone; AutoSkipped = $autoSkipped; ProtectedSkipped = $protectedSkipped; Running = $running.ToArray()
         PackName = [string]$Pack.Name; PackVersion = [string]$Pack.Version; FromCache = [bool]($Pack.PSObject.Properties['FromCache'] -and $Pack.FromCache) }
 }
 
@@ -7527,7 +7554,7 @@ function Apply-Plan {
     $Plan = @($Plan | Where-Object { $_ })
     $iconApply = [System.Collections.Generic.List[object]]::new(); $tileApply = [System.Collections.Generic.List[object]]::new()
     $restoreLinks = [System.Collections.Generic.List[string]]::new(); $restoreTiles = [System.Collections.Generic.List[string]]::new()
-    $skipped = 0
+    $skipKeys = @{}                       # 3.1.2: приложения, пропущенные по пометке «Не трогать» (каждое один раз, а не по иконке и плитке отдельно)
     $need = @{}
     $needOf = { param([string]$v) if (-not $need.ContainsKey($v)) { $need[$v] = @{ Ids = @{}; Icons = $false; Tiles = $false } }; return $need[$v] }
     foreach ($e in $Plan) {
@@ -7537,7 +7564,7 @@ function Apply-Plan {
             switch ([string]$e.IconMode) {
                 'apply' { foreach ($m in $selLinks) { $iconApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Icons = $true } }
                 'restore' { foreach ($m in $selLinks) { $restoreLinks.Add([string]$m.Path) } }
-                default { $skipped++ }
+                default { $skipKeys[[string]$e.AppKey] = $true }
             }
         }
         $selTiles = @(@($e.Tiles) | Where-Object { $_ -and (Test-TileTargeted $_ $T) })
@@ -7545,11 +7572,12 @@ function Apply-Plan {
             switch ([string]$e.TileMode) {
                 'apply' { foreach ($m in $selTiles) { $tileApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Tiles = $true } }
                 'restore' { foreach ($m in $selTiles) { $restoreTiles.Add([string]$m.TileId) } }
-                default { $skipped++ }
+                default { $skipKeys[[string]$e.AppKey] = $true }
             }
         }
     }
-    $res = [pscustomobject]@{ Variant = $VariantId; Icons = $null; Tiles = $null; RestoredShortcuts = 0; RestoredTiles = 0; Skipped = $skipped; Changed = 0; Same = 0; Failed = 0; Rendered = 0; RenderFailed = @(); Targets = $T; System = $null; Live = $null }
+    $skipped = $skipKeys.Count
+    $res = [pscustomobject]@{ Variant = $VariantId; Icons = $null; Tiles = $null; RestoredShortcuts = 0; RestoredTiles = 0; Skipped = $skipped; ProtectedSkipped = 0; Changed = 0; Same = 0; Failed = 0; Rendered = 0; RenderFailed = @(); Targets = $T; System = $null; Live = $null }
     # нужные иконки / плитки нужных вариантов (по умолчанию - ничего лишнего)
     [void](& $needOf $VariantId)
     $packs = @{}; $renderFailed = [System.Collections.Generic.List[object]]::new()
@@ -7589,7 +7617,7 @@ function Apply-Plan {
     $iconItems = @(& $repoint $iconApply.ToArray() | Where-Object { $_ })
     if ($iconItems.Count -gt 0) {
         $ar = Apply-Pack -Pack $main -Items $iconItems -RestartExplorer:$RestartExplorer -NoAuto:(-not $o.Auto)
-        $res.Icons = $ar; $res.Changed += [int]$ar.Changed; $res.Same += [int]$ar.Same; $res.Failed += [int]$ar.Failed
+        $res.Icons = $ar; $res.ProtectedSkipped += [int]$ar.ProtectedSkipped; $res.Changed += [int]$ar.Changed; $res.Same += [int]$ar.Same; $res.Failed += [int]$ar.Failed
     } elseif ($res.RestoredShortcuts -gt 0) { Update-IconView -RestartExplorer ([bool]$RestartExplorer) -ClearCache $true }
     # 3) плитки Start11
     $tileItems = @(& $repoint $tileApply.ToArray() | Where-Object { $_ })
@@ -7613,7 +7641,7 @@ function Apply-Plan {
         try { $res.Live = [pscustomobject]@{ Items = (Write-LiveMap); Started = (Start-LiveIcons) } } catch { Write-Log ('Живые значки: ' + $_.Exception.Message) }
     } else { Update-LiveMapIfOn }
     $res.Failed += $failedPre + @($renderFailed | Where-Object { $_.Kind -eq 'icon' -or $_.Kind -eq 'tile' }).Count
-    Write-Log ("План применён ($VariantId): изменено $($res.Changed), уже стояли $($res.Same), возвращено родных: $($res.RestoredShortcuts + $res.RestoredTiles), пропущено приложений: $skipped, ошибок: $($res.Failed)")
+    Write-Log ("План применён ($VariantId): изменено $($res.Changed), уже стояли $($res.Same), возвращено родных: $($res.RestoredShortcuts + $res.RestoredTiles), пропущено приложений: $skipped$(if ($res.ProtectedSkipped -gt 0) { ', защищённых ярлыков: ' + $res.ProtectedSkipped }), ошибок: $($res.Failed)")
     return $res
 }
 
@@ -7678,6 +7706,48 @@ function Restore-AppShortcuts {
     return $r
 }
 
+# 3.1.2: цель записи бэкапа ярлыков: Class (3.1), иначе по расширению / AppKey (shortcuts | auto | urls); файлы .ico (подменённые иконки приложений) к целям не относятся
+function Get-BackupEntryClass {
+    param([string]$Path, $E)
+    $ext = [IO.Path]::GetExtension($Path)
+    if ($ext -ieq '.ico') { return $null }
+    if ($E -and $E.PSObject.Properties['Class'] -and [string]$E.Class) { return [string]$E.Class }
+    if ($ext -ieq '.url') { return 'urls' }
+    if ($E -and $E.PSObject.Properties['AppKey'] -and ([string]$E.AppKey) -like 'auto:*') { return 'auto' }
+    return 'shortcuts'
+}
+
+# 3.1.2: после частичного отката AppliedTargets должен оставаться правдой. $ClsOf: 'L|<путь>' / 'T|<id плитки>' -> цель откатываемой записи.
+# Записи, которых уже нет в бэкапе, считаются возвращёнными. Цель, в которой ничего не осталось, убирается из AppliedTargets; если остались - помечается Partial.
+# Возвращает { Cleared; Partial } (имена целей).
+function Update-AppliedTargetsAfterUndo {
+    param([hashtable]$ClsOf)
+    $backup = Load-Backup; $s11 = Load-S11Backup
+    $touched = @{}
+    foreach ($k in @($ClsOf.Keys)) {
+        $id = $k.Substring(2)
+        $still = if ($k.StartsWith('L|')) { $backup.ContainsKey($id) } else { $s11.ContainsKey($id) }
+        if (-not $still) { $touched[[string]$ClsOf[$k]] = $true }
+    }
+    $left = @{}
+    foreach ($p in @($backup.Keys)) { $c = Get-BackupEntryClass $p $backup[$p]; if ($c) { $left[$c] = 1 + [int]$left[$c] } }
+    foreach ($i in @($s11.Keys)) { $c = $(if ([string]$s11[$i].AppKey -like 'auto:*') { 'auto' } else { 'tiles' }); $left[$c] = 1 + [int]$left[$c] }
+    $info = Get-AppliedTargetInfo
+    $clear = [System.Collections.Generic.List[string]]::new(); $part = [System.Collections.Generic.List[string]]::new()
+    foreach ($t in @($touched.Keys)) {
+        if (-not $info.ContainsKey($t)) { continue }
+        if ([int]$left[$t] -eq 0) { $clear.Add($t) } else { $part.Add($t) }
+    }
+    if ($clear.Count -gt 0) {
+        $remain = @(@($info.Keys) | Where-Object { $clear -notcontains $_ })
+        Clear-AppliedTargets -Only $clear.ToArray()
+        if ($remain.Count -eq 0) { $st = Read-State; if ($st.ContainsKey('Applied')) { [void]$st.Remove('Applied'); Save-State $st } }      # прежний Applied иначе снова перенёсся бы в цели
+    }
+    if ($part.Count -gt 0) { Set-AppliedTargetPartial -Targets $part.ToArray() }
+    if ($clear.Count -gt 0 -or $part.Count -gt 0) { Write-Log ('Применённые цели после отката: убраны [' + ($clear -join ', ') + '], частично [' + ($part -join ', ') + ']') }
+    return [pscustomobject]@{ Cleared = $clear.ToArray(); Partial = $part.ToArray() }
+}
+
 # Откат выбранных приложений (по AppKey плана): ярлыки (-Icon) и/или плитки Start11 (-Tile); без обоих флагов - и то, и другое. Остальное в бэкапе остаётся:
 # полный Undo-All потом возвращает его же. Записи бэкапа, сделанные до 3.0 (без AppKey), находятся по плану (-VariantId; по умолчанию применённый вариант).
 # Возвращает { Restored (ярлыков); TilesRestored; Failed; CommonPending; Nothing; Hint }.
@@ -7687,7 +7757,7 @@ function Undo-Apps {
     Assert-ElevationSafe
     $doIcon = ($Icon -or -not $Tile); $doTile = ($Tile -or -not $Icon)
     $keys = @{}; foreach ($k in @($AppKeys)) { if ($k) { $keys[[string]$k] = $true } }
-    $res = [pscustomobject]@{ Restored = 0; TilesRestored = 0; Failed = 0; CommonPending = 0; Nothing = $true; Hint = ''; Keys = @($keys.Keys) }
+    $res = [pscustomobject]@{ Restored = 0; TilesRestored = 0; Failed = 0; CommonPending = 0; Nothing = $true; Hint = ''; Keys = @($keys.Keys); TargetsCleared = @(); TargetsPartial = @() }
     $backup = Load-Backup
     $s11 = Load-S11Backup
     $paths = [System.Collections.Generic.List[string]]::new()
@@ -7707,6 +7777,10 @@ function Undo-Apps {
         foreach ($m in @($e.Shortcuts)) { if ($backup.ContainsKey([string]$m.Path) -and -not $paths.Contains([string]$m.Path)) { $paths.Add([string]$m.Path) } }
         foreach ($m in @($e.Tiles)) { if ($s11.ContainsKey([string]$m.TileId) -and -not $tileIds.Contains([string]$m.TileId)) { $tileIds.Add([string]$m.TileId) } }
     }
+    # 3.1.2: к каким целям относились откатываемые записи - по ним потом поправим AppliedTargets
+    $clsOf = @{}
+    foreach ($p in $paths) { $c = Get-BackupEntryClass $p $backup[$p]; if ($c) { $clsOf['L|' + $p] = $c } }
+    foreach ($i in $tileIds) { $clsOf['T|' + $i] = $(if ([string]$s11[$i].AppKey -like 'auto:*') { 'auto' } else { 'tiles' }) }
     if ($doIcon -and $paths.Count -gt 0) {
         $rr = Restore-AppShortcuts -Paths $paths.ToArray() -AppKeys @($keys.Keys)
         $res.Restored = [int]$rr.Restored; $res.Failed += [int]$rr.Failed; $res.CommonPending = [int]$rr.CommonPending
@@ -7718,6 +7792,12 @@ function Undo-Apps {
         if ($ut.Restored -gt 0) { $res.Nothing = $false }
     }
     if ($res.Restored -gt 0) { Update-LiveMapIfOn }
+    if ($clsOf.Count -gt 0 -and ($res.Restored -gt 0 -or $res.TilesRestored -gt 0)) {
+        try {
+            $ta = Update-AppliedTargetsAfterUndo $clsOf
+            $res.TargetsCleared = @($ta.Cleared); $res.TargetsPartial = @($ta.Partial)
+        } catch { Write-Log ('AppliedTargets после отката: ' + $_.Exception.Message) }
+    }
     Write-Log ("Откат приложений ($((@($keys.Keys)) -join ', ')): ярлыков $($res.Restored), плиток $($res.TilesRestored), ошибок $($res.Failed)")
     return $res
 }
@@ -7763,10 +7843,11 @@ function ConvertTo-TargetEntry {
     $g = { param($n) if ($E -is [System.Collections.IDictionary]) { if ($E.Contains($n)) { return $E[$n] } } elseif ($E -and $E.PSObject.Properties[$n]) { return $E.$n }; return $null }
     $vid = [string](& $g 'VariantId')
     if (-not $vid) { return $null }
-    return [pscustomobject]@{ Target = $Target; VariantId = $vid; PackId = [string](& $g 'PackId'); CacheKey = [string](& $g 'CacheKey'); Version = [string](& $g 'Version'); At = [string](& $g 'At'); Count = [int](& $g 'Count') }
+    return [pscustomobject]@{ Target = $Target; VariantId = $vid; PackId = [string](& $g 'PackId'); CacheKey = [string](& $g 'CacheKey'); Version = [string](& $g 'Version'); At = [string](& $g 'At'); Count = [int](& $g 'Count'); Partial = [bool](& $g 'Partial') }
 }
 
-# Применённые варианты по целям: хэш-таблица цель -> { Target; VariantId; PackId; CacheKey; Version; At; Count }. state.json -> AppliedTargets.
+# Применённые варианты по целям: хэш-таблица цель -> { Target; VariantId; PackId; CacheKey; Version; At; Count; Partial }. state.json -> AppliedTargets.
+# Partial (3.1.2): часть приложений цели уже откатили (Undo-Apps), остальные стоят; следующее применение цели снимает пометку.
 # Нет AppliedTargets, но есть прежний Applied (2.x / 3.0) - переносим: shortcuts всегда, tiles если есть бэкап плиток, auto если есть папка auto\<вариант>.
 function Get-AppliedTargetInfo {
     $res = @{}
@@ -7803,6 +7884,31 @@ function Get-AppliedTargets {
     $info = Get-AppliedTargetInfo
     foreach ($k in @($info.Keys)) { $r[$k] = [string]$info[$k].VariantId }
     return $r
+}
+
+# цели, у которых применён лишь остаток приложений (после частичного отката): массив имён целей
+function Get-AppliedTargetPartial {
+    $info = Get-AppliedTargetInfo
+    return @(@($info.Keys) | Where-Object { $info[$_].Partial } | Sort-Object)
+}
+
+# пометить цели как применённые частично (Partial = $true); целей, которых нет в AppliedTargets, не касается
+function Set-AppliedTargetPartial {
+    param([string[]]$Targets)
+    [void](Get-AppliedTargetInfo)
+    $st = Read-State
+    if (-not $st.ContainsKey('AppliedTargets') -or -not $st['AppliedTargets']) { return }
+    $o = $st['AppliedTargets']; $cur = @{}
+    if ($o -is [System.Collections.IDictionary]) { foreach ($k in @($o.Keys)) { $cur[[string]$k] = $o[$k] } } else { foreach ($p in $o.PSObject.Properties) { $cur[$p.Name] = $p.Value } }
+    foreach ($t in @($Targets)) {
+        if (-not $cur.ContainsKey($t)) { continue }
+        $e = $cur[$t]; $h = @{}
+        if ($e -is [System.Collections.IDictionary]) { foreach ($k in @($e.Keys)) { $h[[string]$k] = $e[$k] } } else { foreach ($p in $e.PSObject.Properties) { $h[$p.Name] = $p.Value } }
+        $h['Partial'] = $true
+        $cur[$t] = $h
+    }
+    $st['AppliedTargets'] = $cur
+    Save-State $st
 }
 
 function Set-AppliedTargetEntry {
