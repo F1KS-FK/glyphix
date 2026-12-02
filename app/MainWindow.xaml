@@ -106,7 +106,7 @@
     <Style x:Key="PillButton" TargetType="Button">
       <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
       <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Height" Value="26"/>
+      <Setter Property="Height" Value="28"/>
       <Setter Property="MinWidth" Value="120"/>
       <Setter Property="Padding" Value="12,0"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
@@ -117,7 +117,7 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="Bd" CornerRadius="13" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+            <Border x:Name="Bd" CornerRadius="14" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -171,9 +171,14 @@
               <Border x:Name="Box" Grid.Column="0" Width="18" Height="18" CornerRadius="5" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" VerticalAlignment="Center">
                 <Path x:Name="Mark" Data="M3,8 L6.5,11.5 L13,4.5" Stroke="White" StrokeThickness="2" Visibility="Collapsed"/>
               </Border>
-              <ContentPresenter Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter x:Name="Cp" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Grid>
             <ControlTemplate.Triggers>
+              <!-- без подписи (галочка на превью, в строке плана) - без пустого отступа 8 px справа -->
+              <Trigger Property="HasContent" Value="False">
+                <Setter TargetName="Cp" Property="Margin" Value="0"/>
+                <Setter TargetName="Cp" Property="Visibility" Value="Collapsed"/>
+              </Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="Mark" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="Box" Property="Background" Value="{StaticResource AccentBrush}"/>
@@ -246,6 +251,27 @@
     <SolidColorBrush x:Key="SectionBorderBrush" Color="#18224D"/>
     <SolidColorBrush x:Key="StarBrush" Color="#FFC857"/>
     <BooleanToVisibilityConverter x:Key="B2V"/>
+    <!-- звезда «в избранное»: вектор в поле 24x24 (рамка звезды по центру поля), рисуется через Viewbox - без смещений шрифтового глифа -->
+    <Geometry x:Key="StarGeometry">M12,2.3 L14.7,9.18 L22.08,9.62 L16.37,14.32 L18.23,21.48 L12,17.5 L5.77,21.48 L7.63,14.32 L1.92,9.62 L9.3,9.18 Z</Geometry>
+    <!-- плашка в углу превью (галочка выбора слева, звезда справа): 28x28, отступ 8 от краёв превью -->
+    <Style x:Key="CornerBadge" TargetType="Border">
+      <Setter Property="Width" Value="28"/>
+      <Setter Property="Height" Value="28"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Margin" Value="8"/>
+      <Setter Property="Background" Value="#BE070A18"/>
+      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="UseLayoutRounding" Value="True"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="#E61D2757"/>
+          <Setter Property="BorderBrush" Value="#663D8BFF"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
 
     <!-- маленькая тёмная кнопка (режимы и стиль в строке плана, меню выбора) -->
     <Style x:Key="MiniButton" TargetType="Button">
@@ -253,7 +279,7 @@
       <Setter Property="Background" Value="{StaticResource GhostBrush}"/>
       <Setter Property="BorderBrush" Value="{StaticResource GhostBorderBrush}"/>
       <Setter Property="FontSize" Value="11.5"/>
-      <Setter Property="Height" Value="26"/>
+      <Setter Property="Height" Value="28"/>
       <Setter Property="Padding" Value="10,0"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -323,11 +349,11 @@
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
-      <Setter Property="Margin" Value="0,0,8,6"/>
+      <Setter Property="Margin" Value="0,0,8,8"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="Bd" CornerRadius="13" Height="26" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="12,0">
+            <Border x:Name="Bd" CornerRadius="14" Height="28" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="12,0">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -417,7 +443,7 @@
 
     <!-- строка плана «Что поменяется»: одно приложение. Привязка к GlyphixGui.PlanRow; клики ловит ListBox (Tag: chk | icon | tile | style | alt) -->
     <DataTemplate x:Key="PlanRowTemplate">
-      <Border Background="{StaticResource RowBrush}" CornerRadius="10" Margin="0,0,6,6" Padding="10,8,10,8" MinHeight="104" ToolTip="{Binding Tip}" UseLayoutRounding="True" SnapsToDevicePixels="True">
+      <Border Background="{StaticResource RowBrush}" CornerRadius="10" Margin="0,0,8,8" Padding="12,8,12,8" MinHeight="104" ToolTip="{Binding Tip}" UseLayoutRounding="True" SnapsToDevicePixels="True">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="28"/>
@@ -437,7 +463,7 @@
           <Grid Grid.Column="2" VerticalAlignment="Center">
             <Grid.RowDefinitions>
               <RowDefinition Height="24"/>
-              <RowDefinition Height="26"/>
+              <RowDefinition Height="24"/>
               <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <Grid Grid.Row="0">
@@ -473,13 +499,13 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                  <Border CornerRadius="7" Background="#1A2350" Padding="8,2" Margin="0,0,5,0">
-                    <TextBlock Text="{Binding}" Foreground="#AEB7E0" FontSize="11"/>
+                  <Border CornerRadius="10" Height="20" Background="#1A2350" Padding="8,0" Margin="0,0,4,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding}" Foreground="#AEB7E0" FontSize="11" VerticalAlignment="Center" LineStackingStrategy="BlockLineHeight" LineHeight="14" BaselineOffset="10.5"/>
                   </Border>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <StackPanel Grid.Row="2" Orientation="Vertical">
+            <StackPanel Grid.Row="2" Orientation="Vertical" Margin="0,4,0,0">
               <StackPanel Orientation="Horizontal">
               <Button Grid.Column="0" Style="{StaticResource ModeIconButton}" Tag="icon" ToolTip="Что делать с иконкой ярлыков этого приложения" Visibility="{Binding HasIcon, Converter={StaticResource B2V}}">
                 <TextBlock><Run Text="Иконка: " Foreground="#8A93BD"/><Run Text="{Binding IconModeText, Mode=OneWay}"/><Run Text=" ▾" Foreground="#8A93BD"/></TextBlock>
@@ -534,7 +560,7 @@
         <ColumnDefinition Width="Auto"/>
       </Grid.ColumnDefinitions>
       <Image x:Name="ImgLogo" Grid.Column="0" Width="48" Height="48" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
-      <Grid Grid.Column="1" Margin="14,0,14,0" VerticalAlignment="Center">
+      <Grid Grid.Column="1" Margin="16,0,16,0" VerticalAlignment="Center">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="Auto"/>
@@ -549,14 +575,14 @@
               </LinearGradientBrush>
             </TextBlock.Foreground>
           </TextBlock>
-          <Border Margin="14,2,0,0" Height="26" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="13" Padding="12,0" VerticalAlignment="Center">
+          <Border Margin="16,0,0,0" Height="28" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="12,0" VerticalAlignment="Center">
             <TextBlock FontSize="13" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"><Run FontWeight="SemiBold" Text="by F1KS"/><Run Foreground="{StaticResource MutedBrush}" Text="  ·  Telegram "/><Hyperlink x:Name="LnkAuthor" Style="{StaticResource AuthorLink}" NavigateUri="https://t.me/Im_Flawless">@Im_Flawless</Hyperlink><Run Foreground="{StaticResource MutedBrush}" Text="  ·  Discord "/><Hyperlink x:Name="LnkDiscord" Style="{StaticResource AuthorLink}" ToolTip="Нажмите, чтобы скопировать ник"><Run x:Name="RunDiscord" Text="f1ks_"/></Hyperlink></TextBlock>
           </Border>
         </StackPanel>
-        <TextBlock x:Name="TxtVersion" Grid.Row="1" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="1,2,0,0" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="TxtVersion" Grid.Row="1" Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="1,4,0,0" TextTrimming="CharacterEllipsis"/>
       </Grid>
       <!-- появляется, только если на GitHub есть версия новее -->
-      <Button x:Name="BtnAppUpdate" Grid.Column="2" Style="{StaticResource AccentButton}" Visibility="Collapsed" MinWidth="240" MaxWidth="460" Margin="0,0,14,0" Padding="18,0" VerticalAlignment="Center"/>
+      <Button x:Name="BtnAppUpdate" Grid.Column="2" Style="{StaticResource AccentButton}" Visibility="Collapsed" MinWidth="240" MaxWidth="460" Margin="0,0,16,0" Padding="18,0" VerticalAlignment="Center"/>
       <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
         <Button x:Name="BtnLive" Style="{StaticResource PillButton}" Margin="0,0,8,0"/>
         <Button x:Name="BtnAdmin" Style="{StaticResource PillButton}"/>
@@ -577,7 +603,7 @@
           <RowDefinition Height="Auto"/>
           <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
-        <Grid Grid.Row="0" Margin="8,0,6,8">
+        <Grid Grid.Row="0" Margin="8,0,16,8">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
@@ -588,22 +614,22 @@
             <TextBlock x:Name="TxtPackSearchHint" Foreground="#5F688F" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
         </Grid>
-        <TextBlock x:Name="TxtCurrent" Grid.Row="1" Foreground="#9C92FF" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="8,0,6,8" Visibility="Collapsed"/>
+        <TextBlock x:Name="TxtCurrent" Grid.Row="1" Foreground="#9C92FF" FontSize="12.5" TextTrimming="CharacterEllipsis" Margin="8,0,16,8" Visibility="Collapsed"/>
         <!-- панель выбора нескольких стилей: «Выбрано: N · Скачать выбранные · Выбрать все · Снять» -->
         <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="8,0,0,8">
-          <TextBlock x:Name="TxtSelCount" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,14,0"/>
-          <Button x:Name="BtnSelDownload" Style="{StaticResource AccentButton}" Height="28" MinWidth="150" Padding="14,0" FontSize="12" Margin="0,2,10,2"/>
-          <Button x:Name="BtnSelAll" Style="{StaticResource GhostButton}" Height="28" MinWidth="100" Padding="12,0" FontSize="12" Margin="0,2,10,2"/>
-          <Button x:Name="BtnSelNone" Style="{StaticResource GhostButton}" Height="28" MinWidth="80" Padding="12,0" FontSize="12" Margin="0,2,0,2"/>
+          <TextBlock x:Name="TxtSelCount" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,0,16,0"/>
+          <Button x:Name="BtnSelDownload" Style="{StaticResource AccentButton}" Height="32" MinWidth="152" Padding="16,0" FontSize="12" Margin="0,0,8,0"/>
+          <Button x:Name="BtnSelAll" Style="{StaticResource GhostButton}" Height="32" MinWidth="104" Padding="16,0" FontSize="12" Margin="0,0,8,0"/>
+          <Button x:Name="BtnSelNone" Style="{StaticResource GhostButton}" Height="32" MinWidth="80" Padding="16,0" FontSize="12" Margin="0"/>
         </WrapPanel>
         <!-- вертикальный список секций (одна секция - одно семейство стилей, в ней ряд карточек с горизонтальной прокруткой); секции строятся из кода по одной -->
         <ScrollViewer x:Name="ScrSections" Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-          <StackPanel x:Name="SectionsHost" Margin="0,0,6,12"/>
+          <StackPanel x:Name="SectionsHost" Margin="0,0,8,16"/>
         </ScrollViewer>
         <TextBlock x:Name="TxtEmpty" Grid.Row="3" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="30" Visibility="Collapsed"/>
       </Grid>
 
-      <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16,16,10,14">
+      <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="16,16,8,16">
         <Grid>
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -613,22 +639,22 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
           </Grid.RowDefinitions>
-          <Grid Grid.Row="0" Margin="0,0,6,10">
+          <Grid Grid.Row="0" Margin="0,0,8,8">
             <Grid.RowDefinitions>
-              <RowDefinition Height="26"/>
+              <RowDefinition Height="28"/>
               <RowDefinition Height="20"/>
             </Grid.RowDefinitions>
             <TextBlock x:Name="TxtMatchTitle" Grid.Row="0" Foreground="{StaticResource TextBrush}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
             <TextBlock x:Name="TxtSelectedPack" Grid.Row="1" Foreground="{StaticResource MutedBrush}" FontSize="12.5" TextTrimming="CharacterEllipsis"/>
           </Grid>
           <!-- фильтры плана: Все · Заменятся · Уже стоят · Нет в паке (с счётчиками) -->
-          <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,6,0">
+          <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,8,0">
             <RadioButton x:Name="RbAll" GroupName="PlanFilter" Style="{StaticResource ChipRadio}" IsChecked="True"/>
             <RadioButton x:Name="RbReplace" GroupName="PlanFilter" Style="{StaticResource ChipRadio}"/>
             <RadioButton x:Name="RbCurrent" GroupName="PlanFilter" Style="{StaticResource ChipRadio}"/>
             <RadioButton x:Name="RbMissing" GroupName="PlanFilter" Style="{StaticResource ChipRadio}"/>
           </WrapPanel>
-          <Grid Grid.Row="2" Margin="0,0,6,10">
+          <Grid Grid.Row="2" Margin="0,0,8,8">
             <TextBox x:Name="TxtPlanSearch" Style="{StaticResource SearchBox}" MaxLength="60" Height="32"/>
             <TextBlock x:Name="TxtPlanSearchHint" Foreground="#5F688F" FontSize="13" Margin="14,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
@@ -638,7 +664,7 @@
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True"
                    VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"/>
           <TextBlock x:Name="TxtPlanEmpty" Grid.Row="3" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="20" Visibility="Collapsed"/>
-          <Grid Grid.Row="4" Margin="0,8,6,0">
+          <Grid Grid.Row="4" Margin="0,8,8,0">
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="*"/>
@@ -646,19 +672,19 @@
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <CheckBox x:Name="ChkPlanAll" Grid.Column="0" Style="{StaticResource DarkCheck}" VerticalAlignment="Center"/>
-            <TextBlock x:Name="TxtPlanSel" Grid.Column="1" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="14,0,10,0" TextTrimming="CharacterEllipsis"/>
-            <Button x:Name="BtnModeSel" Grid.Column="2" Style="{StaticResource GhostButton}" Height="30" MinWidth="170" Padding="14,0" FontSize="12" Margin="0,0,8,0"/>
-            <Button x:Name="BtnUndoSel" Grid.Column="3" Style="{StaticResource GhostButton}" Height="30" MinWidth="170" Padding="14,0" FontSize="12"/>
+            <TextBlock x:Name="TxtPlanSel" Grid.Column="1" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" Margin="16,0,8,0" TextTrimming="CharacterEllipsis"/>
+            <Button x:Name="BtnModeSel" Grid.Column="2" Style="{StaticResource GhostButton}" Height="32" MinWidth="168" Padding="16,0" FontSize="12" Margin="0,0,8,0"/>
+            <Button x:Name="BtnUndoSel" Grid.Column="3" Style="{StaticResource GhostButton}" Height="32" MinWidth="168" Padding="16,0" FontSize="12"/>
           </Grid>
-          <TextBlock x:Name="TxtMatchSummary" Grid.Row="5" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,6,0"/>
+          <TextBlock x:Name="TxtMatchSummary" Grid.Row="5" Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,8,0"/>
         </Grid>
       </Border>
     </Grid>
 
     <!-- Панель действий: ряд 1 - кнопки, ряд 2 - галочки; все колонки заданы явно -->
-    <Grid Grid.Row="2" Margin="28,4,28,6">
+    <Grid Grid.Row="2" Margin="28,4,28,8">
       <Grid.RowDefinitions>
-        <RowDefinition Height="44"/>
+        <RowDefinition Height="48"/>
         <RowDefinition Height="Auto" MinHeight="30"/>
       </Grid.RowDefinitions>
       <Grid Grid.Row="0">
@@ -670,43 +696,43 @@
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        <Button x:Name="BtnUpdate" Grid.Column="0" Style="{StaticResource AccentButton}" MinWidth="140" Margin="0,0,10,0"/>
-        <Button x:Name="BtnUndo" Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="130" Margin="0,0,10,0"/>
-        <Button x:Name="BtnOpen" Grid.Column="2" Style="{StaticResource GhostButton}" MinWidth="140" Margin="0,0,10,0"/>
-        <Button x:Name="BtnMenu" Grid.Column="3" Style="{StaticResource GhostButton}" Content="⋯" MinWidth="44" Width="44" Padding="0"/>
+        <Button x:Name="BtnUpdate" Grid.Column="0" Style="{StaticResource AccentButton}" MinWidth="144" Margin="0,0,8,0"/>
+        <Button x:Name="BtnUndo" Grid.Column="1" Style="{StaticResource GhostButton}" MinWidth="136" Margin="0,0,8,0"/>
+        <Button x:Name="BtnOpen" Grid.Column="2" Style="{StaticResource GhostButton}" MinWidth="144" Margin="0,0,8,0"/>
+        <Button x:Name="BtnMenu" Grid.Column="3" Style="{StaticResource GhostButton}" Content="⋯" MinWidth="36" Width="36" Padding="0"/>
         <TextBlock Grid.Column="5" VerticalAlignment="Center" FontSize="12">
           <Hyperlink x:Name="LnkGitHub" NavigateUri="https://github.com/F1KS-FK/glyphix" Foreground="#7F9BFF" TextDecorations="None">GitHub</Hyperlink>
         </TextBlock>
       </Grid>
       <!-- «Куда применять»: галочки целей в WrapPanel, на узком окне переносятся -->
       <WrapPanel Grid.Row="1" Orientation="Horizontal">
-        <TextBlock x:Name="TxtWhere" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,3,14,3"/>
-        <CheckBox x:Name="ChkShortcuts" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3"/>
-        <CheckBox x:Name="ChkAuto" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3"/>
-        <CheckBox x:Name="ChkTiles" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,20,3" Visibility="Collapsed"/>
-        <CheckBox x:Name="ChkSystem" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,8,3"/>
-        <CheckBox x:Name="ChkSystemAdmin" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,3,20,3"/>
-        <CheckBox x:Name="ChkLive" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,8,3"/>
-        <CheckBox x:Name="ChkLiveAutostart" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,3,20,3"/>
-        <CheckBox x:Name="ChkAllUsers" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,20,3"/>
-        <CheckBox x:Name="ChkNoName" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,3,20,3" Visibility="Collapsed"/>
-        <CheckBox x:Name="ChkRestart" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,3,0,3"/>
+        <TextBlock x:Name="TxtWhere" Foreground="{StaticResource MutedBrush}" FontSize="13" VerticalAlignment="Center" Margin="0,4,16,4"/>
+        <CheckBox x:Name="ChkShortcuts" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,4,24,4"/>
+        <CheckBox x:Name="ChkAuto" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,4,24,4"/>
+        <CheckBox x:Name="ChkTiles" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,4,24,4" Visibility="Collapsed"/>
+        <CheckBox x:Name="ChkSystem" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,4,8,4"/>
+        <CheckBox x:Name="ChkSystemAdmin" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,4,24,4"/>
+        <CheckBox x:Name="ChkLive" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,4,8,4"/>
+        <CheckBox x:Name="ChkLiveAutostart" Style="{StaticResource DarkCheck}" IsChecked="False" IsEnabled="False" VerticalAlignment="Center" FontSize="12" Margin="0,4,24,4"/>
+        <CheckBox x:Name="ChkAllUsers" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,4,24,4"/>
+        <CheckBox x:Name="ChkNoName" Style="{StaticResource DarkCheck}" IsChecked="False" VerticalAlignment="Center" Margin="0,4,24,4" Visibility="Collapsed"/>
+        <CheckBox x:Name="ChkRestart" Style="{StaticResource DarkCheck}" IsChecked="True" VerticalAlignment="Center" Margin="0,4,0,4"/>
       </WrapPanel>
       <Popup x:Name="PopMenu" PlacementTarget="{Binding ElementName=BtnMenu}" Placement="Top" StaysOpen="False" AllowsTransparency="True">
         <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="8">
           <StackPanel>
-            <Button x:Name="BtnCheckUpd" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
-            <Button x:Name="BtnUndoOnly" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
-            <Button x:Name="BtnReport" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
-            <Button x:Name="BtnResetApps" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
-            <Button x:Name="BtnClearCache" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,6"/>
+            <Button x:Name="BtnCheckUpd" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,8"/>
+            <Button x:Name="BtnUndoOnly" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,8"/>
+            <Button x:Name="BtnReport" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,8"/>
+            <Button x:Name="BtnResetApps" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,8"/>
+            <Button x:Name="BtnClearCache" Style="{StaticResource GhostButton}" MinWidth="200" Margin="0,0,0,8"/>
             <Button x:Name="BtnUninstall" Style="{StaticResource GhostButton}" MinWidth="200"/>
           </StackPanel>
         </Border>
       </Popup>
       <!-- общее всплывающее меню выбора: режим иконки / плитки, стиль приложения (наполняется из кода) -->
       <Popup x:Name="PopChoice" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">
-        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="10" Margin="8">
+        <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="8" Margin="8">
           <ScrollViewer MaxHeight="440" MaxWidth="460" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel x:Name="PopChoiceItems" MinWidth="170"/>
           </ScrollViewer>
@@ -730,7 +756,7 @@
         </Grid.ColumnDefinitions>
         <TextBlock x:Name="TxtStatus" Grid.Column="0" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
         <TextBlock x:Name="TxtPct" Grid.Column="1" Foreground="#9C92FF" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"/>
-        <Button x:Name="BtnLog" Grid.Column="2" Style="{StaticResource GhostButton}" Height="26" MinWidth="88" Padding="12,0" FontSize="12" VerticalAlignment="Center"/>
+        <Button x:Name="BtnLog" Grid.Column="2" Style="{StaticResource GhostButton}" Height="28" MinWidth="88" Padding="12,0" FontSize="12" VerticalAlignment="Center"/>
       </Grid>
       <Border x:Name="LogPanel" Grid.Row="2" Visibility="Collapsed" Margin="28,0,28,16" Background="#050815" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10">
         <TextBox x:Name="TxtLog" Height="150" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="#AEB7E0" FontFamily="Consolas" FontSize="12" Padding="10,8"/>

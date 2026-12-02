@@ -1408,9 +1408,11 @@ function Update-CardHighlight {
 # плашка состояния на карточке: применён / скачан / не скачан / есть обновление
 function New-StatePill {
     param([string]$Text, [bool]$Accent)
+    # фиксированная высота 22, поля 10 слева и справа; строка текста 14 с базовой линией 10.5 - буквы (и строчные, и заглавные) по центру плашки, без «провала» вниз от межстрочного запаса шрифта
     $pill = New-Object System.Windows.Controls.Border
-    $pill.CornerRadius = New-Object System.Windows.CornerRadius(8)
-    $pill.Padding = New-Object System.Windows.Thickness(8, 2, 8, 2)
+    $pill.Height = 22
+    $pill.CornerRadius = New-Object System.Windows.CornerRadius(11)
+    $pill.Padding = New-Object System.Windows.Thickness(10, 0, 10, 0)
     $pill.VerticalAlignment = 'Center'
     if ($Accent) {
         $pill.Background = (Get-Res 'AccentBrush')
@@ -1420,6 +1422,11 @@ function New-StatePill {
         $tb = New-Text $Text 11 'MutedBrush'
     }
     $tb.TextTrimming = 'CharacterEllipsis'
+    $tb.VerticalAlignment = 'Center'
+    $tb.HorizontalAlignment = 'Center'
+    $tb.LineStackingStrategy = 'BlockLineHeight'
+    $tb.LineHeight = 14
+    $tb.BaselineOffset = 10.5
     $pill.MaxWidth = 150
     $pill.Child = $tb
     return $pill
@@ -1457,35 +1464,39 @@ function New-RowDef {
     return $rd
 }
 
-# Карточка варианта: фиксированный размер (как в 2.x: 288x250 + поля 6), строки заданы жёстко - текст высоту не растягивает.
-# Превью - Image (картинку подгружает таймер превью через Set-ImageSource), поверх: галочка выбора (слева) и звезда «в избранное» (справа).
+# Карточка варианта: фиксированный размер 288x256 (поля 8 со всех сторон, сетка 8 px), строки заданы жёстко - текст высоту не растягивает.
+# Внутренний отступ 12 (рамка 1 + Padding 11) одинаков сверху (до превью), слева, справа и снизу (до кнопок).
+# Строки: превью 96 | 8 | заголовок 28 | автор 20 | описание (*, до 2 строк) | 8 | кнопки 34.
+# Превью - Image (картинку подгружает таймер превью через Set-ImageSource), поверх: галочка выбора (слева) и звезда «в избранное» (справа) - одинаковые плашки 28x28 зеркально.
 function New-VariantCard {
     param($C, [string]$AppliedBaseId)
     $id = [string]$C.Id
     $card = New-Object System.Windows.Controls.Border
     $card.Style = (Get-Res 'CardStyle')
     $card.Width = 288
-    $card.Height = 250
-    $card.Margin = New-Object System.Windows.Thickness(6)
+    $card.Height = 256
+    $card.Margin = New-Object System.Windows.Thickness(8)
+    $card.Padding = New-Object System.Windows.Thickness(11)
     $card.Tag = $id
     $card.Cursor = [System.Windows.Input.Cursors]::Hand
     $card.ToolTip = ([string]$C.SectionTitle + ' · ' + [string]$C.Title)
     $g = New-Object System.Windows.Controls.Grid
-    foreach ($h in @(92, 34, 20, 36)) { [void]$g.RowDefinitions.Add((New-RowDef $h)) }
+    foreach ($h in @(96, 8, 28, 20)) { [void]$g.RowDefinitions.Add((New-RowDef $h)) }
     [void]$g.RowDefinitions.Add((New-RowDef 0 $true))
+    foreach ($h in @(8, 34)) { [void]$g.RowDefinitions.Add((New-RowDef $h)) }
 
-    # превью 266x92 со скруглением (Clip), пока картинка грузится - тёмная подложка
+    # превью 264x96 со скруглением (Clip), пока картинка грузится - тёмная подложка
     $pv = New-Object System.Windows.Controls.Grid
     $bg = New-Object System.Windows.Controls.Border
     $bg.CornerRadius = New-Object System.Windows.CornerRadius(10)
     $bg.Background = (Get-Res 'RowBrush')
     [void]$pv.Children.Add($bg)
     $img = New-Object System.Windows.Controls.Image
-    $img.Width = 266
-    $img.Height = 92
+    $img.Width = 264
+    $img.Height = 96
     $img.Stretch = [System.Windows.Media.Stretch]::UniformToFill
     $clip = New-Object System.Windows.Media.RectangleGeometry
-    $clip.Rect = New-Object System.Windows.Rect(0, 0, 266, 92)
+    $clip.Rect = New-Object System.Windows.Rect(0, 0, 264, 96)
     $clip.RadiusX = 10
     $clip.RadiusY = 10
     $img.Clip = $clip
@@ -1494,16 +1505,14 @@ function New-VariantCard {
     $pp = [string]$C.PreviewPath
     if (-not $pp) { $pp = [string](Get-VariantPreviewPath $id) }
     if ($pp) { $script:ThumbQueue.Enqueue(@{ Image = $img; Path = $pp; Width = 600 }) }
-    # галочка выбора (поверх превью, слева сверху): несколько стилей можно скачать разом
+    # галочка выбора (поверх превью, слева сверху): несколько стилей можно скачать разом. Плашка 28x28 (стиль CornerBadge), квадрат 18 ровно по центру
     $ckBox = New-Object System.Windows.Controls.Border
-    $ckBox.CornerRadius = New-Object System.Windows.CornerRadius(8)
-    $ckBox.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(190, 7, 10, 24))
-    $ckBox.Padding = New-Object System.Windows.Thickness(5, 0, 5, 0)
-    $ckBox.Margin = New-Object System.Windows.Thickness(6)
+    $ckBox.Style = (Get-Res 'CornerBadge')
     $ckBox.HorizontalAlignment = 'Left'
-    $ckBox.VerticalAlignment = 'Top'
     $chk = New-Object System.Windows.Controls.CheckBox
     $chk.Style = (Get-Res 'DarkCheck')
+    $chk.HorizontalAlignment = 'Center'
+    $chk.VerticalAlignment = 'Center'
     $chk.Tag = $id
     $chk.ToolTip = $script:T.CheckTip
     $chk.IsChecked = [bool]$script:Checked.ContainsKey($id)
@@ -1512,23 +1521,29 @@ function New-VariantCard {
     [void]$pv.Children.Add($ckBox)
     if (-not $script:CardChecks.ContainsKey($id)) { $script:CardChecks[$id] = [System.Collections.Generic.List[object]]::new() }
     $script:CardChecks[$id].Add($chk.psobject.BaseObject)
-    # звезда «в избранное» (справа сверху)
+    # звезда «в избранное» (справа сверху): векторная звезда (Path в поле 24x24 через Viewbox 16x16) по центру той же плашки 28x28; при наведении плашка светлеет
     $star = New-Object System.Windows.Controls.Border
-    $star.Width = 28
-    $star.Height = 28
-    $star.CornerRadius = New-Object System.Windows.CornerRadius(14)
-    $star.Background = New-Object System.Windows.Media.SolidColorBrush([System.Windows.Media.Color]::FromArgb(190, 7, 10, 24))
-    $star.Margin = New-Object System.Windows.Thickness(6)
+    $star.Style = (Get-Res 'CornerBadge')
     $star.HorizontalAlignment = 'Right'
-    $star.VerticalAlignment = 'Top'
     $star.Cursor = [System.Windows.Input.Cursors]::Hand
     $star.Tag = $id
     $star.ToolTip = $(if ($C.IsFavorite) { $script:T.FavOff } else { $script:T.FavOn })
-    $st = New-Text $(if ($C.IsFavorite) { '★' } else { '☆' }) 16 $(if ($C.IsFavorite) { 'StarBrush' } else { 'MutedBrush' }) 'Normal'
-    $st.HorizontalAlignment = 'Center'
-    $st.VerticalAlignment = 'Center'
-    $st.Margin = New-Object System.Windows.Thickness(0, -1, 0, 0)
-    $star.Child = $st
+    $sp = New-Object System.Windows.Shapes.Path
+    $sp.Data = (Get-Res 'StarGeometry')
+    $sp.StrokeThickness = 1.8
+    $sp.StrokeLineJoin = [System.Windows.Media.PenLineJoin]::Round
+    if ($C.IsFavorite) { $sp.Fill = (Get-Res 'StarBrush'); $sp.Stroke = (Get-Res 'StarBrush') } else { $sp.Fill = [System.Windows.Media.Brushes]::Transparent; $sp.Stroke = (Get-Res 'MutedBrush') }
+    $sbox = New-Object System.Windows.Controls.Grid
+    $sbox.Width = 24
+    $sbox.Height = 24
+    [void]$sbox.Children.Add($sp)
+    $vb = New-Object System.Windows.Controls.Viewbox
+    $vb.Width = 16
+    $vb.Height = 16
+    $vb.HorizontalAlignment = 'Center'
+    $vb.VerticalAlignment = 'Center'
+    $vb.Child = $sbox
+    $star.Child = $vb
     $star.Add_MouseLeftButtonUp({ param($s, $e) try { $e.Handled = $true; Toggle-Favorite ([string]$s.Tag) } catch { Show-Error $_ 'избранное' } })
     [void]$pv.Children.Add($star)
     [System.Windows.Controls.Grid]::SetRow($pv, 0)
@@ -1539,10 +1554,12 @@ function New-VariantCard {
     $h1 = New-Object System.Windows.Controls.ColumnDefinition; $h1.Width = New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)
     $h2 = New-Object System.Windows.Controls.ColumnDefinition; $h2.Width = [System.Windows.GridLength]::Auto
     [void]$head.ColumnDefinitions.Add($h1); [void]$head.ColumnDefinitions.Add($h2)
-    $head.Margin = New-Object System.Windows.Thickness(2, 0, 0, 0)
     $nm = New-Text ([string]$C.Title) 16 'TextBrush' 'SemiBold'
     $nm.TextTrimming = 'CharacterEllipsis'
     $nm.VerticalAlignment = 'Center'
+    $nm.LineStackingStrategy = 'BlockLineHeight'      # строка 20 с базовой линией 15.5: середина заглавных букв = середина строки 28 = середина плашки состояния
+    $nm.LineHeight = 20
+    $nm.BaselineOffset = 15.5
     $nm.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0)
     [void]$head.Children.Add($nm)
     $stateText = if ($C.IsApplied) { Format-AppliedPill $C.AppliedTargets $script:T.Applied } elseif ($C.State -eq 'ready') { $script:T.StateReady } elseif ($C.State -eq 'stale') { $script:T.StateStale } else { $script:T.StateNone }
@@ -1567,38 +1584,45 @@ function New-VariantCard {
     }
     [System.Windows.Controls.Grid]::SetColumn($pill, 1)
     [void]$head.Children.Add($pill)
-    [System.Windows.Controls.Grid]::SetRow($head, 1)
+    [System.Windows.Controls.Grid]::SetRow($head, 2)
     [void]$g.Children.Add($head)
 
     $metaText = [string]$C.Author
     if ($C.Version) { $metaText += ' · v' + $C.Version }
     if ([int]$C.IconCount -gt 0) { $metaText += ' · ' + ($script:T.IconsN -f $C.IconCount) }
     $meta = New-Text $metaText 12 'MutedBrush'
-    $meta.Margin = New-Object System.Windows.Thickness(2, 0, 0, 0)
     $meta.VerticalAlignment = 'Center'
     $meta.TextTrimming = 'CharacterEllipsis'
-    [System.Windows.Controls.Grid]::SetRow($meta, 2)
+    [System.Windows.Controls.Grid]::SetRow($meta, 3)
     [void]$g.Children.Add($meta)
     if ($C.Blurb) {
         $ds = New-Text ([string]$C.Blurb) 12 'MutedBrush'
         $ds.TextWrapping = 'Wrap'
-        $ds.TextTrimming = 'CharacterEllipsis'
+        $ds.TextTrimming = 'CharacterEllipsis'          # не больше 2 строк по 16: MaxHeight 32 обрезает третью, последняя видимая строка - с многоточием
+        $ds.LineStackingStrategy = 'BlockLineHeight'
+        $ds.LineHeight = 16
+        $ds.MaxHeight = 32
         $ds.VerticalAlignment = 'Top'
-        $ds.Margin = New-Object System.Windows.Thickness(2, 2, 0, 0)
+        $ds.Margin = New-Object System.Windows.Thickness(0, 2, 0, 0)
         $ds.ToolTip = [string]$C.Blurb
-        [System.Windows.Controls.Grid]::SetRow($ds, 3)
+        [System.Windows.Controls.Grid]::SetRow($ds, 4)
         [void]$g.Children.Add($ds)
     }
-    # кнопки: три фиксированные колонки (Применить | Скачать | корзина), всегда в одном и том же месте карточки
+    # кнопки: три фиксированные колонки 104 | 8 + 104 | * (Применить | Скачать | корзина 34x34 у правого края), всегда в одном и том же месте карточки;
+    # без «Скачать» колонка остаётся пустой - «Применить» и корзина не сдвигаются. Все кнопки высотой 34, «Применить» и «Скачать» - ровно 104
     $row = New-Object System.Windows.Controls.Grid
-    $c1 = New-Object System.Windows.Controls.ColumnDefinition; $c1.Width = New-Object System.Windows.GridLength(112)
-    $c2 = New-Object System.Windows.Controls.ColumnDefinition; $c2.Width = New-Object System.Windows.GridLength(100)
+    $c1 = New-Object System.Windows.Controls.ColumnDefinition; $c1.Width = New-Object System.Windows.GridLength(104)
+    $c2 = New-Object System.Windows.Controls.ColumnDefinition; $c2.Width = New-Object System.Windows.GridLength(112)
     $c3 = New-Object System.Windows.Controls.ColumnDefinition; $c3.Width = New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)
     [void]$row.ColumnDefinitions.Add($c1); [void]$row.ColumnDefinitions.Add($c2); [void]$row.ColumnDefinitions.Add($c3)
-    $row.VerticalAlignment = 'Center'
-    $row.Height = 36
+    $row.Height = 34
     $btn = New-Object System.Windows.Controls.Button
     $btn.Style = (Get-Res 'AccentButton')
+    $btn.Width = 104
+    $btn.MinWidth = 104
+    $btn.Height = 34
+    $btn.Padding = New-Object System.Windows.Thickness(0)
+    $btn.HorizontalAlignment = 'Left'
     $btn.Content = $script:T.Apply
     $btn.Tag = $id
     $btn.IsEnabled = (-not $script:BusyNow)
@@ -1611,8 +1635,11 @@ function New-VariantCard {
         $dl.Content = $script:T.Download
         $dl.Tag = $id
         $dl.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
-        $dl.MinWidth = 0                     # колонка 100 px: стиль GhostButton (MinWidth 96) + отступ не влезали - правый край кнопки обрезался
-        $dl.Padding = New-Object System.Windows.Thickness(12, 0, 12, 0)
+        $dl.Width = 104                      # колонка 112 = отступ 8 + кнопка 104 (раньше 100 = 8 + 92 при MinWidth стиля 96: правый край обрезался)
+        $dl.MinWidth = 104
+        $dl.Height = 34
+        $dl.Padding = New-Object System.Windows.Thickness(0)
+        $dl.HorizontalAlignment = 'Left'
         $dl.ToolTip = ($script:T.DownloadTip -f $C.BaseName)
         $dl.IsEnabled = (-not $script:BusyNow)
         $dl.Add_Click({ param($s, $e) try { Invoke-Download ([string]$s.Tag) } catch { Show-Error $_ 'Скачать' } })
@@ -1625,8 +1652,9 @@ function New-VariantCard {
         $del.Style = (Get-Res 'GhostButton')
         $del.Content = $script:T.Delete
         $del.Tag = $id
-        $del.MinWidth = 40
-        $del.Width = 40
+        $del.MinWidth = 34
+        $del.Width = 34
+        $del.Height = 34
         $del.Padding = New-Object System.Windows.Thickness(0)
         $del.HorizontalAlignment = 'Right'
         $del.ToolTip = ($script:T.DeleteTip -f $C.BaseName, '…')
@@ -1640,7 +1668,7 @@ function New-VariantCard {
         [void]$row.Children.Add($del)
         $script:CardButtons += $del
     }
-    [System.Windows.Controls.Grid]::SetRow($row, 4)
+    [System.Windows.Controls.Grid]::SetRow($row, 6)
     [void]$g.Children.Add($row)
     $card.Child = $g
     $card.Add_MouseLeftButtonUp({
@@ -1694,12 +1722,13 @@ function New-SectionView {
     $sec.BorderBrush = (Get-Res 'SectionBorderBrush')
     $sec.BorderThickness = New-Object System.Windows.Thickness(1)
     $sec.CornerRadius = New-Object System.Windows.CornerRadius(18)
-    $sec.Padding = New-Object System.Windows.Thickness(16, 14, 16, 8)
-    $sec.Margin = New-Object System.Windows.Thickness(0, 0, 0, 14)
+    $sec.Padding = New-Object System.Windows.Thickness(16, 16, 16, 16)     # + поля карточки 8: от рамки секции до рамки карточки 24 слева, справа и снизу
+    $sec.Margin = New-Object System.Windows.Thickness(0, 0, 0, 16)
     $sec.Tag = [string]$M.Id
     $g = New-Object System.Windows.Controls.StackPanel
     $hd = New-Object System.Windows.Controls.Grid
-    $hd.Margin = New-Object System.Windows.Thickness(6, 0, 6, 8)
+    $hd.Margin = New-Object System.Windows.Thickness(8, 0, 8, 0)           # слева 8 = поле карточки: акцентная полоса заголовка на одной линии с левой рамкой первой карточки
+    $hd.Height = 40
     $ha = New-Object System.Windows.Controls.ColumnDefinition; $ha.Width = New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)
     $hb = New-Object System.Windows.Controls.ColumnDefinition; $hb.Width = [System.Windows.GridLength]::Auto
     [void]$hd.ColumnDefinitions.Add($ha); [void]$hd.ColumnDefinitions.Add($hb)
@@ -1736,6 +1765,7 @@ function New-SectionView {
     $sv.HorizontalScrollBarVisibility = 'Hidden'
     $sv.VerticalScrollBarVisibility = 'Disabled'
     $sv.Focusable = $false
+    $sv.Height = 272                                                        # карточка 256 + поля 8 + 8: окно ряда задано целым числом (кратно 4 - целые пиксели и на 125 %), нижняя рамка карточки не срезается
     $strip = New-Object System.Windows.Controls.StackPanel
     $strip.Orientation = 'Horizontal'
     foreach ($c in @($M.Cards)) {
@@ -1748,20 +1778,20 @@ function New-SectionView {
     $nl.Content = '‹'
     $nl.HorizontalAlignment = 'Left'
     $nl.VerticalAlignment = 'Top'
-    $nl.Margin = New-Object System.Windows.Thickness(2, 44, 0, 0)          # на уровне превью (середина картинки), а не поверх названий и кнопок
+    $nl.Margin = New-Object System.Windows.Thickness(2, 49, 0, 0)          # на уровне превью (середина картинки 8 + 12 + 48 = 68, кнопка 38), а не поверх названий и кнопок
     $nl.Visibility = 'Collapsed'
     $nl.Tag = $sv
-    $nl.Add_Click({ param($s, $e) try { $x = $s.Tag; $x.ScrollToHorizontalOffset([Math]::Max(0.0, [double]$x.HorizontalOffset - 300)) } catch { Show-Error $_ 'прокрутка' } })
+    $nl.Add_Click({ param($s, $e) try { $x = $s.Tag; $x.ScrollToHorizontalOffset([Math]::Max(0.0, [double]$x.HorizontalOffset - 304)) } catch { Show-Error $_ 'прокрутка' } })
     [void]$rowHost.Children.Add($nl)
     $nr = New-Object System.Windows.Controls.Button
     $nr.Style = (Get-Res 'NavButton')
     $nr.Content = '›'
     $nr.HorizontalAlignment = 'Right'
     $nr.VerticalAlignment = 'Top'
-    $nr.Margin = New-Object System.Windows.Thickness(0, 44, 2, 0)
+    $nr.Margin = New-Object System.Windows.Thickness(0, 49, 2, 0)
     $nr.Visibility = 'Collapsed'
     $nr.Tag = $sv
-    $nr.Add_Click({ param($s, $e) try { $x = $s.Tag; $x.ScrollToHorizontalOffset([Math]::Min([double]$x.ScrollableWidth, [double]$x.HorizontalOffset + 300)) } catch { Show-Error $_ 'прокрутка' } })
+    $nr.Add_Click({ param($s, $e) try { $x = $s.Tag; $x.ScrollToHorizontalOffset([Math]::Min([double]$x.ScrollableWidth, [double]$x.HorizontalOffset + 304)) } catch { Show-Error $_ 'прокрутка' } })
     [void]$rowHost.Children.Add($nr)
     $sv.Tag = @{ Left = $nl; Right = $nr }
     $sv.Add_ScrollChanged({ param($s, $e) try { Update-RowNav $s } catch { } })
