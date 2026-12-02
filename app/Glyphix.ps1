@@ -31,7 +31,8 @@ param(
     [switch]$Variants,
     [string[]]$UndoApp,
     [string]$ApplySystemAdmin,
-    [switch]$UndoSystemAdmin
+    [switch]$UndoSystemAdmin,
+    [switch]$ElevatedRestart      # новый экземпляр после «Перезапустить с правами администратора»: ждёт до 10 с, пока старое окно отпустит мьютекс единственного экземпляра
 )
 
 $ErrorActionPreference = 'Stop'
@@ -676,18 +677,28 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 
 # Один экземпляр окна: именованный мьютекс сессии. Второй запуск лишь сообщает, что приложение уже открыто, и выходит
 # (два окна писали бы в одни и те же state.json/backup и мешали бы обновлению файлов).
+# -ElevatedRestart (перезапуск с правами администратора): старое окно закрывается само, поэтому ждём его мьютекс до 10 с (Wait-ForCondition).
 $script:InstanceMutex = $null
-$gxAlready = $false
-try {
-    $gxNew = $false
-    $script:InstanceMutex = New-Object System.Threading.Mutex($false, 'Local\Glyphix.App', [ref]$gxNew)
-    if (-not $gxNew) { $gxAlready = $true }
-} catch {
-    for ($gxE = $_.Exception; $gxE; $gxE = $gxE.InnerException) { if ($gxE -is [UnauthorizedAccessException]) { $gxAlready = $true } }      # создан другим уровнем доступа (например, повышенным процессом) - значит, окно уже есть
-    if (-not $gxAlready) { try { Write-Log ('Мьютекс единственного экземпляра недоступен: ' + $_.Exception.Message) } catch { } }      # не смогли проверить - работаем как раньше
+# 'acquired' - мьютекс наш; 'busy' - занят (или создан другим уровнем доступа, например повышенным процессом - значит, окно уже есть); 'unknown' - проверить не смогли, работаем как раньше
+function Enter-InstanceMutex {
+    try {
+        $gxNew = $false
+        $m = New-Object System.Threading.Mutex($false, 'Local\Glyphix.App', [ref]$gxNew)
+        if ($gxNew) { $script:InstanceMutex = $m; return 'acquired' }
+        try { $m.Dispose() } catch { }
+        return 'busy'
+    } catch {
+        for ($gxE = $_.Exception; $gxE; $gxE = $gxE.InnerException) { if ($gxE -is [UnauthorizedAccessException]) { return 'busy' } }
+        try { Write-Log ('Мьютекс единственного экземпляра недоступен: ' + $_.Exception.Message) } catch { }
+        return 'unknown'
+    }
 }
-if ($gxAlready) {
-    if ($script:InstanceMutex) { try { $script:InstanceMutex.Dispose() } catch { } }
+$gxState = Enter-InstanceMutex
+if ($gxState -eq 'busy' -and $ElevatedRestart) {
+    [void](Wait-ForCondition -TimeoutMs $script:SI_ElevatedRestartWaitMs -StepMs 200 -Check { $script:gxState = Enter-InstanceMutex; return ($script:gxState -ne 'busy') })
+    if ($gxState -eq 'busy') { try { Write-Log 'Перезапуск с правами администратора: старое окно не закрылось за 10 с' } catch { } }
+}
+if ($gxState -eq 'busy') {
     [void][System.Windows.MessageBox]::Show('Glyphix уже открыт', 'Glyphix', 'OK', 'Information')
     exit 0
 }
@@ -731,8 +742,19 @@ $T = @{
     ElevRefused  = 'Отказ: повышенный процесс запущен от другой учётной записи администратора, ничего не изменено'
     ElevBlocked  = 'Нельзя работать: {0}'
     LinkCopied   = 'Из-под администратора ссылки не открываются - адрес скопирован в буфер обмена: {0}'
-    Admin        = '● Администратор'
+    Admin        = 'Права администратора ✓'
+    AdminTip     = 'Glyphix работает с правами администратора: системные иконки и общие ярлыки применяются без повторных запросов Windows'
     NoAdmin      = 'Без прав администратора'
+    NoAdminTip   = 'Перезапустить Glyphix с правами администратора — Windows спросит один раз, дальше применение системных иконок и общих ярлыков пойдёт без повторных запросов'
+    ElevNotGranted = 'Права не выданы'
+    ElevRestartFail = 'Не удалось перезапустить с правами администратора, подробности - в журнале'
+    ElevNoLauncher = 'Не найден Glyphix.exe или Glyphix.ps1 для перезапуска'
+    ElevOtherUser = 'Права администратора выданы другой учётной записью — запусти Glyphix от своей'
+    ElevOtherUserAsk = 'Ваша учётная запись не администратор: Windows запросит пароль ДРУГОЙ учётной записи, и Glyphix изменил бы не ваш рабочий стол. Запустите Glyphix от своей учётной записи администратора.'
+    ElevStarting = 'Перезапускаю с правами администратора...'
+    ChipOn       = 'Помощник: работает ●'
+    ChipOff      = 'Помощник: выключен ○'
+    ChipTip      = 'Маленький Glyphix в трее меняет иконки запущенных незакреплённых программ. Можно закрыть главное окно — помощник продолжит работать'
     Ready        = 'Готово'
     Updating     = 'Проверяю обновления паков...'
     AppUpdate    = 'Доступна версия {0} — обновить приложение'
@@ -938,7 +960,7 @@ try {
     exit 1
 }
 $script:ui = @{}
-$names = @('ImgLogo', 'TxtVersion', 'TxtAdmin', 'TxtPacksTitle', 'TxtPackSearch', 'TxtPackSearchHint', 'ScrSections', 'SectionsHost', 'TxtEmpty',
+$names = @('ImgLogo', 'TxtVersion', 'BtnAdmin', 'BtnLive', 'TxtPacksTitle', 'TxtPackSearch', 'TxtPackSearchHint', 'ScrSections', 'SectionsHost', 'TxtEmpty',
     'TxtMatchTitle', 'TxtSelectedPack', 'RbAll', 'RbReplace', 'RbCurrent', 'RbMissing', 'TxtPlanSearch', 'TxtPlanSearchHint', 'PlanList', 'TxtPlanEmpty',
     'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'BtnModeSel', 'BtnResetApps', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto', 'TxtWhere', 'ChkShortcuts', 'ChkSystem', 'ChkSystemAdmin', 'ChkLive', 'ChkLiveAutostart', 'TxtCurrent', 'BtnUndoOnly',
     'LnkGitHub', 'LnkAuthor', 'LnkDiscord', 'RunDiscord', 'PopMenu', 'PopChoice', 'PopChoiceItems', 'BtnCheckUpd', 'BtnReport', 'BtnUninstall', 'BtnClearCache',
@@ -2835,9 +2857,87 @@ Uninstall-App -RestartExplorer:([bool]$p.Restart)
     }
 }
 
+# ---- помощник иконок открытых окон (3.1.5): переключатель не зависит от целей применения ----
+# Галочка «Иконки открытых окон» и плашка «Помощник» в шапке - один и тот же переключатель (state.json: LiveEnabled); плашка показывает, работает ли помощник на самом деле.
+function Update-LiveChip {
+    $run = $false
+    try { $run = [bool](Test-LiveRunning) } catch { }       # дешёвая проверка мьютекса, без WMI
+    $script:ui.BtnLive.Content = $(if ($run) { $script:T.ChipOn } else { $script:T.ChipOff })
+    $script:ui.BtnLive.Foreground = (Get-Res $(if ($run) { 'TextBrush' } else { 'MutedBrush' }))
+    return $run
+}
+# галочки - по сохранённому состоянию, плашка - по факту
+function Sync-LiveControls {
+    try { $script:ui.ChkLive.IsChecked = [bool](Get-LiveEnabled); $script:ui.ChkLiveAutostart.IsChecked = [bool](Get-LiveAutostart) } catch { }
+    Update-TargetControls
+    [void](Update-LiveChip)
+}
+# Включить / выключить помощника (галочка и плашка вызывают одно и то же). Операция в фоне; занято - возвращаем прежнее состояние.
+function Invoke-LiveSwitch {
+    param([bool]$On)
+    if ($script:Job -or $script:BgPending) { Sync-LiveControls; Set-Status $script:T.LiveBusy; return }
+    $script:ui.ChkLive.IsChecked = $On
+    Update-TargetControls
+    Start-Bg -WaitSilent -Title $script:T.LiveChk -Params @{ On = $On } -Body @'
+param($p)
+Switch-LiveHelper -On ([bool]$p.On)
+'@ -OnDone {
+        param($res)
+        if ($res -and $res.Error) { Show-Error $res 'живые значки'; $res = $null }
+        if ($res -and $res.On -and -not $res.Ok) { Sync-LiveControls; Set-Status $script:T.LiveNoExe }
+        elseif ($res) { Sync-LiveControls; Set-Status $(if ($res.On) { $script:T.LiveOn } else { $script:T.LiveOff }) }
+        else { Sync-LiveControls }
+    }
+}
+# при запуске окна: помощник включён, но не работает - тихо запускаем (Invoke-LiveStartupCheck: Get-LiveStartupDecision).
+# Отдельный runspace (не общий $script:Job), без индикатора занятости и сообщений; результат подбирает LiveTimer.
+function Start-LiveOnLaunch {
+    if ($script:LiveStartJob -or $script:Closing) { return }
+    try {
+        $script:LiveStartJob = Start-EngineJob -EngineText $script:EngineText -CodeDir $script:Root -Body 'param($p) [pscustomobject]@{ Decision = [string](Invoke-LiveStartupCheck) }' -Params @{}
+    } catch { $script:LiveStartJob = $null; Write-Log ('Помощник при запуске: ' + $_.Exception.Message) }
+}
+# раз в несколько секунд: плашка помощника по факту (мьютекс), итог тихого запуска при открытии окна
+function Step-LiveTimer {
+    if ($script:Closing) { return }
+    $j = $script:LiveStartJob
+    if ($j -and $j.Async.IsCompleted) { $script:LiveStartJob = $null; [void](Receive-EngineJob $j); Sync-LiveControls; return }
+    [void](Update-LiveChip)
+}
+
+# ---- права администратора: плашка в шапке ----
+function Update-AdminPill {
+    if (Test-Admin) {
+        $script:ui.BtnAdmin.Content = $script:T.Admin
+        $script:ui.BtnAdmin.ToolTip = $script:T.AdminTip
+        $script:ui.BtnAdmin.IsHitTestVisible = $false           # уже администратор: не кнопка
+        $script:ui.BtnAdmin.Cursor = [System.Windows.Input.Cursors]::Arrow
+    } else {
+        $script:ui.BtnAdmin.Content = $script:T.NoAdmin
+        $script:ui.BtnAdmin.ToolTip = $script:T.NoAdminTip
+        $script:ui.BtnAdmin.IsHitTestVisible = $true
+    }
+}
+# Перезапуск с правами администратора: ничего лишнего не спрашиваем (UAC сам спросит), сбрасываем отложенные записи state.json,
+# запускаем новый экземпляр (-ElevatedRestart: он ждёт до 10 с, пока это окно отпустит мьютекс) и закрываем окно. UAC отклонён - остаёмся.
+function Invoke-AdminRestart {
+    if (Test-Admin) { return }
+    if ($script:Job -or $script:BgPending) { Set-Status $script:T.LiveBusy; return }
+    Flush-StateWrites -Force
+    $r = Start-ElevatedRestart
+    if (-not $r.Started) {
+        Set-Status $(switch ([string]$r.Reason) { 'cancelled' { $script:T.ElevNotGranted } 'other-user' { $script:T.ElevOtherUser } 'no-launcher' { $script:T.ElevNoLauncher } default { $script:T.ElevRestartFail } })
+        if ($r.Reason -eq 'other-user') { [void][System.Windows.MessageBox]::Show($script:Window, $script:T.ElevOtherUserAsk, $script:T.Title, 'OK', 'Warning') }
+        return
+    }
+    Set-Status $script:T.ElevStarting
+    $script:Window.Close()
+}
+
 # ---- привязка текстов и событий ----
 $script:ui.TxtVersion.Text = 'v' + (Get-AppVersion)
-$script:ui.TxtAdmin.Text = if (Test-Admin) { $script:T.Admin } else { $script:T.NoAdmin }
+Update-AdminPill
+$script:ui.BtnLive.ToolTip = $script:T.ChipTip
 $script:ui.TxtPacksTitle.Text = $script:T.Packs
 $script:ui.TxtPackSearchHint.Text = $script:T.SearchStyle
 $script:ui.TxtPlanSearchHint.Text = $script:T.SearchApp
@@ -2894,8 +2994,7 @@ $script:ui.ChkShortcuts.IsChecked = [bool]$script:GuiPrefs.Shortcuts
 $script:ui.ChkTiles.IsChecked = [bool]$script:GuiPrefs.Tiles
 $script:ui.ChkSystem.IsChecked = [bool]$script:GuiPrefs.System
 $script:ui.ChkSystemAdmin.IsChecked = [bool]$script:GuiPrefs.SystemAdmin
-try { $script:ui.ChkLive.IsChecked = [bool](Get-LiveEnabled); $script:ui.ChkLiveAutostart.IsChecked = [bool](Get-LiveAutostart) } catch { }
-Update-TargetControls
+Sync-LiveControls
 $script:ui.LnkDiscord.ToolTip = $script:T.DiscordTip
 # галочки плиток видны только если Start11 найден (ключ реестра есть)
 $script:ui.ChkTiles.Visibility = if ($script:HasStart11) { 'Visible' } else { 'Collapsed' }
@@ -2951,6 +3050,11 @@ $script:UpdPeriodic.Interval = [TimeSpan]::FromMinutes(30)
 $script:UpdPeriodic.Add_Tick({ try { if (-not $script:Closing) { Start-UpdateCheck } } catch { } })
 $script:UpdPeriodic.Start()
 $script:UpdTimer.Add_Tick({ try { Step-UpdateCheck } catch { } })
+$script:LiveStartJob = $null
+$script:LiveTimer = New-Object System.Windows.Threading.DispatcherTimer
+$script:LiveTimer.Interval = [TimeSpan]::FromSeconds(4)
+$script:LiveTimer.Add_Tick({ try { Step-LiveTimer } catch { } })
+$script:LiveTimer.Start()
 
 # построение секций (по одной за такт), подгрузка картинок (малыми порциями), возврат положения прокрутки, поиск с задержкой, подпись «Скопировано», прогрев движка
 $script:BuildTimer = New-Object System.Windows.Threading.DispatcherTimer
@@ -2999,24 +3103,10 @@ $script:ui.ChkTiles.Add_Click({
 $script:ui.ChkShortcuts.Add_Click({ try { Save-TargetPrefs; if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'ярлыки' } })
 $script:ui.ChkSystem.Add_Click({ try { Update-TargetControls; Save-TargetPrefs; if ($script:SelectedId) { Select-Variant $script:SelectedId } } catch { Show-Error $_ 'системные иконки' } })
 $script:ui.ChkSystemAdmin.Add_Click({ try { Save-TargetPrefs } catch { Show-Error $_ 'папки и диски' } })
-# живые значки: включение - Start-LiveIcons (карта пишется внутри, после применений обновляется сама), выключение - Stop-LiveIcons; операция в фоне, при занятости галочка возвращается
-$script:ui.ChkLive.Add_Click({
-    try {
-        $on = [bool]$script:ui.ChkLive.IsChecked
-        Update-TargetControls
-        if ($script:Job -or $script:BgPending) { $script:ui.ChkLive.IsChecked = (-not $on); Update-TargetControls; Set-Status $script:T.LiveBusy; return }
-        Start-Bg -WaitSilent -Title $script:T.LiveChk -Params @{ On = $on } -Body @'
-param($p)
-if ($p.On) { [pscustomobject]@{ On = $true; Ok = [bool](Start-LiveIcons) } } else { [void](Stop-LiveIcons); [pscustomobject]@{ On = $false; Ok = $true } }
-'@ -OnDone {
-            param($res)
-            if ($res -and $res.Error) { Show-Error $res 'живые значки'; $res = $null }
-            if ($res -and $res.On -and -not $res.Ok) { $script:ui.ChkLive.IsChecked = $false; Update-TargetControls; Set-Status $script:T.LiveNoExe }
-            elseif ($res) { Set-Status $(if ($res.On) { $script:T.LiveOn } else { $script:T.LiveOff }) }
-            else { $script:ui.ChkLive.IsChecked = [bool](Get-LiveEnabled); Update-TargetControls }
-        }
-    } catch { Show-Error $_ 'иконки открытых окон' }
-})
+# живые значки: постоянный переключатель помощника (не цель применения): включение - карта из текущих ярлыков + запуск, выключение - остановка
+$script:ui.ChkLive.Add_Click({ try { Invoke-LiveSwitch ([bool]$script:ui.ChkLive.IsChecked) } catch { Show-Error $_ 'иконки открытых окон' } })
+$script:ui.BtnLive.Add_Click({ try { Invoke-LiveSwitch (-not [bool](Test-LiveRunning)) } catch { Show-Error $_ 'помощник' } })
+$script:ui.BtnAdmin.Add_Click({ try { Invoke-AdminRestart } catch { Show-Error $_ 'права администратора' } })
 $script:ui.ChkLiveAutostart.Add_Click({
     try {
         $on = [bool]$script:ui.ChkLiveAutostart.IsChecked
@@ -3112,7 +3202,7 @@ $script:Window.Add_Closing({
         if ($script:SilentCtl) { try { $script:SilentCtl['Cancel'] = $true } catch { } }      # закрываем окно - тихое обновление ничего нового не пишет
         $script:Closing = $true
         Stop-RowThumbs
-        foreach ($tm in @($script:BuildTimer, $script:ThumbTimer, $script:SearchTimer, $script:RestoreTimer)) { try { $tm.Stop() } catch { } }
+        foreach ($tm in @($script:BuildTimer, $script:ThumbTimer, $script:SearchTimer, $script:RestoreTimer, $script:LiveTimer)) { try { $tm.Stop() } catch { } }
         Flush-StateWrites -Force
     } catch { Show-Error $_ 'закрытие' }
 })
@@ -3149,10 +3239,12 @@ function Start-Initial {
     $first = Get-InitialSelection
     if ($script:Packs.Count -eq 0 -or $ForceUpdate) {
         Show-Sections
+        Start-LiveOnLaunch
         Invoke-Update $true
     } else {
         Show-Sections
         if ($first) { Select-Variant $first }
+        Start-LiveOnLaunch             # помощник иконок окон был включён и не работает - тихо запускаем
         Start-Warmup                   # компиляцию C# движка (перекраска, автоиконки) делаем в фоне заранее, чтобы «Применить» не ждало
         Start-SilentRefresh            # кэш показан сразу, а index + variants.json + pack.json + превью обновляются в фоне при каждом запуске
     }
@@ -3180,8 +3272,10 @@ Invoke-LegacyMigration
 $script:ElevProblem = Get-ElevationProblem
 if ($script:ElevProblem) {
     Write-Log ('Отказ: ' + $script:ElevProblem)
-    $script:ui.TxtStatus.Text = ($script:T.ElevBlocked -f $script:ElevProblem)
-    [void][System.Windows.MessageBox]::Show($script:ElevProblem, 'Glyphix', 'OK', 'Warning')
+    $gxProb = $script:ElevProblem
+    if ($ElevatedRestart) { $gxProb = $script:T.ElevOtherUser + "`n`n" + $script:ElevProblem }      # перезапуск с правами администратора дал сеанс другой учётной записи
+    $script:ui.TxtStatus.Text = ($script:T.ElevBlocked -f $gxProb)
+    [void][System.Windows.MessageBox]::Show($gxProb, 'Glyphix', 'OK', 'Warning')
 }
 
 try {

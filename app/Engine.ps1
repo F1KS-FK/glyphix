@@ -3199,16 +3199,12 @@ function Test-Start11Process {
 # запуск без прав администратора (из повышенного процесса - через runas /trustlevel, как у проводника)
 function Start-NonElevated {
     param([string]$Path, [string]$Arguments = '')
-    if (Test-Admin) {
-        $runas = Join-Path $env:SystemRoot 'System32\runas.exe'
-        $cmd = '/trustlevel:0x20000 "' + $Path + '"'
-        if ($Arguments) { $cmd = '/trustlevel:0x20000 "\"' + $Path + '\" ' + $Arguments.Replace('"', '\"') + '"' }
-        Start-Process -FilePath $runas -ArgumentList $cmd -WindowStyle Hidden
-    } elseif ($Arguments) {
-        Start-Process -FilePath $Path -ArgumentList $Arguments -WorkingDirectory ([IO.Path]::GetDirectoryName($Path))
-    } else {
-        Start-Process -FilePath $Path -WorkingDirectory ([IO.Path]::GetDirectoryName($Path))
-    }
+    $plan = Get-NonElevatedLaunchPlan -Path $Path -Arguments $Arguments -IsAdmin (Test-Admin)      # решение - чистая функция (Get-NonElevatedLaunchPlan, раздел «Живые значки»)
+    $sp = @{ FilePath = $plan.FilePath }
+    if ($plan.ArgumentList) { $sp['ArgumentList'] = $plan.ArgumentList }
+    if ($plan.Hidden) { $sp['WindowStyle'] = 'Hidden' }
+    if ($plan.WorkingDirectory) { $sp['WorkingDirectory'] = $plan.WorkingDirectory }
+    Start-Process @sp
 }
 
 # Закрыть Start11 (до записи в реестр, чтобы он не перезаписал плитки из памяти; Stop-Process = Kill: настройки при этом не пишутся).
@@ -4950,6 +4946,58 @@ function Invoke-ElevatedCli {
     }
     $p.WaitForExit()
     return [pscustomobject]@{ Started = $true; Cancelled = $false; ExitCode = [int]$p.ExitCode }
+}
+
+# ---------- Перезапуск Glyphix с правами администратора (одно подтверждение UAC на всю сессию) ----------
+$script:SI_ElevatedRestartWaitMs = 10000          # новый экземпляр ждёт освобождения мьютекса старого окна не дольше
+$script:SI_AdminGroupSid = 'S-1-5-32-544'
+
+# Опрос условия с ожиданием (пауза подменяется в тестах): $true - условие выполнилось, $false - время вышло
+function Wait-ForCondition {
+    param([scriptblock]$Check, [int]$TimeoutMs = 10000, [int]$StepMs = 200, [scriptblock]$Sleep = $null)
+    $waited = 0
+    while ($true) {
+        if (& $Check) { return $true }
+        if ($waited -ge $TimeoutMs) { return $false }
+        if ($Sleep) { & $Sleep $StepMs } else { Start-Sleep -Milliseconds $StepMs }
+        $waited += $StepMs
+    }
+}
+
+function Get-CurrentGroupSids {
+    try { return @([Security.Principal.WindowsIdentity]::GetCurrent().Groups | ForEach-Object { [string]$_.Value }) } catch { return @() }
+}
+
+# Чистая функция: можно ли и как перезапустить Glyphix с правами администратора.
+# Allowed = $false, Reason: 'already' (уже администратор), 'other-user' (текущий пользователь не администратор - UAC спросит пароль ДРУГОЙ учётной записи, HKCU и рабочий стол были бы чужими), 'no-launcher' (нет ни Glyphix.exe, ни Glyphix.ps1).
+# Allowed = $true: FilePath + ArgumentList (всегда с -ElevatedRestart) + Verb = RunAs. Glyphix.exe, если он есть (аргументы передаёт в Glyphix.ps1), иначе powershell.exe -File Glyphix.ps1.
+function Get-ElevatedRestartPlan {
+    param([bool]$IsAdmin, [string[]]$GroupSids = @(), [string]$AppExe = '', [string]$ScriptPath = '', [string]$PowerShellExe = '')
+    $no = { param($r) [pscustomobject]@{ Allowed = $false; Reason = $r; Method = ''; FilePath = ''; ArgumentList = @(); Verb = 'RunAs' } }
+    if ($IsAdmin) { return (& $no 'already') }
+    if (@($GroupSids).Count -gt 0 -and (@($GroupSids) -notcontains $script:SI_AdminGroupSid)) { return (& $no 'other-user') }
+    if ($AppExe) { return [pscustomobject]@{ Allowed = $true; Reason = ''; Method = 'exe'; FilePath = $AppExe; ArgumentList = @('-ElevatedRestart'); Verb = 'RunAs' } }
+    if ($ScriptPath -and $PowerShellExe) {
+        return [pscustomobject]@{ Allowed = $true; Reason = ''; Method = 'powershell'; FilePath = $PowerShellExe; ArgumentList = @('-NoProfile', '-STA', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', ('"{0}"' -f $ScriptPath), '-ElevatedRestart'); Verb = 'RunAs' }
+    }
+    return (& $no 'no-launcher')
+}
+
+# Запустить новый экземпляр с повышением (UAC). Возвращает { Started; Reason } (Reason: '' | already | other-user | no-launcher | cancelled | error); окно закрывает вызывающий.
+function Start-ElevatedRestart {
+    $ps = ([string]$env:SystemRoot).TrimEnd('\') + '\System32\WindowsPowerShell\v1.0\powershell.exe'
+    $plan = Get-ElevatedRestartPlan -IsAdmin (Test-Admin) -GroupSids @(Get-CurrentGroupSids) -AppExe (Get-AppExePath) -ScriptPath (Join-Path $script:SI_CodeDir 'Glyphix.ps1') -PowerShellExe $ps
+    if (-not $plan.Allowed) { Write-Log ('Перезапуск с правами администратора не выполнен: ' + $plan.Reason); return [pscustomobject]@{ Started = $false; Reason = [string]$plan.Reason } }
+    $tmpDir = if ($env:TEMP) { $env:TEMP } else { [IO.Path]::GetTempPath() }
+    Write-Log ('Перезапускаю Glyphix с правами администратора: ' + $plan.FilePath + ' ' + ($plan.ArgumentList -join ' '))
+    try {
+        Start-Process -FilePath $plan.FilePath -ArgumentList $plan.ArgumentList -Verb RunAs -WorkingDirectory $tmpDir
+    } catch {
+        $code = 0; try { $code = [int]$_.Exception.NativeErrorCode } catch { }
+        Write-Log ('Повышение прав не выполнено (' + $code + '): ' + $_.Exception.Message)
+        return [pscustomobject]@{ Started = $false; Reason = $(if ($code -eq 1223) { 'cancelled' } else { 'error' }) }
+    }
+    return [pscustomobject]@{ Started = $true; Reason = '' }
 }
 
 # ---------- Старая версия (автозапуск v2) ----------
@@ -7856,7 +7904,7 @@ function Undo-Apps {
         $res.TilesRestored = [int]$ut.Restored; $res.Failed += [int]$ut.Failed; $res.Hint = [string]$ut.Hint
         if ($ut.Restored -gt 0) { $res.Nothing = $false }
     }
-    if ($res.Restored -gt 0) { Update-LiveMapIfOn }
+    Update-LiveMapIfOn
     if ($clsOf.Count -gt 0 -and ($res.Restored -gt 0 -or $res.TilesRestored -gt 0)) {
         try {
             $ta = Update-AppliedTargetsAfterUndo $clsOf
@@ -8092,7 +8140,7 @@ function Undo-Target {
         }
     }
     if ($res.Failed -eq 0 -and $res.CommonPending -eq 0) { Clear-AppliedTargets -Only @($t) }
-    if ($t -ne 'tiles') { Update-LiveMapIfOn }
+    Update-LiveMapIfOn
     Write-Log ("Откат цели ${t}: ярлыков $($res.Restored), плиток $($res.TilesRestored), ошибок $($res.Failed)")
     return $res
 }
@@ -8828,26 +8876,76 @@ function Get-LiveMapIcons {
     } catch { }
     return $l.ToArray()
 }
+# Переключатель помощника (3.1.5): постоянный, не зависит от целей «Куда применять». state.json: LiveEnabled (прежний ключ LiveOn читаем как LiveEnabled)
 function Get-LiveEnabled {
-    try { $st = Read-State; if ($st.ContainsKey('LiveOn')) { return [bool]$st['LiveOn'] } } catch { }
+    try {
+        $st = Read-State
+        if ($st.ContainsKey('LiveEnabled')) { return [bool]$st['LiveEnabled'] }
+        if ($st.ContainsKey('LiveOn')) { return [bool]$st['LiveOn'] }
+    } catch { }
     return $false
 }
-function Set-LiveEnabled { param([bool]$On) $st = Read-State; if ($On) { $st['LiveOn'] = $true } else { [void]$st.Remove('LiveOn') }; Save-State $st }
+function Set-LiveEnabled {
+    param([bool]$On)
+    $st = Read-State
+    if ($st.ContainsKey('LiveEnabled') -and [bool]$st['LiveEnabled'] -eq $On -and -not $st.ContainsKey('LiveOn')) { return }      # без изменений - state.json не трогаем (параллельные операции окна пишут его же)
+    [void]$st.Remove('LiveOn'); $st['LiveEnabled'] = [bool]$On; Save-State $st
+}
 # после применения / отката ярлыков: живые значки включены - карта пересобирается
 function Update-LiveMapIfOn {
     try { if (Get-LiveEnabled) { [void](Write-LiveMap) } } catch { Write-Log ('Карта живых значков не обновлена: ' + $_.Exception.Message) }
 }
-function Test-LiveRunning {
+# Именованный мьютекс помощника (Glyphix.exe /live держит его всё время работы). Проверка дешёвая: открыть существующий мьютекс, без WMI.
+$script:SI_LiveMutexName = 'Local\Glyphix.Live'
+# $true - мьютекс с таким именем существует (в том числе, если доступ к нему закрыт: его создал другой уровень доступа)
+function Test-NamedMutexExists {
+    param([string]$Name)
+    $m = $null
     try {
-        foreach ($w in @(Get-CimInstance -ClassName Win32_Process -Filter "Name = 'Glyphix.exe'" -ErrorAction Stop)) { if ([string]$w.CommandLine -match '(?i)\s/live(\s|$)') { return $true } }
-    } catch { }
-    return $false
+        $m = [System.Threading.Mutex]::OpenExisting($Name)
+        return $true
+    } catch [System.Threading.WaitHandleCannotBeOpenedException] { return $false
+    } catch [System.UnauthorizedAccessException] { return $true
+    } catch { return $false
+    } finally { if ($m) { try { $m.Dispose() } catch { } } }
+}
+function Test-LiveRunning { return (Test-NamedMutexExists $script:SI_LiveMutexName) }
+
+# Чистая функция: запуск Glyphix при открытии окна. Помощник включён, но не работает (после перезагрузки, закрыт, упал) - тихо запускаем; нет Glyphix.exe - нечего запускать.
+function Get-LiveStartupDecision {
+    param([bool]$Enabled, [bool]$Running, [bool]$HelperPresent)
+    if (-not $Enabled) { return 'none' }
+    if ($Running) { return 'none' }
+    if (-not $HelperPresent) { return 'none' }
+    return 'start'
+}
+# При запуске GUI: по решению выше запускает помощника (без окон и сообщений). Возвращает 'start' / 'none'.
+function Invoke-LiveStartupCheck {
+    $d = 'none'
+    try {
+        $d = Get-LiveStartupDecision -Enabled (Get-LiveEnabled) -Running (Test-LiveRunning) -HelperPresent ([bool](Get-AppExePath))
+        if ($d -eq 'start') { if (-not (Start-LiveIcons)) { $d = 'none' } else { Write-Log 'Помощник иконок открытых окон запущен вместе с Glyphix (он был включён)' } }
+    } catch { Write-Log ('Помощник не запущен: ' + $_.Exception.Message); $d = 'none' }
+    return $d
+}
+
+# Чистая функция: как запустить программу БЕЗ повышения прав. Обычный процесс запускает её сам; повышенный - через runas /trustlevel:0x20000
+# (обычный уровень того же пользователя), напрямую из повышенного процесса запускать нельзя: дочерний процесс унаследовал бы права администратора.
+function Get-NonElevatedLaunchPlan {
+    param([string]$Path, [string]$Arguments = '', [bool]$IsAdmin = $false)
+    if ($IsAdmin) {
+        $runas = ([string]$env:SystemRoot).TrimEnd('\') + '\System32\runas.exe'
+        $cmd = '/trustlevel:0x20000 "' + $Path + '"'
+        if ($Arguments) { $cmd = '/trustlevel:0x20000 "\"' + $Path + '\" ' + $Arguments.Replace('"', '\"') + '"' }
+        return [pscustomobject]@{ Method = 'runas-basic'; FilePath = $runas; ArgumentList = $cmd; WorkingDirectory = ''; Hidden = $true; Elevated = $false }
+    }
+    return [pscustomobject]@{ Method = 'direct'; FilePath = $Path; ArgumentList = $Arguments; WorkingDirectory = [IO.Path]::GetDirectoryName($Path); Hidden = $false; Elevated = $false }
 }
 function Start-LiveIcons {
     $exe = Get-AppExePath
     if (-not $exe) { Write-Log 'Живые значки: Glyphix.exe не найден в папке приложения'; return $false }
-    [void](Write-LiveMap)
-    Start-NonElevated -Path $exe -Arguments '/live'
+    [void](Write-LiveMap)            # карта - из ярлыков, какие стоят СЕЙЧАС (что бы и когда ни применялось: ярлыки и автоиконки)
+    if (-not (Test-LiveRunning)) { Start-NonElevated -Path $exe -Arguments '/live' }      # уже работает - сам перечитает карту; второй экземпляр не нужен
     Set-LiveEnabled $true
     return $true
 }
@@ -8856,6 +8954,17 @@ function Stop-LiveIcons {
     Set-LiveEnabled $false
     if (-not $exe) { return $false }
     try { Start-Process -FilePath $exe -ArgumentList '/live-stop' -WindowStyle Hidden -Wait; return $true } catch { Write-Log ('Живые значки: ' + $_.Exception.Message); return $false }
+}
+# Переключатель помощника из окна (и из значка в шапке): включить = карта + запуск (без повышения прав), выключить = остановка и снятие автозапуска.
+function Switch-LiveHelper {
+    param([bool]$On)
+    if ($On) {
+        $ok = [bool](Start-LiveIcons)
+        return [pscustomobject]@{ On = $true; Ok = $ok }
+    }
+    [void](Stop-LiveIcons)
+    try { if (Get-LiveAutostart) { [void](Set-LiveAutostart $false) } } catch { Write-Log ('Автозапуск помощника не снят: ' + $_.Exception.Message) }
+    return [pscustomobject]@{ On = $false; Ok = $true }
 }
 function Get-LiveAutostart {
     try { $v = Get-SysRegValue 'HKCU' $script:SI_RunKey $script:SI_LiveRunName; return [bool]$v.Exists } catch { return $false }

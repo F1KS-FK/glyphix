@@ -102,6 +102,37 @@
       </Setter>
     </Style>
 
+    <!-- Плашка-кнопка в шапке (статус прав, статус помощника): та же «таблетка», что и у остальных плашек, при наведении светлеет -->
+    <Style x:Key="PillButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="MinWidth" Value="120"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="UseLayoutRounding" Value="True"/>
+      <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" CornerRadius="13" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource GhostHoverBrush}"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- ссылка автора в шапке: светло-синяя, при наведении подчёркивается -->
     <Style x:Key="AuthorLink" TargetType="Hyperlink">
       <Setter Property="Foreground" Value="#7FB0FF"/>
@@ -494,7 +525,7 @@
       <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <!-- Шапка: логотип | название + автор (контакты) | кнопка обновления приложения | статус прав -->
+    <!-- Шапка: логотип | название + автор (контакты) | кнопка обновления приложения | статус помощника и прав (обе плашки - кнопки) -->
     <Grid Grid.Row="0" Margin="28,18,28,8" MinHeight="48">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="48"/>
@@ -526,9 +557,10 @@
       </Grid>
       <!-- появляется, только если на GitHub есть версия новее -->
       <Button x:Name="BtnAppUpdate" Grid.Column="2" Style="{StaticResource AccentButton}" Visibility="Collapsed" MinWidth="240" MaxWidth="460" Margin="0,0,14,0" Padding="18,0" VerticalAlignment="Center"/>
-      <Border Grid.Column="3" Height="26" MinWidth="120" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" CornerRadius="13" Padding="12,0" VerticalAlignment="Center">
-        <TextBlock x:Name="TxtAdmin" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-      </Border>
+      <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="BtnLive" Style="{StaticResource PillButton}" Margin="0,0,8,0"/>
+        <Button x:Name="BtnAdmin" Style="{StaticResource PillButton}"/>
+      </StackPanel>
     </Grid>
 
     <!-- Основная часть: стили (слева, секциями) | что поменяется (справа: 3/8 ширины, но 520-720) -->
