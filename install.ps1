@@ -264,13 +264,13 @@
         # re-run the generator and commit install.ps1 together with any change to app/.
         $siFiles = [ordered]@{
         # BEGIN-HASHES
-        'app/Engine.ps1' = '9c7e586b77ae4fa58a806b072136f0066690e2ac56e5378ca320260bc0759a61'
-        'app/Glyphix.ps1' = '05c859c29ae7fc9382b9c7dc3fd8ab9db178328685fd1043da2c558bbe230b52'
+        'app/Engine.ps1' = '978c2df92bf3de80a824c706787c6bfeabeaed74fac85ad557875c67be30f1aa'
+        'app/Glyphix.ps1' = '36139e639bd0b41d4e7f25a18f4c0d627d684e431164487ec4acdc995f56fcad'
         'app/ShadowIcons.ps1' = '70de09bdba26fb2d51e710f8a3753a476fbdbf38faa873ce8d92957351d335a3'
         'app/MainWindow.xaml' = '145437adee28f4a0059730d6aa0e20143db2aa7dccf2afc04798b13ee12b05a0'
         'app/Glyphix.exe' = '9a9295dc45e15e3449cb71c8bc9fd014b820aa299a961638936e56853f4c47e5'
         'app/launch.vbs' = 'f07159a4489eb71c47d2b9bfa2c4e9939f83c0aaadf364eecbadc9da7685e337'
-        'app/version.txt' = '11b66d3032607cb6df8b0a8470a6856bdcb631ef3fafd9397b6bc8db6b6d19b2'
+        'app/version.txt' = '391e4b5f5b32be0ae28c133c6648fd4ac5b3ee62a1425301fa798dfeb6d86719'
         'app/assets/app.ico' = '55780e2d17c72795d8f2390d6445e76df320587e83eb6dcc72517bcd954553c2'
         'app/assets/app.png' = 'a9dd1a82e50876dd88bab7343dbe40ea9597b05993672266a6a49acecfecb5a3'
         'app/assets/logo_tile.png' = '0cc3928dba30432041a4dd4e6d7224fddf7e05b0a612499664f72a33e79201e6'
