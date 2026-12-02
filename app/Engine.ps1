@@ -1446,7 +1446,12 @@ function Get-Packs {
                 if ($ic.match) { $mn = @($ic.match.names | ForEach-Object { [string]$_ }); $mx = @($ic.match.exes | ForEach-Object { [string]$_ }) }
                 $tilePath = $null; $tileNoName = $null
                 if ($tileMap.ContainsKey([string]$ic.id)) { $tilePath = $tileMap[[string]$ic.id].Tile; $tileNoName = $tileMap[[string]$ic.id].NoName }
-                $icons.Add([pscustomobject]@{ Id = [string]$ic.id; Name = [string]$ic.name; Group = (Get-GroupKey $ic.group); IcoPath = $ico; PngPath = $png; Names = $mn; Exes = $mx; TilePath = $tilePath; TileNoNamePath = $tileNoName })
+                $altOf = ''; if ($ic.PSObject.Properties['alt_of'] -and [string]$ic.alt_of -match '^[A-Za-z0-9_\-]+$') { $altOf = [string]$ic.alt_of }       # 3.1.3: запасной вид иконки другого приложения - напрямую не сопоставляется
+                $altTitle = ''; if ($ic.PSObject.Properties['alt_title'] -and $ic.alt_title) { $altTitle = [string]$ic.alt_title }
+                $altDefs = [System.Collections.Generic.List[object]]::new()
+                if ($ic.PSObject.Properties['alts']) { foreach ($a in @($ic.alts)) { if ($a -and [string]$a.id -match '^[A-Za-z0-9_\-]+$') { $altDefs.Add([pscustomobject]@{ Id = [string]$a.id; Title = $(if ($a.title) { [string]$a.title } else { [string]$a.id }) }) } } }
+                $icons.Add([pscustomobject]@{ Id = [string]$ic.id; Name = [string]$ic.name; Group = (Get-GroupKey $ic.group); IcoPath = $ico; PngPath = $png; Names = $mn; Exes = $mx; TilePath = $tilePath; TileNoNamePath = $tileNoName
+                    AltOf = $altOf; AltTitle = $altTitle; Alts = $altDefs.ToArray() })
             }
             $autoDecl = $false; $autoPath = $null; $autoSha = ''; $autoP = $null
             $au = $j.PSObject.Properties['auto']                                   # auto.json есть у пака, только если объявлен в pack.json (старые паки - без автоиконок)
@@ -1992,6 +1997,7 @@ function New-MatchIndex {
     param($Pack)
     $nameMap = @{}; $exeMap = @{}
     foreach ($ic in @($Pack.Icons)) {
+        if ($ic.PSObject.Properties['AltOf'] -and [string]$ic.AltOf) { continue }          # 3.1.3: запасной вид иконки - только по выбору в плане, напрямую не сопоставляется
         if ([string]$ic.Id -like 'sys_*') { continue }          # 3.1: системные значки (sys_folder, sys_thispc ...) - только для цели system, обычным сопоставлением не выбираются
         foreach ($n in @($ic.Names)) { $k = Get-Key $n; if ($k -and ($script:SI_GenericNames -notcontains $k) -and -not $nameMap.ContainsKey($k)) { $nameMap[$k] = $ic } }
         foreach ($e in @($ic.Exes)) { $k = Get-Key $e; if ($k -and ($script:SI_GenericExes -notcontains $k) -and -not $exeMap.ContainsKey($k)) { $exeMap[$k] = $ic } }
@@ -2611,7 +2617,7 @@ function Apply-Pack {
             if (-not (Test-AutoItem $m)) {
                 # ярлык указывает на копию applied\<пак>\<id>.<sha8>.ico: изменился файл иконки - изменился путь - изменилась иконка ярлыка (кэш Windows не отдаст старую)
                 $itemPack = if ($m.PSObject.Properties['PackId'] -and [string]$m.PackId) { [string]$m.PackId } else { [string]$Pack.Id }
-                $ico = Publish-AppliedIcon $itemPack ([string]$m.IconId) ([string]$m.IcoPath)
+                $ico = Publish-AppliedIcon $itemPack (Get-ItemFileId $m) ([string]$m.IcoPath)
                 $dests.Add($ico)
                 if (-not $destsBy.ContainsKey($itemPack)) { $destsBy[$itemPack] = [System.Collections.Generic.List[string]]::new() }
                 $destsBy[$itemPack].Add($ico)
@@ -2968,6 +2974,7 @@ function New-TileIndex {
     param($Pack)
     $ix = New-MatchIndex $Pack
     foreach ($ic in @($Pack.Icons)) {
+        if ($ic.PSObject.Properties['AltOf'] -and [string]$ic.AltOf) { continue }
         if (-not $script:SI_TileAliases.ContainsKey([string]$ic.Id)) { continue }
         foreach ($a in @($script:SI_TileAliases[[string]$ic.Id])) { $k = Get-Key $a; if ($k -and -not $ix.Names.ContainsKey($k)) { $ix.Names[$k] = $ic } }
     }
@@ -3299,14 +3306,14 @@ function Apply-Start11Tiles {
         try {
             $kind = Get-S11Kind $script:SI_S11Tiles ([string]$_.TileId)
             if ($kind -and $kind -ne 'String' -and $kind -ne 'ExpandString') { return $false }
-            -not (Test-Start11TileSet ([string]$_.TileId) (Get-Start11TileDest (Get-ItemPackId $_ $Pack) ([string]$_.IconId) ([string]$_.TilePath)) ([string]$_.TilePath))
+            -not (Test-Start11TileSet ([string]$_.TileId) (Get-Start11TileDest (Get-ItemPackId $_ $Pack) (Get-ItemFileId $_) ([string]$_.TilePath)) ([string]$_.TilePath))
         } catch { $true } })
     $stop = $null; $restarted = $true
     if ($needs.Count -gt 0 -and -not $NoReload) { $stop = Stop-Start11 }
     try {
     foreach ($m in @($Items)) {
         try {
-            $id = [string]$m.TileId; $src = [string]$m.TilePath; $icId = [string]$m.IconId
+            $id = [string]$m.TileId; $src = [string]$m.TilePath; $icId = Get-ItemFileId $m
             if (-not $id -or $icId -notmatch '^[A-Za-z0-9_\-]+$') { throw 'неверные данные плитки' }
             if ($src -notmatch '\.(png|jpe?g)$' -or -not (Test-Path -LiteralPath $src -PathType Leaf)) { throw "нет файла плитки $src" }
             $dest = Get-Start11TileDest (Get-ItemPackId $m $Pack) $icId $src
@@ -6724,12 +6731,14 @@ function Resolve-VariantPack {
         $tile = $null; $tileNn = $null
         if ($ic.TilePath) { $tile = Join-Path (Join-Path $dir 'tiles') ($id + [IO.Path]::GetExtension([string]$ic.TilePath)) }
         if ($ic.TileNoNamePath -and ([string]$ic.TileNoNamePath -ne [string]$ic.TilePath)) { $tileNn = Join-Path (Join-Path $dir 'tiles_noname') ($id + [IO.Path]::GetExtension([string]$ic.TileNoNamePath)) }
-        $icons.Add([pscustomobject]@{ Id = $id; Name = [string]$ic.Name; Group = [string]$ic.Group; IcoPath = $ico; PngPath = $png; Names = @($ic.Names); Exes = @($ic.Exes); TilePath = $tile; TileNoNamePath = $tileNn })
+        $icons.Add([pscustomobject]@{ Id = $id; Name = [string]$ic.Name; Group = [string]$ic.Group; IcoPath = $ico; PngPath = $png; Names = @($ic.Names); Exes = @($ic.Exes); TilePath = $tile; TileNoNamePath = $tileNn
+            AltOf = $(if ($ic.PSObject.Properties['AltOf']) { [string]$ic.AltOf } else { '' }); AltTitle = $(if ($ic.PSObject.Properties['AltTitle']) { [string]$ic.AltTitle } else { '' }); Alts = $(if ($ic.PSObject.Properties['Alts']) { @($ic.Alts) } else { @() }) })
         $files.Add($ico); $files.Add($png); $pIcons.Add($ico); $pIcons.Add($png)
         if ($tile) { $files.Add($tile); $pTiles.Add($tile) }
         if ($tileNn) { $files.Add($tileNn); $pNoName.Add($tileNn) } elseif ($tile) { $pNoName.Add($tile) }
         if ($want -and -not $want.ContainsKey($id)) { continue }
-        $brand = if ($variant.UsesBrand) { ConvertTo-BrandRgb (Get-VariantBrandColor $catalog $id $base) } else { -1 }
+        $brandId = if ($ic.PSObject.Properties['AltOf'] -and [string]$ic.AltOf) { [string]$ic.AltOf } else { $id }          # запасной вид - цвет бренда основного
+        $brand = if ($variant.UsesBrand) { ConvertTo-BrandRgb (Get-VariantBrandColor $catalog $brandId $base) } else { -1 }
         if ($doPng) {
             $needPng = -not (Test-Path -LiteralPath $png -PathType Leaf)
             $needIco = $doIcons -and -not (Test-Path -LiteralPath $ico -PathType Leaf)
@@ -7041,6 +7050,29 @@ function Get-ItemAppKey {
     return ''
 }
 
+# id иконки, по которой лежат файлы элемента: FileId (запасной вид, 3.1.3), иначе IconId
+function Get-ItemFileId {
+    param($M)
+    if ($M -and $M.PSObject.Properties['FileId'] -and [string]$M.FileId) { return [string]$M.FileId }
+    return [string]$M.IconId
+}
+
+# Запасные виды иконки $IconId в списке иконок пака: [ { Id; Title } ], первым - сам (основной) вид. Только те, что реально есть в паке.
+function Get-IconAlts {
+    param($Icons, [string]$IconId)
+    $out = [System.Collections.Generic.List[object]]::new()
+    $base = @($Icons | Where-Object { [string]$_.Id -eq $IconId -and -not ($_.PSObject.Properties['AltOf'] -and [string]$_.AltOf) }) | Select-Object -First 1
+    if (-not $base -or -not $base.PSObject.Properties['Alts'] -or @($base.Alts).Count -eq 0) { return $out.ToArray() }
+    $out.Add([pscustomobject]@{ Id = $IconId; Title = $(if ($base.AltTitle) { [string]$base.AltTitle } else { [string]$base.Name }) })
+    foreach ($a in @($base.Alts)) {
+        if ([string]$a.Id -eq $IconId -or @($out | Where-Object { $_.Id -eq [string]$a.Id }).Count -gt 0) { continue }
+        $t = @($Icons | Where-Object { [string]$_.Id -eq [string]$a.Id -and $_.PSObject.Properties['AltOf'] -and [string]$_.AltOf -eq $IconId }) | Select-Object -First 1
+        if ($t) { $out.Add([pscustomobject]@{ Id = [string]$a.Id; Title = [string]$a.Title }) }
+    }
+    if ($out.Count -lt 2) { return @() }
+    return $out.ToArray()
+}
+
 # пак-источник элемента: PackId элемента (иконка из другого варианта), иначе id применяемого пака
 function Get-ItemPackId {
     param($M, $Pack)
@@ -7049,7 +7081,7 @@ function Get-ItemPackId {
 }
 
 # ---------- Режимы приложений (state.json: AppOverrides) и избранное ----------
-# AppOverrides = { "<AppKey>": { "Icon": "skip|restore", "Tile": "skip|restore", "Source": "<id варианта>" } } - только отличия от умолчания (apply, без источника).
+# AppOverrides = { "<AppKey>": { "Icon": "skip|restore", "Tile": "skip|restore", "Source": "<id варианта>", "Alt": "<id запасной иконки пака>" } } - только отличия от умолчания (apply, без источника).
 # AppKey: id иконки пака ('discord') или 'auto:<ключ имени>' для приложений без иконки в паке. Режим отдельно для иконки (ярлыки) и плитки Start11:
 #   apply - применить вариант; skip - не трогать (как есть сейчас); restore - вернуть родную иконку из бэкапа.
 # Миграция 2.x: AutoOverrides { <ключ имени>: Native | Off } -> AppOverrides['auto:<ключ>']: Авто -> apply, Родная -> restore, Не трогать -> skip (один раз, флаг AppOverridesMigrated).
@@ -7080,9 +7112,10 @@ function ConvertFrom-AppOverrideState {
         $get = { param($k) if ($v -is [System.Collections.IDictionary]) { if ($v.Contains($k)) { return $v[$k] } else { return $null } } elseif ($v -and $v.PSObject.Properties[$k]) { return $v.PSObject.Properties[$k].Value } else { return $null } }
         $ic = Get-AppModeName ([string](& $get 'Icon')); $tl = Get-AppModeName ([string](& $get 'Tile'))
         $src = [string](& $get 'Source'); if ($src -notmatch $script:SI_IdRx) { $src = '' }
+        $alt = [string](& $get 'Alt'); if ($alt -notmatch '^[A-Za-z0-9_\-]+$') { $alt = '' }
         if (-not $ic) { $ic = 'apply' }; if (-not $tl) { $tl = 'apply' }
-        if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src) { continue }
-        $h[$pr.N] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $(if ($src) { $src } else { $null }) }
+        if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src -and -not $alt) { continue }
+        $h[$pr.N] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $(if ($src) { $src } else { $null }); Alt = $(if ($alt) { $alt } else { $null }) }
     }
     return $h
 }
@@ -7096,12 +7129,13 @@ function ConvertTo-AppOverrideState {
         if ($e.Icon -ne 'apply') { $d['Icon'] = $e.Icon }
         if ($e.Tile -ne 'apply') { $d['Tile'] = $e.Tile }
         if ($e.Source) { $d['Source'] = $e.Source }
+        if ($e.PSObject.Properties['Alt'] -and $e.Alt) { $d['Alt'] = $e.Alt }
         if ($d.Count -gt 0) { $o[$k] = $d }
     }
     return $o
 }
 
-# Режимы всех приложений, отличающиеся от умолчания: ключ -> { Icon; Tile; Source }. Первое чтение переносит прежние AutoOverrides.
+# Режимы всех приложений, отличающиеся от умолчания: ключ -> { Icon; Tile; Source; Alt }. Первое чтение переносит прежние AutoOverrides.
 function Get-AppOverrides {
     param($State = $null)
     $persist = ($null -eq $State)
@@ -7115,7 +7149,7 @@ function Get-AppOverrides {
             if ($ak -notmatch $script:SI_AppKeyRx -or $h.ContainsKey($ak)) { continue }
             $m = if ($leg[$k] -eq 'Native') { 'restore' } elseif ($leg[$k] -eq 'Off') { 'skip' } else { 'apply' }
             if ($m -eq 'apply') { continue }
-            $h[$ak] = [pscustomobject]@{ Icon = $m; Tile = $m; Source = $null }; $changed = $true
+            $h[$ak] = [pscustomobject]@{ Icon = $m; Tile = $m; Source = $null; Alt = $null }; $changed = $true
         }
         if ($persist) {
             $st = Read-State
@@ -7134,19 +7168,23 @@ function Get-AppOverrides {
 # Изменить режимы приложения. Заданные параметры меняются, остальные остаются. -Source '' снимает источник. Всё по умолчанию - запись удаляется.
 function Set-AppOverride {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$AppKey, [string]$Icon, [string]$Tile, [string]$Source)
+    param([Parameter(Mandatory)][string]$AppKey, [string]$Icon, [string]$Tile, [string]$Source, [string]$Alt)
     if ($AppKey -notmatch $script:SI_AppKeyRx) { throw "неверный ключ приложения '$AppKey'" }
     $st = Read-State
     $h = Get-AppOverrides -State $st
-    $cur = if ($h.ContainsKey($AppKey)) { $h[$AppKey] } else { [pscustomobject]@{ Icon = 'apply'; Tile = 'apply'; Source = $null } }
-    $ic = $cur.Icon; $tl = $cur.Tile; $src = $cur.Source
+    $cur = if ($h.ContainsKey($AppKey)) { $h[$AppKey] } else { [pscustomobject]@{ Icon = 'apply'; Tile = 'apply'; Source = $null; Alt = $null } }
+    $ic = $cur.Icon; $tl = $cur.Tile; $src = $cur.Source; $altV = $cur.Alt
+    if ($PSBoundParameters.ContainsKey('Alt')) {
+        if ($Alt -and $Alt -notmatch '^[A-Za-z0-9_\-]+$') { throw "неверный id запасной иконки '$Alt'" }
+        $altV = $(if ($Alt) { $Alt } else { $null })
+    }
     if ($PSBoundParameters.ContainsKey('Icon')) { $ic = Get-AppModeName $Icon; if (-not $ic) { throw "неизвестный режим иконки '$Icon' (apply | skip | restore)" } }
     if ($PSBoundParameters.ContainsKey('Tile')) { $tl = Get-AppModeName $Tile; if (-not $tl) { throw "неизвестный режим плитки '$Tile' (apply | skip | restore)" } }
     if ($PSBoundParameters.ContainsKey('Source')) {
         if ($Source -and $Source -notmatch $script:SI_IdRx) { throw "неверный id варианта '$Source'" }
         $src = $(if ($Source) { $Source } else { $null })
     }
-    if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src) { [void]$h.Remove($AppKey) } else { $h[$AppKey] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $src } }
+    if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src -and -not $altV) { [void]$h.Remove($AppKey) } else { $h[$AppKey] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $src; Alt = $altV } }
     $o = ConvertTo-AppOverrideState $h
     if ($o.Count -eq 0) { [void]$st.Remove('AppOverrides') } else { $st['AppOverrides'] = $o }
     $st['AppOverridesMigrated'] = $true
@@ -7163,7 +7201,7 @@ function Set-AppOverride {
 # Пакетный Set-AppOverride: одни и те же режимы для многих приложений за одно чтение и одну запись state.json. Возвращает число приложений.
 function Set-AppOverrides {
     [CmdletBinding()]
-    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$AppKeys, [string]$Icon, [string]$Tile, [string]$Source)
+    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$AppKeys, [string]$Icon, [string]$Tile, [string]$Source, [string]$Alt)
     $keys = [System.Collections.Generic.List[string]]::new()
     foreach ($k in @($AppKeys)) {
         if ($k -notmatch $script:SI_AppKeyRx) { throw "неверный ключ приложения '$k'" }
@@ -7173,17 +7211,19 @@ function Set-AppOverrides {
     if ($PSBoundParameters.ContainsKey('Icon')) { $newIc = Get-AppModeName $Icon; if (-not $newIc) { throw "неизвестный режим иконки '$Icon' (apply | skip | restore)" } }
     if ($PSBoundParameters.ContainsKey('Tile')) { $newTl = Get-AppModeName $Tile; if (-not $newTl) { throw "неизвестный режим плитки '$Tile' (apply | skip | restore)" } }
     if ($PSBoundParameters.ContainsKey('Source') -and $Source -and $Source -notmatch $script:SI_IdRx) { throw "неверный id варианта '$Source'" }
+    if ($PSBoundParameters.ContainsKey('Alt') -and $Alt -and $Alt -notmatch '^[A-Za-z0-9_\-]+$') { throw "неверный id запасной иконки '$Alt'" }
     if ($keys.Count -eq 0) { return 0 }
     $st = Read-State
     $h = Get-AppOverrides -State $st
     $leg = $null
     foreach ($k in $keys) {
-        $cur = if ($h.ContainsKey($k)) { $h[$k] } else { [pscustomobject]@{ Icon = 'apply'; Tile = 'apply'; Source = $null } }
-        $ic = $cur.Icon; $tl = $cur.Tile; $src = $cur.Source
+        $cur = if ($h.ContainsKey($k)) { $h[$k] } else { [pscustomobject]@{ Icon = 'apply'; Tile = 'apply'; Source = $null; Alt = $null } }
+        $ic = $cur.Icon; $tl = $cur.Tile; $src = $cur.Source; $altV = $cur.Alt
+        if ($PSBoundParameters.ContainsKey('Alt')) { $altV = $(if ($Alt) { $Alt } else { $null }) }
         if ($newIc) { $ic = $newIc }
         if ($newTl) { $tl = $newTl }
         if ($PSBoundParameters.ContainsKey('Source')) { $src = $(if ($Source) { $Source } else { $null }) }
-        if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src) { [void]$h.Remove($k) } else { $h[$k] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $src } }
+        if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src -and -not $altV) { [void]$h.Remove($k) } else { $h[$k] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $src; Alt = $altV } }
         if ($k.StartsWith('auto:')) {
             if ($null -eq $leg) { $leg = Get-AutoOverrides $st }
             $lk = $k.Substring(5)
@@ -7199,7 +7239,7 @@ function Set-AppOverrides {
     return $keys.Count
 }
 
-# Сбросить режимы (иконка, плитка, источник) выбранных приложений - или всех, если -AppKeys не задан. Возвращает число сброшенных записей.
+# Сбросить режимы (иконка, плитка, источник, запасная иконка) выбранных приложений - или всех, если -AppKeys не задан. Возвращает число сброшенных записей.
 function Reset-AppOverrides {
     [CmdletBinding()]
     param([AllowEmptyCollection()][string[]]$AppKeys)
@@ -7238,7 +7278,8 @@ function Sync-AppOverrideFromLegacy {
     $st = Read-State
     $h = Get-AppOverrides -State $st
     $src = if ($h.ContainsKey($ak)) { $h[$ak].Source } else { $null }
-    if ($m -eq 'apply' -and -not $src) { [void]$h.Remove($ak) } else { $h[$ak] = [pscustomobject]@{ Icon = $m; Tile = $m; Source = $src } }
+    $altL = if ($h.ContainsKey($ak)) { $h[$ak].Alt } else { $null }
+    if ($m -eq 'apply' -and -not $src -and -not $altL) { [void]$h.Remove($ak) } else { $h[$ak] = [pscustomobject]@{ Icon = $m; Tile = $m; Source = $src; Alt = $altL } }
     $o = ConvertTo-AppOverrideState $h
     if ($o.Count -eq 0) { [void]$st.Remove('AppOverrides') } else { $st['AppOverrides'] = $o }
     $st['AppOverridesMigrated'] = $true
@@ -7390,13 +7431,20 @@ function Merge-AppState {
 }
 
 # План применения варианта: по записи на приложение (ярлыки и плитки Start11, найденные по одной иконке пака / одному приложению, собраны вместе).
-#  AppKey, Name, IconId, Group, Rank, Auto (иконки нет в паке - автоиконка), Variant (откуда иконка: Source или $VariantId), Source (переопределение или $null),
+#  AppKey, Name, IconId, ApplyId (id иконки, чьи файлы применяются: запасной вид или IconId), Alts (запасные виды [ { Id; Title } ], первым основной; пусто, если запасных нет), Alt (выбранный запасной id или $null), Group, Rank, Auto (иконки нет в паке - автоиконка), Variant (откуда иконка: Source или $VariantId), Source (переопределение или $null),
 #  Before (IconLocation исходной иконки: из бэкапа, если мы её меняли), BeforeKind (native|other), BeforeTarget (цель ярлыка - для получения иконки оболочкой),
 #  After (PNG новой иконки), AfterReady, AfterTile (плитка), AfterTileReady,
 #  Locations [{Code, Label, Count}] (Start, Taskbar, Desktop, CommonStart, CommonDesktop, Start11Tile), Shortcuts[], Tiles[],
 #  IconState / TileState (native | ours:<вариант> | other), IsCurrent, IconMode / TileMode (apply | skip | restore).
 # -Options: AllUsers, Tiles (по умолчанию - есть Start11), NoName, Auto (по умолчанию - включены в настройках), Render (рисовать PNG превью нужных приложений, по умолчанию да),
 # Sync (докачать пак-основу, по умолчанию да). -Shortcuts / -Candidates - уже прочитанные списки (иначе читаются заново).
+# id иконки, файлы которой применяются для строки плана (запасной вид, 3.1.3, иначе основной)
+function Get-RowApplyId {
+    param($E)
+    if ($E.PSObject.Properties['ApplyId'] -and [string]$E.ApplyId) { return [string]$E.ApplyId }
+    return [string]$E.IconId
+}
+
 function Get-AppPlan {
     [CmdletBinding()]
     param([Parameter(Mandatory)][string]$VariantId, $Options = $null, $Shortcuts = $null, $Candidates = $null, [scriptblock]$OnProgress = $null)
@@ -7422,6 +7470,7 @@ function Get-AppPlan {
         if (-not $by.ContainsKey($k)) {
             $auto = [bool]($M.PSObject.Properties['Auto'] -and $M.Auto)
             $by[$k] = [pscustomobject]@{ AppKey = $k; Name = $(if ($auto) { [string]$M.Name } else { [string]$M.IconName }); IconId = $(if ($auto) { '' } else { [string]$M.IconId }); Group = [string]$M.Group; Auto = $auto
+                UseId = $(if ($auto) { '' } else { [string]$M.IconId }); Alts = @(); AltCur = $null
                 Sh = ([System.Collections.Generic.List[object]]::new()); Ti = ([System.Collections.Generic.List[object]]::new()) }
             $order.Add($k)
         }
@@ -7430,6 +7479,17 @@ function Get-AppPlan {
     foreach ($m in $links) { & $touch $m $false }
     foreach ($m in $tiles) { & $touch $m $true }
     $ov = Get-AppOverrides
+    # 3.1.3: запасные виды иконки (alts / alt_of в pack.json): список и выбранный; выбранного нет в паке - основной вид (одна строка в журнал)
+    foreach ($k in $order) {
+        $e = $by[$k]
+        if ($e.Auto -or -not $e.IconId) { continue }
+        $e.Alts = @(Get-IconAlts $vp.Icons $e.IconId)
+        $wantAlt = if ($ov.ContainsKey($k) -and $ov[$k].PSObject.Properties['Alt']) { [string]$ov[$k].Alt } else { '' }
+        if ($wantAlt -and $wantAlt -ne $e.IconId) {
+            if (@($e.Alts | Where-Object { [string]$_.Id -eq $wantAlt }).Count -gt 0) { $e.UseId = $wantAlt; $e.AltCur = $wantAlt }
+            else { Write-Log ("  запасная иконка '$wantAlt' приложения $($e.IconId) не найдена в паке - основной вид") }
+        }
+    }
     # приложения с источником - другим вариантом: его иконки (пак-основа качается при необходимости)
     $srcIds = @{}
     foreach ($k in $order) {
@@ -7437,6 +7497,7 @@ function Get-AppPlan {
         if ($e.Auto -or -not $ov.ContainsKey($k) -or -not $ov[$k].Source -or $ov[$k].Source -eq $VariantId) { continue }
         if (-not $srcIds.ContainsKey($ov[$k].Source)) { $srcIds[$ov[$k].Source] = [System.Collections.Generic.List[string]]::new() }
         $srcIds[$ov[$k].Source].Add($e.IconId)
+        if ($e.UseId -ne $e.IconId) { $srcIds[$ov[$k].Source].Add($e.UseId) }
     }
     $partsR = if ($o.Render) { @('png') } else { @() }
     $srcIcons = @{}; $srcPackId = @{}
@@ -7448,7 +7509,7 @@ function Get-AppPlan {
         } catch { Write-Log ("  источник '$sv' недоступен: " + $_.Exception.Message) }
     }
     $mainIcons = @{}
-    $ids = @($order | ForEach-Object { $by[$_] } | Where-Object { -not $_.Auto -and $_.IconId } | ForEach-Object { $_.IconId } | Select-Object -Unique)
+    $ids = @($order | ForEach-Object { $by[$_] } | Where-Object { -not $_.Auto -and $_.IconId } | ForEach-Object { $_.UseId } | Select-Object -Unique)
     $rp = if ($o.Render -and $ids.Count -gt 0) { Resolve-VariantPack -VariantId $VariantId -IconIds $ids -Parts @('png') -NoSync -OnProgress $OnProgress } else { $vp }
     foreach ($ic in @($rp.Icons)) { $mainIcons[[string]$ic.Id] = $ic }
     $backup = @{}; try { $backup = Load-Backup } catch { }
@@ -7459,10 +7520,12 @@ function Get-AppPlan {
         $ovE = if ($ov.ContainsKey($k)) { $ov[$k] } else { $null }
         $src = if ($ovE -and $ovE.Source) { [string]$ovE.Source } else { $null }
         $eff = $VariantId; $effPack = [string]$vp.Id; $ico = $null; $srcMissing = $false
+        $fid = $e.UseId
         if (-not $e.Auto) {
-            $ico = $mainIcons[$e.IconId]
+            $ico = $mainIcons[$fid]
             if ($src -and $src -ne $VariantId) {
-                if ($srcIcons.ContainsKey($src) -and $srcIcons[$src].ContainsKey($e.IconId)) { $ico = $srcIcons[$src][$e.IconId]; $eff = $src; $effPack = $srcPackId[$src] }
+                if ($srcIcons.ContainsKey($src) -and $srcIcons[$src].ContainsKey($fid)) { $ico = $srcIcons[$src][$fid]; $eff = $src; $effPack = $srcPackId[$src] }
+                elseif ($fid -ne $e.IconId -and $srcIcons.ContainsKey($src) -and $srcIcons[$src].ContainsKey($e.IconId)) { $fid = $e.IconId; $ico = $srcIcons[$src][$fid]; $eff = $src; $effPack = $srcPackId[$src]; $e.UseId = $fid; $e.AltCur = $null }
                 else { $srcMissing = $true }
             }
         }
@@ -7471,7 +7534,8 @@ function Get-AppPlan {
             if ($ico) {
                 $m.IcoPath = [string]$ico.IcoPath; $m.PngPath = [string]$ico.PngPath
                 $m | Add-Member -NotePropertyName PackId -NotePropertyValue $effPack -Force
-                $m.AppliedPath = Get-AppliedIconDest $effPack $e.IconId ([string]$ico.IcoPath)
+                $m | Add-Member -NotePropertyName FileId -NotePropertyValue $fid -Force
+                $m.AppliedPath = Get-AppliedIconDest $effPack $fid ([string]$ico.IcoPath)
                 $m.Already = [bool]($m.AppliedPath -and (Test-IconIsSet ([string]$m.Icon) $m.AppliedPath))
             }
         }
@@ -7482,7 +7546,8 @@ function Get-AppPlan {
                 if ($ts) {
                     $m.TilePath = $ts
                     $m | Add-Member -NotePropertyName PackId -NotePropertyValue $effPack -Force
-                    $m.Already = [bool](Test-Start11TileSet ([string]$m.TileId) (Get-Start11TileDest $effPack $e.IconId $ts) $ts)
+                    $m | Add-Member -NotePropertyName FileId -NotePropertyValue $fid -Force
+                    $m.Already = [bool](Test-Start11TileSet ([string]$m.TileId) (Get-Start11TileDest $effPack $fid $ts) $ts)
                 }
             }
         }
@@ -7521,7 +7586,7 @@ function Get-AppPlan {
         $curT = ''; foreach ($x in $tTargets) { if ($appliedT.ContainsKey($x)) { $curT = [string]$appliedT[$x]; break } }
         if (-not $curT -and $appliedT.ContainsKey('tiles')) { $curT = [string]$appliedT['tiles'] }
         $out.Add([pscustomobject]@{
-            AppKey = $k; Name = $e.Name; IconId = $e.IconId; Group = $e.Group; Rank = (Get-GroupRank (Get-GroupKey $e.Group)); Auto = $e.Auto
+            AppKey = $k; Name = $e.Name; IconId = $e.IconId; ApplyId = $(if ($e.Auto) { '' } else { [string]$e.UseId }); Alts = @($e.Alts); Alt = $e.AltCur; Group = $e.Group; Rank = (Get-GroupRank (Get-GroupKey $e.Group)); Auto = $e.Auto
             Variant = $eff; Source = $src; SourceMissing = $srcMissing
             Before = $before; BeforeKind = $bkind; BeforeTarget = $btarget
             After = $after; AfterReady = [bool]($after -and (Test-Path -LiteralPath $after -PathType Leaf)); AfterTile = $afterTile; AfterTileReady = [bool]($afterTile -and (Test-Path -LiteralPath $afterTile -PathType Leaf))
@@ -7562,7 +7627,7 @@ function Apply-Plan {
         $selLinks = @(@($e.Shortcuts) | Where-Object { $_ -and (Test-LinkTargeted $_ $T) })          # 3.1: только ярлыки выбранных целей, остальные цели не трогаем
         if ($selLinks.Count -gt 0) {
             switch ([string]$e.IconMode) {
-                'apply' { foreach ($m in $selLinks) { $iconApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Icons = $true } }
+                'apply' { foreach ($m in $selLinks) { $iconApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[(Get-RowApplyId $e)] = $true; $n.Icons = $true } }
                 'restore' { foreach ($m in $selLinks) { $restoreLinks.Add([string]$m.Path) } }
                 default { $skipKeys[[string]$e.AppKey] = $true }
             }
@@ -7570,7 +7635,7 @@ function Apply-Plan {
         $selTiles = @(@($e.Tiles) | Where-Object { $_ -and (Test-TileTargeted $_ $T) })
         if ($o.Tiles -and $selTiles.Count -gt 0) {
             switch ([string]$e.TileMode) {
-                'apply' { foreach ($m in $selTiles) { $tileApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[[string]$e.IconId] = $true; $n.Tiles = $true } }
+                'apply' { foreach ($m in $selTiles) { $tileApply.Add($m) }; if (-not $e.Auto) { $n = & $needOf $eff; $n.Ids[(Get-RowApplyId $e)] = $true; $n.Tiles = $true } }
                 'restore' { foreach ($m in $selTiles) { $restoreTiles.Add([string]$m.TileId) } }
                 default { $skipKeys[[string]$e.AppKey] = $true }
             }
@@ -7598,7 +7663,7 @@ function Apply-Plan {
             if (Test-AutoItem $m) { $keep.Add($m); continue }
             $v = if ($m.PSObject.Properties['PackId'] -and [string]$m.PackId) { [string]$m.PackId } else { $VariantId }
             $pk = $packs[$v]; if (-not $pk) { foreach ($k in @($packs.Keys)) { if ([string]$packs[$k].Id -eq $v) { $pk = $packs[$k] } } }
-            $ic = if ($pk) { @($pk.Icons | Where-Object { [string]$_.Id -eq [string]$m.IconId }) | Select-Object -First 1 } else { $null }
+            $ic = if ($pk) { @($pk.Icons | Where-Object { [string]$_.Id -eq (Get-ItemFileId $m) }) | Select-Object -First 1 } else { $null }
             if ($ic) {
                 if ($m.PSObject.Properties['IcoPath']) { $m.IcoPath = [string]$ic.IcoPath; $m.PngPath = [string]$ic.PngPath }
                 if ($m.PSObject.Properties['TileId']) { $m.TilePath = $(if ($o.NoName -and $ic.TileNoNamePath) { [string]$ic.TileNoNamePath } else { [string]$ic.TilePath }) }

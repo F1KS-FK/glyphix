@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "fluent",
  "name": "Fluent",
- "version": "2.7.0",
+ "version": "2.7.1",
  "author": "F1KS",
  "license": "CC BY-NC-SA 4.0",
  "description": "Мягкие цветные иконки в духе Windows 11: градиент, блик и тень, плитки как в «Пуске»",
@@ -1326,9 +1326,9 @@
    "name": "Диспетчер задач",
    "group": "system",
    "ico": "icons/taskmgr.ico",
-   "ico_sha256": "fb559609e60bac73dd9af8d93339710e44ae4eea92bbcdbd9137d05011993e44",
+   "ico_sha256": "758f2f9aa76fd06edc2226624bbce647ded306d6678f7d62c2ef14dd3fe43c86",
    "png": "icons/taskmgr.png",
-   "png_sha256": "dccad979119a1108316ece21d380ef5a884b0921556370eb5e7014e639b6c537",
+   "png_sha256": "eaaf1916911202dcd68831c6a4b60086c24b63eaaf3fc78f51794e18330c130b",
    "match": {
     "names": [
      "taskmanager",
@@ -1337,7 +1337,28 @@
     "exes": [
      "taskmgr"
     ]
-   }
+   },
+   "alt_title": "Окно с пульсом",
+   "alts": [
+    {
+     "id": "taskmgr_chip",
+     "title": "Чип с пульсом"
+    }
+   ]
+  },
+  {
+   "id": "taskmgr_chip",
+   "name": "Диспетчер задач",
+   "group": "system",
+   "ico": "icons/taskmgr_chip.ico",
+   "ico_sha256": "269959e33f6106077fa5233ebe5f91ae12ebd96322c7ee65b1b12f2ab656b415",
+   "png": "icons/taskmgr_chip.png",
+   "png_sha256": "d2389241df99c005bf125f6db4777756e644385f7670ab204b07bb833ff9a4cb",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "alt_of": "taskmgr"
   },
   {
    "id": "explorer",
@@ -5470,9 +5491,16 @@
   {
    "id": "taskmgr",
    "file": "tiles/taskmgr.jpg",
-   "sha256": "01d48ebd9e951d4d04505d3a217ce6857c03d5e848faa67c16fe0a80c7e7788d",
+   "sha256": "38bb00f37ce9a47e6bc21c5ee2e8aad72f922f216a584918015f94d765b3dbc3",
    "file_noname": "tiles_noname/taskmgr.jpg",
-   "sha256_noname": "7db122e3b680c01e6535812c2c9124b6087a66a2764a4b27baae716ab656557e"
+   "sha256_noname": "1182c8ddfad4f1067d1b9b7d846ded8fb106f407dd02e0eaf4ed84ecf9fd84c3"
+  },
+  {
+   "id": "taskmgr_chip",
+   "file": "tiles/taskmgr_chip.jpg",
+   "sha256": "0b15919ae9fb6d0b099856d4f051319be03fe34be98025f328ca7524a59957ee",
+   "file_noname": "tiles_noname/taskmgr_chip.jpg",
+   "sha256_noname": "83b9ce170036a492fb7521be9628ffcbe2aab894d440588d1cdc5ba76633ff12"
   },
   {
    "id": "explorer",
@@ -6902,9 +6930,5 @@
    "file_noname": "tiles_noname/sys_videos.jpg",
    "sha256_noname": "db3941e571c85ad585b149ede53edf2c03585505253ba5945930fdb5c446aa2c"
   }
- ],
- "auto": {
-  "file": "auto.json",
-  "sha256": "efcb098f5da812be43e2db0a5931879fbd0d44dac3127e4827322227a367d33b"
- }
+ ]
 }

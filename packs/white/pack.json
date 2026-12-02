@@ -2,7 +2,7 @@
  "schema": 1,
  "id": "white",
  "name": "White",
- "version": "2.7.0",
+ "version": "2.7.1",
  "author": "F1KS",
  "license": "CC BY-NC-SA 4.0",
  "description": "Белые минималистичные иконки",
@@ -1326,9 +1326,9 @@
    "name": "Диспетчер задач",
    "group": "system",
    "ico": "icons/taskmgr.ico",
-   "ico_sha256": "fe5ee33f193dfd968c22c444d304d8cab6fc703778d6e305123185b4c39c3311",
+   "ico_sha256": "bc23e697a6bde2f1cb813c7cda3b75e17e4b3e5b49903cab2b414bdb9ba39a72",
    "png": "icons/taskmgr.png",
-   "png_sha256": "2036e7d5bd16611950497e25a5b795b74bf4017626ea8fdec2dac315876fc55c",
+   "png_sha256": "c2177dd5696f2d9eff88ec3d9deaf8ce0a13415a52b1dfcaf03bae2af852ce93",
    "match": {
     "names": [
      "taskmanager",
@@ -1337,7 +1337,28 @@
     "exes": [
      "taskmgr"
     ]
-   }
+   },
+   "alt_title": "Окно с пульсом",
+   "alts": [
+    {
+     "id": "taskmgr_chip",
+     "title": "Чип с пульсом"
+    }
+   ]
+  },
+  {
+   "id": "taskmgr_chip",
+   "name": "Диспетчер задач",
+   "group": "system",
+   "ico": "icons/taskmgr_chip.ico",
+   "ico_sha256": "7298e5fc8abffaa041532bc974c371c6837b3e195808ed2bd384d17af45f88c9",
+   "png": "icons/taskmgr_chip.png",
+   "png_sha256": "df88e13da9873b505d9976b20b24760135a3ccf5ad87d8145365d1db5e88a9a4",
+   "match": {
+    "names": [],
+    "exes": []
+   },
+   "alt_of": "taskmgr"
   },
   {
    "id": "explorer",
@@ -5470,9 +5491,16 @@
   {
    "id": "taskmgr",
    "file": "tiles/taskmgr.jpg",
-   "sha256": "b17dfca2902f0846661e3a726233f3d250b6d14a831881a952b8d763528aefdb",
+   "sha256": "d2c3470d7fa4fd8de108603e3497fae5cb41b0d58d2190253fb2242fcc11b12f",
    "file_noname": "tiles_noname/taskmgr.jpg",
-   "sha256_noname": "1d032e7f11581c10ca38e2ebf4377209560866c4046537733cdcf47a64827ff1"
+   "sha256_noname": "083a030513dea20c29b438b7bd81c90db482469bc1c3045c8d69c4400fbfbb21"
+  },
+  {
+   "id": "taskmgr_chip",
+   "file": "tiles/taskmgr_chip.jpg",
+   "sha256": "16a3c80064796d8d0af1e520a29fc80bdee988961d9455207451cf8466045cf0",
+   "file_noname": "tiles_noname/taskmgr_chip.jpg",
+   "sha256_noname": "3b8df416b46b39edd2e7ea894684e60eac038040a8d3be53b962ed5f21cf204b"
   },
   {
    "id": "explorer",
@@ -6902,9 +6930,5 @@
    "file_noname": "tiles_noname/sys_videos.jpg",
    "sha256_noname": "d50ced7ae34d980834afe36fc02d95dadec929a86591d687758fc223b9c5f05e"
   }
- ],
- "auto": {
-  "file": "auto.json",
-  "sha256": "08b8efe0d25d1963496020a8e3a849f184adec964b65e46a4d1ae7ac7b7b7248"
- }
+ ]
 }

@@ -282,6 +282,10 @@
       </Style.Triggers>
     </Style>
 
+    <Style x:Key="AltButton" TargetType="Button" BasedOn="{StaticResource MiniButton}">
+      <Setter Property="Margin" Value="8,4,0,0"/>
+    </Style>
+
     <!-- чип-переключатель фильтра («Все · 120») -->
     <Style x:Key="ChipRadio" TargetType="RadioButton">
       <Setter Property="Foreground" Value="{StaticResource MutedBrush}"/>
@@ -380,7 +384,7 @@
       </Setter>
     </Style>
 
-    <!-- строка плана «Что поменяется»: одно приложение. Привязка к GlyphixGui.PlanRow; клики ловит ListBox (Tag: chk | icon | tile | style) -->
+    <!-- строка плана «Что поменяется»: одно приложение. Привязка к GlyphixGui.PlanRow; клики ловит ListBox (Tag: chk | icon | tile | style | alt) -->
     <DataTemplate x:Key="PlanRowTemplate">
       <Border Background="{StaticResource RowBrush}" CornerRadius="10" Margin="0,0,6,6" Padding="10,8,10,8" MinHeight="104" ToolTip="{Binding Tip}" UseLayoutRounding="True" SnapsToDevicePixels="True">
         <Grid>
@@ -453,7 +457,8 @@
                 <TextBlock><Run Text="Плитка: " Foreground="#8A93BD"/><Run Text="{Binding TileModeText, Mode=OneWay}"/><Run Text=" ▾" Foreground="#8A93BD"/></TextBlock>
               </Button>
               </StackPanel>
-              <Button Grid.Column="2" Style="{StaticResource StyleButton}" Tag="style" ToolTip="Взять иконку этого приложения из другого стиля" HorizontalAlignment="Left" MaxWidth="300" Visibility="{Binding CanStyle, Converter={StaticResource B2V}}">
+              <StackPanel Orientation="Horizontal">
+              <Button Style="{StaticResource StyleButton}" Tag="style" ToolTip="Взять иконку этого приложения из другого стиля" HorizontalAlignment="Left" MaxWidth="300" Visibility="{Binding CanStyle, Converter={StaticResource B2V}}">
                 <Grid>
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -463,6 +468,17 @@
                   <TextBlock Grid.Column="1" Text=" ▾"/>
                 </Grid>
               </Button>
+              <Button Style="{StaticResource AltButton}" Tag="alt" ToolTip="Другой вариант иконки этого приложения — применится при «Применить»" HorizontalAlignment="Left" MaxWidth="260" Visibility="{Binding HasAlts, Converter={StaticResource B2V}}">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="{Binding AltText}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="1" Text=" ▾"/>
+                </Grid>
+              </Button>
+              </StackPanel>
             </StackPanel>
           </Grid>
         </Grid>

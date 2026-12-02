@@ -210,8 +210,11 @@ namespace GlyphixGui
         public bool HasIcon { get; set; }
         public bool HasTile { get; set; }
         public bool CanStyle { get; set; }
+        public bool HasAlts { get; set; }
+        public string[] AltIds { get; set; }
+        public string[] AltTitles { get; set; }
 
-        string status, statusText, iconMode, iconModeText, tileMode, tileModeText, styleText, source;
+        string status, statusText, iconMode, iconModeText, tileMode, tileModeText, styleText, source, alt, altText;
         bool styleCustom, checkedRow;
         object beforeImage, afterImage;
 
@@ -223,6 +226,8 @@ namespace GlyphixGui
         public string TileModeText { get { return tileModeText; } set { if (tileModeText != value) { tileModeText = value; Raise("TileModeText"); } } }
         public string StyleText { get { return styleText; } set { if (styleText != value) { styleText = value; Raise("StyleText"); } } }
         public string Source { get { return source; } set { if (source != value) { source = value; Raise("Source"); } } }
+        public string Alt { get { return alt; } set { if (alt != value) { alt = value; Raise("Alt"); } } }
+        public string AltText { get { return altText; } set { if (altText != value) { altText = value; Raise("AltText"); } } }
         public bool StyleCustom { get { return styleCustom; } set { if (styleCustom != value) { styleCustom = value; Raise("StyleCustom"); } } }
         public bool Checked { get { return checkedRow; } set { if (checkedRow != value) { checkedRow = value; Raise("Checked"); } } }
         public object BeforeImage { get { return beforeImage; } set { if (!object.ReferenceEquals(beforeImage, value)) { beforeImage = value; Raise("BeforeImage"); } } }
@@ -516,6 +521,10 @@ function ConvertTo-PlanRowData {
     $im = if ($e.IconMode) { [string]$e.IconMode } else { 'apply' }; $tm = if ($e.TileMode) { [string]$e.TileMode } else { 'apply' }
     $st = Get-PlanStatus ([bool]$e.Auto) ([string]$e.IconId) ([bool]$e.IsCurrent) $hasIcon $hasTile $im $tm
     $src = if ($e.Source) { [string]$e.Source } else { '' }
+    $altIds = @(); $altTitles = @()
+    if ($e.PSObject.Properties['Alts'] -and -not $e.Auto) { $altIds = @(@($e.Alts) | ForEach-Object { [string]$_.Id }); $altTitles = @(@($e.Alts) | ForEach-Object { [string]$_.Title }) }
+    if ($altIds.Count -lt 2) { $altIds = @(); $altTitles = @() }
+    $altCur = $(if ($e.PSObject.Properties['Alt'] -and $e.Alt) { [string]$e.Alt } else { '' })
     $tip = @(@($e.Shortcuts) | ForEach-Object { [string]$_.Path } | Where-Object { $_ } | Select-Object -First 6)
     $extra = [int]$e.ShortcutCount - $tip.Count
     if ($extra -gt 0) { $tip += ('… +' + $extra) }
@@ -525,10 +534,21 @@ function ConvertTo-PlanRowData {
         StatusText = (Get-PlanStatusText $st $hasIcon $hasTile $im $tm $Text)
         IconModeText = (Get-ModeText $im $Text); TileModeText = (Get-ModeText $tm $Text)
         Chips = @(Get-PlanChips $e.Locations $Text); Source = $src; StyleCustom = [bool]$src
+        HasAlts = [bool]($altIds.Count -ge 2); AltIds = $altIds; AltTitles = $altTitles; Alt = $altCur; AltText = (Get-AltText $altIds $altTitles $altCur $Text)
         StyleText = $(if ($src) { $Text.StyleFmt -f (Format-VariantLabel $Catalog $src) } else { [string]$Text.StyleDefault })
         SearchKey = (([string]$e.Name + ' ' + [string]$e.AppKey).ToLowerInvariant()); Tip = ($tip -join "`n")
         Before = [string]$e.Before; BeforeTarget = [string]$e.BeforeTarget; After = $(if ($e.AfterReady) { [string]$e.After } else { '' })
     }
+}
+
+# подпись кнопки «Вид: <название>»: название выбранного запасного вида, иначе основного (первого в списке); запасных нет - пусто
+function Get-AltText {
+    param($Ids, $Titles, [string]$Alt, $Text)
+    $ids = @($Ids); $titles = @($Titles)
+    if ($ids.Count -lt 2) { return '' }
+    $i = 0
+    if ($Alt) { for ($k = 0; $k -lt $ids.Count; $k++) { if ([string]$ids[$k] -eq $Alt) { $i = $k; break } } }
+    return ([string]$Text.AltFmt -f [string]$titles[$i])
 }
 
 # данные строки -> объект привязки (класс GlyphixGui.PlanRow)
@@ -536,6 +556,7 @@ function New-PlanRowVm {
     param($D)
     $r = New-Object GlyphixGui.PlanRow
     $r.AppKey = $D.AppKey; $r.Name = $D.Name; $r.IconId = $D.IconId; $r.IsAuto = $D.IsAuto; $r.IsCurrent = $D.IsCurrent; $r.HasIcon = $D.HasIcon; $r.HasTile = $D.HasTile; $r.CanStyle = $D.CanStyle
+    $r.HasAlts = $D.HasAlts; $r.AltIds = [string[]]@($D.AltIds); $r.AltTitles = [string[]]@($D.AltTitles)
     $r.SearchKey = $D.SearchKey; $r.Tip = $(if ([string]$D.Tip) { [string]$D.Tip } else { $null });   # пустая строка = пустая белая подсказка WPF
     $r.Chips = [string[]]@($D.Chips)
     Set-PlanRowFields $r $D
@@ -546,6 +567,7 @@ function Set-PlanRowFields {
     param($Row, $D)
     $Row.Status = $D.Status; $Row.StatusText = $D.StatusText; $Row.IconMode = $D.IconMode; $Row.IconModeText = $D.IconModeText
     $Row.TileMode = $D.TileMode; $Row.TileModeText = $D.TileModeText; $Row.StyleText = $D.StyleText; $Row.Source = $D.Source; $Row.StyleCustom = $D.StyleCustom
+    $Row.Alt = $D.Alt; $Row.AltText = $D.AltText
 }
 
 # после смены режима / источника: пересчитать статус и подписи строки (данные не пересоздаются, картинки и галочка остаются)
@@ -556,6 +578,7 @@ function Update-PlanRowState {
     $Row.StatusText = (Get-PlanStatusText $st ([bool]$Row.HasIcon) ([bool]$Row.HasTile) ([string]$Row.IconMode) ([string]$Row.TileMode) $Text)
     $Row.IconModeText = (Get-ModeText ([string]$Row.IconMode) $Text); $Row.TileModeText = (Get-ModeText ([string]$Row.TileMode) $Text)
     $Row.StyleCustom = [bool]$Row.Source
+    if ($Row.HasAlts) { $Row.AltText = (Get-AltText @($Row.AltIds) @($Row.AltTitles) ([string]$Row.Alt) $Text) }
     $Row.StyleText = $(if ($Row.Source) { $Text.StyleFmt -f (Format-VariantLabel $Catalog ([string]$Row.Source)) } else { [string]$Text.StyleDefault })
 }
 
@@ -841,6 +864,10 @@ $T = @{
     StyleDefault = 'Стиль: по умолчанию'
     StyleDefaultShort = 'по умолчанию'
     StyleFmt     = 'Стиль: {0}'
+    AltFmt       = 'Вид: {0}'
+    AltTip       = 'Другой вариант иконки этого приложения — применится при «Применить»'
+    AltMenuHead  = 'Вид иконки «{0}»:'
+    AltSet       = '«{0}»: вид иконки — {1}'
     StyleMenuHead = 'Иконка «{0}» из стиля:'
     StyleMenuDefault = 'По умолчанию (стиль выбранной карточки)'
     SourceSet    = '«{0}»: иконка из стиля — {1}'
@@ -1090,19 +1117,19 @@ function Get-CachedImg {
 
 # Запись в state.json (избранное, режимы приложений): пока идёт фоновая операция или тихое обновление паков (они тоже читают и пишут
 # state.json целиком: Read-State ... Save-State без блокировки) - откладывается до их конца, иначе одна из записей теряется.
-# Операция - hashtable (не scriptblock: замыкание не видит функции этого скрипта): @{ Kind = 'favorite'; Id; On } | @{ Kind = 'override'; Key; [Icon]; [Tile]; [Source] } | @{ Kind = 'overrideBulk'; Keys; [Icon]; [Tile]; [Source] } | @{ Kind = 'overrideReset'; Keys | All }
+# Операция - hashtable (не scriptblock: замыкание не видит функции этого скрипта): @{ Kind = 'favorite'; Id; On } | @{ Kind = 'override'; Key; [Icon]; [Tile]; [Source]; [Alt] } | @{ Kind = 'overrideBulk'; Keys; [Icon]; [Tile]; [Source]; [Alt] } | @{ Kind = 'overrideReset'; Keys | All }
 function Write-StateOp {
     param([hashtable]$Op)
     try {
         if ($Op.Kind -eq 'favorite') { [void](Set-Favorite ([string]$Op.Id) ([bool]$Op.On)) }
         elseif ($Op.Kind -eq 'override') {
             $a = @{ AppKey = [string]$Op.Key }
-            foreach ($f in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
+            foreach ($f in @('Icon', 'Tile', 'Source', 'Alt')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
             Set-AppOverride @a
         }
         elseif ($Op.Kind -eq 'overrideBulk') {          # 3.1.1: один режим / стиль для многих приложений - одна запись state.json
             $a = @{ AppKeys = [string[]]@($Op.Keys) }
-            foreach ($f in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
+            foreach ($f in @('Icon', 'Tile', 'Source', 'Alt')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
             [void](Set-AppOverrides @a)
         }
         elseif ($Op.Kind -eq 'overrideReset') {          # 3.1.1: сброс режимов и стиля (All - у всех приложений)
@@ -2019,9 +2046,9 @@ function Get-OverrideOpKeys {
 
 function Get-OverrideOpFields {
     param([hashtable]$Op)
-    if ($Op.Kind -eq 'overrideReset') { return @{ Icon = 'apply'; Tile = 'apply'; Source = '' } }
+    if ($Op.Kind -eq 'overrideReset') { return @{ Icon = 'apply'; Tile = 'apply'; Source = ''; Alt = '' } }
     $f = @{}
-    foreach ($n in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($n)) { $f[$n] = [string]$Op[$n] } }
+    foreach ($n in @('Icon', 'Tile', 'Source', 'Alt')) { if ($Op.ContainsKey($n)) { $f[$n] = [string]$Op[$n] } }
     return $f
 }
 
@@ -2031,6 +2058,7 @@ function Set-RowOverrideFields {
     if ($Fields.ContainsKey('Icon')) { Set-UiValue $Row 'IconMode' ([string]$Fields.Icon) }
     if ($Fields.ContainsKey('Tile')) { Set-UiValue $Row 'TileMode' ([string]$Fields.Tile) }
     if ($Fields.ContainsKey('Source')) { Set-UiValue $Row 'Source' ([string]$Fields.Source) }
+    if ($Fields.ContainsKey('Alt')) { Set-UiValue $Row 'Alt' ([string]$Fields.Alt) }
 }
 
 # строки плана из записей Get-AppPlan; картинки «станет» (PNG, уже нарисован) - в очередь превью, «было» и автоиконки - фоновым заданием
@@ -2202,6 +2230,7 @@ function Invoke-PlanClick {
         'icon' { Show-ModeMenu $src $row 'icon' }
         'tile' { Show-ModeMenu $src $row 'tile' }
         'style' { Show-StyleMenu $src $row }
+        'alt' { Show-AltMenu $src $row }
     }
 }
 
@@ -2269,6 +2298,44 @@ function Show-StyleMenu {
     Open-Choice $Btn
 }
 
+# «Вид: …» - запасные виды иконки приложения (alts в pack.json); текущий отмечен рамкой
+function Show-AltMenu {
+    param($Btn, $Row)
+    $script:ChoiceRow = $Row
+    $script:ChoiceKind = 'alt'
+    $panel = $script:ui.PopChoiceItems
+    $panel.Children.Clear()
+    [void]$panel.Children.Add((New-ChoiceText ($script:T.AltMenuHead -f $Row.Name)))
+    $ids = @($Row.AltIds); $titles = @($Row.AltTitles)
+    for ($i = 0; $i -lt $ids.Count; $i++) {
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = (Get-Res 'MiniButton')
+        $b.Height = 32
+        $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
+        $b.HorizontalAlignment = 'Stretch'
+        $b.Tag = $(if ($i -eq 0) { '' } else { [string]$ids[$i] })           # основной вид - пустой Alt (запись override сбрасывается)
+        $cur = [bool](($i -eq 0 -and -not $Row.Alt) -or ($i -gt 0 -and [string]$ids[$i] -eq [string]$Row.Alt))
+        $b.Content = $(if ($cur) { '✓ ' + [string]$titles[$i] } else { '    ' + [string]$titles[$i] })
+        if ($cur) { $b.BorderBrush = (Get-Res 'AccentBrush') }
+        $b.Add_Click({ param($s, $e) try { $script:ui.PopChoice.IsOpen = $false; Set-RowAlt $script:ChoiceRow ([string]$s.Tag) } catch { Show-Error $_ 'вид иконки' } })
+        [void]$panel.Children.Add($b)
+    }
+    Open-Choice $Btn
+}
+
+# выбор запасного вида иконки ('' - основной): строка обновляется сразу, запись - через Invoke-StateWrite, картинку «станет» дорисовывает короткое задание
+function Set-RowAlt {
+    param($Row, [string]$Id)
+    if (-not $Row) { return }
+    Set-UiValue $Row 'Alt' $Id
+    Update-PlanRowState $Row $script:Catalog $script:T
+    Invoke-StateWrite @{ Kind = 'override'; Key = [string]$Row.AppKey; Alt = $Id }
+    $title = ''; $ids = @($Row.AltIds); $titles = @($Row.AltTitles)
+    for ($i = 0; $i -lt $ids.Count; $i++) { if (($Id -and [string]$ids[$i] -eq $Id) -or (-not $Id -and $i -eq 0)) { $title = [string]$titles[$i] } }
+    Set-Status ($script:T.AltSet -f $Row.Name, $title)
+    Start-RowAfterRender $Row
+}
+
 # режим иконки / плитки: строка обновляется сразу, запись в state.json - через Invoke-StateWrite (во время операции откладывается до её конца)
 function Set-RowMode {
     param($Row, [string]$Kind, [string]$Mode)
@@ -2294,15 +2361,27 @@ function Set-RowSource {
     $key = [string]$Row.AppKey
     Invoke-StateWrite @{ Kind = 'override'; Key = $key; Source = $Id }
     Set-Status ($script:T.SourceSet -f $Row.Name, $(if ($Id) { Format-VariantLabel $script:Catalog $Id } else { $script:T.StyleDefaultShort }))
+    Start-RowAfterRender $Row
+}
+
+# картинка «станет» строки: иконка (основного или выбранного запасного вида) из стиля строки или выбранной карточки - коротким заданием
+function Start-RowAfterRender {
+    param($Row)
     if ($Row.IsAuto -or -not $Row.IconId) { return }
     if ($script:Job -or $script:BgPending) { $script:PendingSelect = $script:SelectedId; return }       # занято: план перечитается после операции
-    $eff = $(if ($Id) { $Id } else { [string]$script:SelectedId })
-    Start-Bg -Title $script:T.RenderOne -Params @{ Key = $key; Src = $eff; IconId = [string]$Row.IconId } -Body @'
+    $key = [string]$Row.AppKey
+    $eff = $(if ($Row.Source) { [string]$Row.Source } else { [string]$script:SelectedId })
+    $useId = $(if ($Row.Alt) { [string]$Row.Alt } else { [string]$Row.IconId })
+    Start-Bg -Title $script:T.RenderOne -Params @{ Key = $key; Src = $eff; IconId = $useId; BaseId = [string]$Row.IconId } -Body @'
 param($p)
-$vp = Resolve-VariantPack -VariantId ([string]$p.Src) -IconIds @([string]$p.IconId) -Parts @('png') -NoSync
+$vp = Resolve-VariantPack -VariantId ([string]$p.Src) -IconIds @([string]$p.IconId, [string]$p.BaseId) -Parts @('png') -NoSync
 $ic = @($vp.Icons | Where-Object { [string]$_.Id -eq [string]$p.IconId }) | Select-Object -First 1
 $png = ''
 if ($ic -and $ic.PngPath -and (Test-Path -LiteralPath ([string]$ic.PngPath) -PathType Leaf)) { $png = [string]$ic.PngPath }
+if (-not $png) {
+    $ic = @($vp.Icons | Where-Object { [string]$_.Id -eq [string]$p.BaseId }) | Select-Object -First 1
+    if ($ic -and $ic.PngPath -and (Test-Path -LiteralPath ([string]$ic.PngPath) -PathType Leaf)) { $png = [string]$ic.PngPath }
+}
 [pscustomobject]@{ Key = [string]$p.Key; Png = $png }
 '@ -OnDone {
         param($res)
