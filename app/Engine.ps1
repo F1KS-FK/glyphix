@@ -7133,6 +7133,75 @@ function Set-AppOverride {
     Save-State $st
 }
 
+# Пакетный Set-AppOverride: одни и те же режимы для многих приложений за одно чтение и одну запись state.json. Возвращает число приложений.
+function Set-AppOverrides {
+    [CmdletBinding()]
+    param([Parameter(Mandatory)][AllowEmptyCollection()][string[]]$AppKeys, [string]$Icon, [string]$Tile, [string]$Source)
+    $keys = [System.Collections.Generic.List[string]]::new()
+    foreach ($k in @($AppKeys)) {
+        if ($k -notmatch $script:SI_AppKeyRx) { throw "неверный ключ приложения '$k'" }
+        if (-not $keys.Contains($k)) { $keys.Add($k) }
+    }
+    $newIc = $null; $newTl = $null
+    if ($PSBoundParameters.ContainsKey('Icon')) { $newIc = Get-AppModeName $Icon; if (-not $newIc) { throw "неизвестный режим иконки '$Icon' (apply | skip | restore)" } }
+    if ($PSBoundParameters.ContainsKey('Tile')) { $newTl = Get-AppModeName $Tile; if (-not $newTl) { throw "неизвестный режим плитки '$Tile' (apply | skip | restore)" } }
+    if ($PSBoundParameters.ContainsKey('Source') -and $Source -and $Source -notmatch $script:SI_IdRx) { throw "неверный id варианта '$Source'" }
+    if ($keys.Count -eq 0) { return 0 }
+    $st = Read-State
+    $h = Get-AppOverrides -State $st
+    $leg = $null
+    foreach ($k in $keys) {
+        $cur = if ($h.ContainsKey($k)) { $h[$k] } else { [pscustomobject]@{ Icon = 'apply'; Tile = 'apply'; Source = $null } }
+        $ic = $cur.Icon; $tl = $cur.Tile; $src = $cur.Source
+        if ($newIc) { $ic = $newIc }
+        if ($newTl) { $tl = $newTl }
+        if ($PSBoundParameters.ContainsKey('Source')) { $src = $(if ($Source) { $Source } else { $null }) }
+        if ($ic -eq 'apply' -and $tl -eq 'apply' -and -not $src) { [void]$h.Remove($k) } else { $h[$k] = [pscustomobject]@{ Icon = $ic; Tile = $tl; Source = $src } }
+        if ($k.StartsWith('auto:')) {
+            if ($null -eq $leg) { $leg = Get-AutoOverrides $st }
+            $lk = $k.Substring(5)
+            $lm = if ($ic -ne 'apply') { ConvertTo-LegacyAutoMode $ic } elseif ($tl -ne 'apply') { ConvertTo-LegacyAutoMode $tl } else { 'Auto' }
+            if ($lm -eq 'Auto') { [void]$leg.Remove($lk) } else { $leg[$lk] = $lm }
+        }
+    }
+    $o = ConvertTo-AppOverrideState $h
+    if ($o.Count -eq 0) { [void]$st.Remove('AppOverrides') } else { $st['AppOverrides'] = $o }
+    $st['AppOverridesMigrated'] = $true
+    if ($null -ne $leg) { if ($leg.Count -eq 0) { [void]$st.Remove('AutoOverrides') } else { $st['AutoOverrides'] = $leg } }
+    Save-State $st
+    return $keys.Count
+}
+
+# Сбросить режимы (иконка, плитка, источник) выбранных приложений - или всех, если -AppKeys не задан. Возвращает число сброшенных записей.
+function Reset-AppOverrides {
+    [CmdletBinding()]
+    param([AllowEmptyCollection()][string[]]$AppKeys)
+    $st = Read-State
+    $h = Get-AppOverrides -State $st
+    $n = 0
+    if ($PSBoundParameters.ContainsKey('AppKeys')) {
+        $leg = $null
+        foreach ($k in @($AppKeys | Select-Object -Unique)) {
+            if (-not $k) { continue }
+            if ($h.ContainsKey($k)) { [void]$h.Remove($k); $n++ }
+            if ($k.StartsWith('auto:')) {
+                if ($null -eq $leg) { $leg = Get-AutoOverrides $st }
+                if ($leg.ContainsKey($k.Substring(5))) { [void]$leg.Remove($k.Substring(5)) }
+            }
+        }
+        if ($null -ne $leg) { if ($leg.Count -eq 0) { [void]$st.Remove('AutoOverrides') } else { $st['AutoOverrides'] = $leg } }
+    } else {
+        $n = $h.Count
+        $h = @{}
+        [void]$st.Remove('AutoOverrides')
+    }
+    $o = ConvertTo-AppOverrideState $h
+    if ($o.Count -eq 0) { [void]$st.Remove('AppOverrides') } else { $st['AppOverrides'] = $o }
+    $st['AppOverridesMigrated'] = $true
+    Save-State $st
+    return $n
+}
+
 # Прежний Set-AutoOverride -> AppOverrides (иконка и плитка получают один режим)
 function Sync-AppOverrideFromLegacy {
     param([string]$LegacyKey, [string]$CanonMode)

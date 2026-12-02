@@ -813,7 +813,25 @@ $T = @{
     PlanSelAll   = 'Все видимые'
     UndoSel      = 'Откатить выбранные'
     UndoSelFmt   = 'Откатить выбранные ({0})'
-    UndoSelTip   = 'Вернуть родные иконки и плитки только отмеченных приложений; остальное не затрагивается'
+    UndoSelTip   = 'Сразу вернуть родные иконки выбранным приложениям. Режимы «Ставить / Не трогать» не меняет'
+    ModeSel      = 'Режим для выбранных ▾'
+    ModeSelTip   = 'Один режим, стиль или сброс сразу для всех отмеченных приложений (запись в настройки, иконки на компьютере меняет только «Применить»)'
+    BulkHead     = 'Выбрано приложений: {0}'
+    BulkIconApply   = 'Иконка → Ставить'
+    BulkIconSkip    = 'Иконка → Не трогать'
+    BulkIconRestore = 'Иконка → Вернуть родную'
+    BulkTileApply   = 'Плитка → Ставить'
+    BulkTileSkip    = 'Плитка → Не трогать'
+    BulkTileRestore = 'Плитка → Вернуть родную'
+    BulkStyleDefault = 'Стиль → по умолчанию'
+    BulkReset    = 'Сбросить настройки выбранных'
+    BulkDone     = 'Приложений: {0}. {1}'
+    BulkResetDone = 'Настройки сброшены у приложений: {0}'
+    ResetApps    = 'Сбросить настройки приложений'
+    ResetAppsTip = 'Все режимы «Ставить / Не трогать / Вернуть родную» и стили приложений снова по умолчанию'
+    ConfirmResetApps = 'Все приложения снова будут «Ставить», стиль — по умолчанию. Иконки на компьютере не изменятся, пока не нажмёшь «Применить». Продолжить?'
+    ResetAppsDone = 'Настройки приложений сброшены'
+    WhereTip     = 'Разные стили для плиток и иконок: отметь только «Плитки Start11» → «Применить» на одном стиле, потом только «Ярлыки» → «Применить» на другом'
     UndoSelDoing = 'Возвращаю родные иконки: приложений {0}…'
     UndoSelNothing = 'Отметьте приложения галочками слева'
     UndoSelNone  = 'По этим приложениям в бэкапе ничего нет'
@@ -849,7 +867,7 @@ try {
 $script:ui = @{}
 $names = @('ImgLogo', 'TxtVersion', 'TxtAdmin', 'TxtPacksTitle', 'TxtPackSearch', 'TxtPackSearchHint', 'ScrSections', 'SectionsHost', 'TxtEmpty',
     'TxtMatchTitle', 'TxtSelectedPack', 'RbAll', 'RbReplace', 'RbCurrent', 'RbMissing', 'TxtPlanSearch', 'TxtPlanSearchHint', 'PlanList', 'TxtPlanEmpty',
-    'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto', 'TxtWhere', 'ChkShortcuts', 'ChkSystem', 'ChkSystemAdmin', 'ChkLive', 'ChkLiveAutostart', 'TxtCurrent', 'BtnUndoOnly',
+    'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'BtnModeSel', 'BtnResetApps', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto', 'TxtWhere', 'ChkShortcuts', 'ChkSystem', 'ChkSystemAdmin', 'ChkLive', 'ChkLiveAutostart', 'TxtCurrent', 'BtnUndoOnly',
     'LnkGitHub', 'LnkAuthor', 'LnkDiscord', 'RunDiscord', 'PopMenu', 'PopChoice', 'PopChoiceItems', 'BtnCheckUpd', 'BtnReport', 'BtnUninstall', 'BtnClearCache',
     'TxtSelCount', 'BtnSelDownload', 'BtnSelAll', 'BtnSelNone', 'PrgBusy', 'TxtStatus', 'TxtPct', 'BtnLog', 'LogPanel', 'TxtLog', 'BtnAppUpdate')
 foreach ($n in $names) {
@@ -1028,7 +1046,7 @@ function Get-CachedImg {
 
 # Запись в state.json (избранное, режимы приложений): пока идёт фоновая операция или тихое обновление паков (они тоже читают и пишут
 # state.json целиком: Read-State ... Save-State без блокировки) - откладывается до их конца, иначе одна из записей теряется.
-# Операция - hashtable (не scriptblock: замыкание не видит функции этого скрипта): @{ Kind = 'favorite'; Id; On } | @{ Kind = 'override'; Key; [Icon]; [Tile]; [Source] }
+# Операция - hashtable (не scriptblock: замыкание не видит функции этого скрипта): @{ Kind = 'favorite'; Id; On } | @{ Kind = 'override'; Key; [Icon]; [Tile]; [Source] } | @{ Kind = 'overrideBulk'; Keys; [Icon]; [Tile]; [Source] } | @{ Kind = 'overrideReset'; Keys | All }
 function Write-StateOp {
     param([hashtable]$Op)
     try {
@@ -1038,13 +1056,21 @@ function Write-StateOp {
             foreach ($f in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
             Set-AppOverride @a
         }
+        elseif ($Op.Kind -eq 'overrideBulk') {          # 3.1.1: один режим / стиль для многих приложений - одна запись state.json
+            $a = @{ AppKeys = [string[]]@($Op.Keys) }
+            foreach ($f in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($f)) { $a[$f] = [string]$Op[$f] } }
+            [void](Set-AppOverrides @a)
+        }
+        elseif ($Op.Kind -eq 'overrideReset') {          # 3.1.1: сброс режимов и стиля (All - у всех приложений)
+            if ($Op.All) { [void](Reset-AppOverrides) } else { [void](Reset-AppOverrides -AppKeys ([string[]]@($Op.Keys))) }
+        }
         elseif ($Op.Kind -eq 'targets') { $st = Read-State; $st['GuiTargets'] = $Op.Values; Save-State $st }       # 3.1: галочки «Куда применять»
     } catch { Show-Error $_ 'запись состояния' }
 }
 
 function Invoke-StateWrite {
     param([hashtable]$Op)
-    if ($Op.Kind -eq 'override' -and $null -ne $script:OvRecent) { $script:OvRecent.Add($Op) }      # план, который сейчас сканируется, получит этот режим поверх прочитанного (Fill-Plan)
+    if (([string]$Op.Kind).StartsWith('override') -and $null -ne $script:OvRecent) { $script:OvRecent.Add($Op) }      # план, который сейчас сканируется, получит этот режим поверх прочитанного (Fill-Plan)
     if ($script:Job -or $script:BgPending -or $script:SilentJob) { $script:PendingWrites.Add($Op); return }
     Write-StateOp $Op
 }
@@ -1813,6 +1839,7 @@ function Update-PlanSel {
         $script:ui.TxtPlanSel.Text = $(if ($n -gt 0) { $script:T.PlanSel -f $n, $all } else { $script:T.PlanSelHint })
         $script:ui.BtnUndoSel.Content = $(if ($n -gt 0) { $script:T.UndoSelFmt -f $n } else { $script:T.UndoSel })
         $script:ui.BtnUndoSel.IsEnabled = ($n -gt 0 -and -not $script:BusyNow)
+        $script:ui.BtnModeSel.IsEnabled = ($n -gt 0)       # запись в state.json откладывается сама, пока идёт операция
     } catch { }
 }
 
@@ -1922,7 +1949,7 @@ function Select-Variant {
     $script:ui.TxtMatchSummary.Text = $script:T.Scanning
     Stop-RowThumbs
     $script:OvRecent = [System.Collections.Generic.List[hashtable]]::new()
-    foreach ($w in @($script:PendingWrites.ToArray())) { if ($w.Kind -eq 'override') { $script:OvRecent.Add($w) } }      # ещё не записаны (идёт тихое обновление) - задание их не увидит
+    foreach ($w in @($script:PendingWrites.ToArray())) { if (([string]$w.Kind).StartsWith('override')) { $script:OvRecent.Add($w) } }      # ещё не записаны (идёт тихое обновление) - задание их не увидит
     Start-Bg -Title $script:T.Scanning -Params @{ Id = $Id; All = [bool]$script:ui.ChkAllUsers.IsChecked; Tiles = (Get-TilesWanted); NoName = [bool]$script:ui.ChkNoName.IsChecked; Auto = (Get-AutoWanted); Render = $ready; Targets = [string[]]$tg } -Body @'
 param($p)
 $o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoName; Auto = [bool]$p.Auto; Render = [bool]$p.Render; Sync = $false; Targets = [string[]]$p.Targets }
@@ -1935,6 +1962,30 @@ $o = @{ AllUsers = [bool]$p.All; Tiles = [bool]$p.Tiles; NoName = [bool]$p.NoNam
         Set-Status $script:T.Ready
         Start-Warmup
     }
+}
+
+# Операции записи режимов (override | overrideBulk | overrideReset): какие приложения затронуты и какие поля строки они задают
+function Get-OverrideOpKeys {
+    param([hashtable]$Op, $Index)
+    if ($Op.Kind -eq 'override') { return @([string]$Op.Key) }
+    if ($Op.Kind -eq 'overrideReset' -and $Op.All) { return @(@($Index.Keys) | ForEach-Object { [string]$_ }) }
+    return @(@($Op.Keys) | ForEach-Object { [string]$_ })
+}
+
+function Get-OverrideOpFields {
+    param([hashtable]$Op)
+    if ($Op.Kind -eq 'overrideReset') { return @{ Icon = 'apply'; Tile = 'apply'; Source = '' } }
+    $f = @{}
+    foreach ($n in @('Icon', 'Tile', 'Source')) { if ($Op.ContainsKey($n)) { $f[$n] = [string]$Op[$n] } }
+    return $f
+}
+
+# поля Icon / Tile / Source операции -> IconMode / TileMode / Source строки (через Set-UiValue)
+function Set-RowOverrideFields {
+    param($Row, [hashtable]$Fields)
+    if ($Fields.ContainsKey('Icon')) { Set-UiValue $Row 'IconMode' ([string]$Fields.Icon) }
+    if ($Fields.ContainsKey('Tile')) { Set-UiValue $Row 'TileMode' ([string]$Fields.Tile) }
+    if ($Fields.ContainsKey('Source')) { Set-UiValue $Row 'Source' ([string]$Fields.Source) }
 }
 
 # строки плана из записей Get-AppPlan; картинки «станет» (PNG, уже нарисован) - в очередь превью, «было» и автоиконки - фоновым заданием
@@ -1955,12 +2006,13 @@ function Fill-Plan {
     # режимы, выбранные, пока шло сканирование (или ещё не записанные в state.json), - поверх прочитанного заданием
     foreach ($op in @($(if ($null -ne $script:OvRecent) { $script:OvRecent.ToArray() } else { @() }))) {
         try {
-            if (-not $script:RowIndex.ContainsKey([string]$op.Key)) { continue }
-            $r = $script:RowIndex[[string]$op.Key]
-            if ($op.ContainsKey('Icon')) { $r.IconMode = [string]$op.Icon }
-            if ($op.ContainsKey('Tile')) { $r.TileMode = [string]$op.Tile }
-            if ($op.ContainsKey('Source')) { $r.Source = [string]$op.Source }
-            Update-PlanRowState $r $script:Catalog $script:T
+            $f = Get-OverrideOpFields $op
+            foreach ($k in @(Get-OverrideOpKeys $op $script:RowIndex)) {
+                if (-not $script:RowIndex.ContainsKey($k)) { continue }
+                $r = $script:RowIndex[$k]
+                Set-RowOverrideFields $r $f
+                Update-PlanRowState $r $script:Catalog $script:T
+            }
         } catch { Show-Error $_ 'режим строки' }
     }
     $script:PlanAll = $rows
@@ -2219,6 +2271,85 @@ if ($ic -and $ic.PngPath -and (Test-Path -LiteralPath ([string]$ic.PngPath) -Pat
 }
 
 # отметить / снять все видимые строки (с учётом фильтра и поиска)
+# ---- режим для выбранных (3.1.1) ----
+function Get-CheckedRows {
+    if ($null -eq $script:PlanAll) { return @() }
+    return @($script:PlanAll | Where-Object { $_.Checked })
+}
+
+function Show-BulkMenu {
+    $rows = @(Get-CheckedRows)
+    $panel = $script:ui.PopChoiceItems
+    $panel.Children.Clear()
+    [void]$panel.Children.Add((New-ChoiceText ($script:T.BulkHead -f $rows.Count)))
+    foreach ($it in @(
+            @('icon:apply', 'BulkIconApply'), @('icon:skip', 'BulkIconSkip'), @('icon:restore', 'BulkIconRestore'),
+            @('tile:apply', 'BulkTileApply'), @('tile:skip', 'BulkTileSkip'), @('tile:restore', 'BulkTileRestore'),
+            @('style:', 'BulkStyleDefault'), @('reset', 'BulkReset'))) {
+        $b = New-Object System.Windows.Controls.Button
+        $b.Style = (Get-Res 'MiniButton')
+        $b.Height = 32
+        $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
+        $b.HorizontalAlignment = 'Stretch'
+        $b.Tag = [string]$it[0]
+        $b.Content = '    ' + [string]$script:T[[string]$it[1]]
+        $b.Add_Click({ param($s, $e) try { $script:ui.PopChoice.IsOpen = $false; Invoke-BulkMode ([string]$s.Tag) } catch { Show-Error $_ 'режим для выбранных' } })
+        [void]$panel.Children.Add($b)
+    }
+    Open-Choice $script:ui.BtnModeSel
+}
+
+# Tag: icon:<режим> | tile:<режим> | style: (по умолчанию) | reset. Строки обновляются сразу, запись - одной операцией через Invoke-StateWrite
+function Invoke-BulkMode {
+    param([string]$Tag)
+    $rows = @(Get-CheckedRows)
+    if ($rows.Count -eq 0) { Set-Status $script:T.UndoSelNothing; return }
+    $keys = [string[]]@($rows | ForEach-Object { [string]$_.AppKey })
+    $f = @{}
+    $label = ''
+    $op = $null
+    if ($Tag -eq 'reset') {
+        $op = @{ Kind = 'overrideReset'; Keys = $keys }
+        $f = Get-OverrideOpFields $op
+        $label = $script:T.BulkReset
+    } else {
+        $op = @{ Kind = 'overrideBulk'; Keys = $keys }
+        $kind, $val = $Tag.Split(':', 2)
+        $cap = $(if ($val) { $val.Substring(0, 1).ToUpperInvariant() + $val.Substring(1) } else { '' })
+        if ($kind -eq 'icon') { $op.Icon = $val; $f.Icon = $val; $label = $script:T['BulkIcon' + $cap] }
+        elseif ($kind -eq 'tile') { $op.Tile = $val; $f.Tile = $val; $label = $script:T['BulkTile' + $cap] }
+        elseif ($kind -eq 'style') { $op.Source = ''; $f.Source = ''; $label = $script:T.BulkStyleDefault }
+        else { return }
+    }
+    foreach ($r in $rows) {
+        Set-RowOverrideFields $r $f
+        Update-PlanRowState $r $script:Catalog $script:T
+    }
+    Invoke-StateWrite $op
+    Update-PlanView        # строки, переставшие подходить под фильтр, уходят из списка; счётчики обновляются
+    if ($Tag -eq 'reset') { Set-Status ($script:T.BulkResetDone -f $rows.Count) } else { Set-Status ($script:T.BulkDone -f $rows.Count, $label) }
+}
+
+# «⋯» → «Сбросить настройки приложений»: режимы и стили всех приложений - по умолчанию, план перечитывается
+function Invoke-ResetApps {
+    $ans = [System.Windows.MessageBox]::Show($script:Window, $script:T.ConfirmResetApps, $script:T.Title, [System.Windows.MessageBoxButton]::YesNo, [System.Windows.MessageBoxImage]::Question)
+    if ($ans -ne [System.Windows.MessageBoxResult]::Yes) { return }
+    Invoke-StateWrite @{ Kind = 'overrideReset'; All = $true }
+    Set-Status $script:T.ResetAppsDone
+    if ($script:SelectedId) { Select-Variant $script:SelectedId }
+}
+
+# подсказка с переносом строк (обычная строка ToolTip на длинном тексте уходит за край экрана)
+function New-WrapTip {
+    param([string]$Text)
+    $tb = New-Text $Text 12 'TextBrush'
+    $tb.TextWrapping = 'Wrap'
+    $tb.MaxWidth = 380
+    $tip = New-Object System.Windows.Controls.ToolTip
+    $tip.Content = $tb
+    return $tip
+}
+
 function Set-PlanAllChecked {
     param([bool]$On)
     if ($script:PlanShown) { foreach ($r in @($script:PlanShown)) { Set-UiValue $r 'Checked' $On } }
@@ -2576,7 +2707,12 @@ $script:ui.BtnSelAll.Content = $script:T.SelAll
 $script:ui.BtnSelNone.Content = $script:T.SelNone
 $script:ui.ChkPlanAll.Content = $script:T.PlanSelAll
 $script:ui.BtnUndoSel.Content = $script:T.UndoSel
-$script:ui.BtnUndoSel.ToolTip = $script:T.UndoSelTip
+$script:ui.BtnUndoSel.ToolTip = (New-WrapTip $script:T.UndoSelTip)
+$script:ui.BtnModeSel.Content = $script:T.ModeSel
+$script:ui.BtnModeSel.ToolTip = (New-WrapTip $script:T.ModeSelTip)
+$script:ui.BtnModeSel.IsEnabled = $false
+$script:ui.BtnResetApps.Content = $script:T.ResetApps
+$script:ui.BtnResetApps.ToolTip = (New-WrapTip $script:T.ResetAppsTip)
 $script:ui.TxtPlanEmpty.Text = ''
 Update-SelBar
 Update-PlanView
@@ -2590,6 +2726,7 @@ $script:ui.ChkAuto.Content = $script:T.Auto
 $script:ui.ChkAuto.ToolTip = $script:T.AutoTip
 $script:ui.ChkAuto.IsChecked = (Get-AutoEnabled)
 $script:ui.TxtWhere.Text = $script:T.Where
+$script:ui.TxtWhere.ToolTip = (New-WrapTip $script:T.WhereTip)
 $script:ui.ChkShortcuts.Content = $script:T.ShortcutsChk
 $script:ui.ChkShortcuts.ToolTip = $script:T.ShortcutsTip
 $script:ui.ChkSystem.Content = $script:T.SysChk
@@ -2785,6 +2922,8 @@ foreach ($pair in @(@('RbAll', 'all'), @('RbReplace', 'replace'), @('RbCurrent',
     $script:ui[$pair[0]].Add_Click({ param($s, $e) try { $script:PlanFilter = [string]$s.Tag; Update-PlanView } catch { Show-Error $_ 'фильтр плана' } })
 }
 $script:ui.ChkPlanAll.Add_Click({ try { Set-PlanAllChecked ([bool]$script:ui.ChkPlanAll.IsChecked) } catch { Show-Error $_ 'выбрать все' } })
+$script:ui.BtnModeSel.Add_Click({ try { Show-BulkMenu } catch { Show-Error $_ 'Режим для выбранных' } })
+$script:ui.BtnResetApps.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Invoke-ResetApps } catch { Show-Error $_ 'Сбросить настройки приложений' } })
 $script:ui.BtnUndoSel.Add_Click({ try { Invoke-UndoSelected } catch { Show-Error $_ 'Откатить выбранные' } })
 # клики по кнопкам внутри строк (шаблон строки без обработчиков): всплывшее событие Click ловит список
 $script:ui.PlanList.AddHandler([System.Windows.Controls.Primitives.ButtonBase]::ClickEvent, [System.Windows.RoutedEventHandler]{ param($s, $e) try { Invoke-PlanClick $e } catch { Show-Error $_ 'строка плана' } })
