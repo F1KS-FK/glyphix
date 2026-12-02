@@ -391,7 +391,9 @@ function Format-AppliedPill {
     param($Labels, [string]$Default = '✓ Применён')
     $l = @($Labels)
     if ($l.Count -eq 0) { return $Default }
-    return ('✓ ' + [string]::Join(', ', [string[]]$l))
+    $s = [string]::Join(', ', [string[]]$l)
+    if ($s.Length -gt 16) { return $Default }          # длинный список целей обрезал название стиля на карточке - полный список в подсказке плашки
+    return ('✓ ' + $s)
 }
 
 function New-CardModel {
@@ -465,6 +467,7 @@ function Get-CardStateTip {
     param($Card, $Text)
     $others = @($Card.SharedWith | Where-Object { $_ -ne ([string]$Card.SectionTitle + ' · ' + [string]$Card.Title) })
     $t = ($Text.StateTip -f $Card.BaseName)
+    if ($Card.PSObject.Properties['AppliedTargets'] -and @($Card.AppliedTargets).Count -gt 0) { $t = ('Применён: ' + [string]::Join(', ', [string[]]@($Card.AppliedTargets))) + "`n" + $t }
     if ($others.Count -gt 0) { $t += "`n" + ($Text.StateTipShared -f ($others -join ', ')) }
     return $t
 }
@@ -1394,6 +1397,8 @@ function New-StatePill {
         $pill.Background = (Get-Res 'GhostBrush')
         $tb = New-Text $Text 11 'MutedBrush'
     }
+    $tb.TextTrimming = 'CharacterEllipsis'
+    $pill.MaxWidth = 150
     $pill.Child = $tb
     return $pill
 }
@@ -1583,7 +1588,9 @@ function New-VariantCard {
         $dl.Style = (Get-Res 'GhostButton')
         $dl.Content = $script:T.Download
         $dl.Tag = $id
-        $dl.Margin = New-Object System.Windows.Thickness(10, 0, 0, 0)
+        $dl.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
+        $dl.MinWidth = 0                     # колонка 100 px: стиль GhostButton (MinWidth 96) + отступ не влезали - правый край кнопки обрезался
+        $dl.Padding = New-Object System.Windows.Thickness(12, 0, 12, 0)
         $dl.ToolTip = ($script:T.DownloadTip -f $C.BaseName)
         $dl.IsEnabled = (-not $script:BusyNow)
         $dl.Add_Click({ param($s, $e) try { Invoke-Download ([string]$s.Tag) } catch { Show-Error $_ 'Скачать' } })

@@ -265,12 +265,12 @@
         $siFiles = [ordered]@{
         # BEGIN-HASHES
         'app/Engine.ps1' = '0556f2a226d7145f1ba09b34330ee85121e1906c385f7a852a57b59ed01c3884'
-        'app/Glyphix.ps1' = '16a0cd88e84b5653f2c459d13c7ff872ee26b60eef3f43006c80fa9caddfffb9'
+        'app/Glyphix.ps1' = 'ae5b82ceb616a34dfdeca24ee58652080a01d5081a25f9cff10e7b24d957e482'
         'app/ShadowIcons.ps1' = '70de09bdba26fb2d51e710f8a3753a476fbdbf38faa873ce8d92957351d335a3'
         'app/MainWindow.xaml' = 'd901d9b71420d5cf9d5d8bc773d891f101a8d1d33881490011de9dff9730282e'
         'app/Glyphix.exe' = '9a9295dc45e15e3449cb71c8bc9fd014b820aa299a961638936e56853f4c47e5'
         'app/launch.vbs' = 'f07159a4489eb71c47d2b9bfa2c4e9939f83c0aaadf364eecbadc9da7685e337'
-        'app/version.txt' = 'd0905851521fce94ded00842737fb029487978139cc95706ff3787b4c7232d96'
+        'app/version.txt' = 'a6d3cac4cc8dd21f7759c43b820ebcc9e47596d2a9bef013a5ed2bb6aea8f6d5'
         'app/assets/app.ico' = '55780e2d17c72795d8f2390d6445e76df320587e83eb6dcc72517bcd954553c2'
         'app/assets/app.png' = 'a9dd1a82e50876dd88bab7343dbe40ea9597b05993672266a6a49acecfecb5a3'
         'app/assets/logo_tile.png' = '0cc3928dba30432041a4dd4e6d7224fddf7e05b0a612499664f72a33e79201e6'
