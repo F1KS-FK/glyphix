@@ -33,6 +33,8 @@
       <Setter Property="SnapsToDevicePixels" Value="True"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
+      <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -43,7 +45,7 @@
                 </Border.Effect>
               </Border>
               <Border x:Name="Bd" CornerRadius="10" Background="{StaticResource AccentBrush}" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="0" SnapsToDevicePixels="True" RecognizesAccessKey="False"/>
               </Border>
             </Grid>
             <ControlTemplate.Triggers>
@@ -75,6 +77,8 @@
       <Setter Property="SnapsToDevicePixels" Value="True"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
+      <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
@@ -85,7 +89,7 @@
                 </Border.Effect>
               </Border>
               <Border x:Name="Bd" CornerRadius="10" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
-                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="0" SnapsToDevicePixels="True" RecognizesAccessKey="False"/>
               </Border>
             </Grid>
             <ControlTemplate.Triggers>
@@ -114,11 +118,15 @@
       <Setter Property="SnapsToDevicePixels" Value="True"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Focusable" Value="False"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" CornerRadius="14" Background="{StaticResource GhostBrush}" BorderBrush="{StaticResource GhostBorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="0" SnapsToDevicePixels="True" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
@@ -253,25 +261,27 @@
     <BooleanToVisibilityConverter x:Key="B2V"/>
     <!-- звезда «в избранное»: вектор в поле 24x24 (рамка звезды по центру поля), рисуется через Viewbox - без смещений шрифтового глифа -->
     <Geometry x:Key="StarGeometry">M12,2.3 L14.7,9.18 L22.08,9.62 L16.37,14.32 L18.23,21.48 L12,17.5 L5.77,21.48 L7.63,14.32 L1.92,9.62 L9.3,9.18 Z</Geometry>
-    <!-- плашка в углу превью (галочка выбора слева, звезда справа): 28x28, отступ 8 от краёв превью -->
-    <Style x:Key="CornerBadge" TargetType="Border">
-      <Setter Property="Width" Value="28"/>
-      <Setter Property="Height" Value="28"/>
-      <Setter Property="CornerRadius" Value="8"/>
-      <Setter Property="Margin" Value="8"/>
-      <Setter Property="Background" Value="#BE070A18"/>
-      <Setter Property="BorderBrush" Value="#33FFFFFF"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="VerticalAlignment" Value="Top"/>
+    <!-- поле 22x22 в строке названия карточки (3.1.7: галочка выбора слева от названия, звезда справа - перед плашкой состояния; превью больше ничем не закрыто).
+         Прозрачный фон ловит щелчок по всему полю; при наведении поле светлеет -->
+    <Style x:Key="TitleBadge" TargetType="Border">
+      <Setter Property="Width" Value="22"/>
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
       <Setter Property="UseLayoutRounding" Value="True"/>
       <Setter Property="SnapsToDevicePixels" Value="True"/>
       <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
-          <Setter Property="Background" Value="#E61D2757"/>
-          <Setter Property="BorderBrush" Value="#663D8BFF"/>
+          <Setter Property="Background" Value="{StaticResource GhostHoverBrush}"/>
         </Trigger>
       </Style.Triggers>
     </Style>
+    <!-- корзина на кнопке «удалить пак»: вектор в поле 24x24, рисуется через Viewbox (без эмодзи) -->
+    <Geometry x:Key="TrashGeometry">M4,7 L20,7 M9.5,7 L9.5,4.5 L14.5,4.5 L14.5,7 M6,7 L7,20 L17,20 L18,7 M10,10.5 L10,16.5 M14,10.5 L14,16.5</Geometry>
 
     <!-- маленькая тёмная кнопка (режимы и стиль в строке плана, меню выбора) -->
     <Style x:Key="MiniButton" TargetType="Button">
@@ -287,11 +297,15 @@
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="UseLayoutRounding" Value="True"/>
       <Setter Property="SnapsToDevicePixels" Value="True"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
+      <Setter Property="TextOptions.TextRenderingMode" Value="ClearType"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="0" SnapsToDevicePixels="True" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">

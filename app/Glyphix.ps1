@@ -782,7 +782,6 @@ $T = @{
     SelFailed    = ', ошибок: {0}'
     SelAllFresh  = 'Все выбранные паки уже скачаны'
     CheckTip     = 'Выбрать стиль (Ctrl + щелчок по карточке - то же самое)'
-    Delete       = '🗑'
     DeleteTip    = 'Удалить скачанные файлы пака «{0}» ({1}); стили на нём останутся в списке, «Скачать» вернёт файлы'
     Deleting     = 'Удаляю скачанные файлы пака...'
     DeleteDone   = 'Пак удалён с диска: {0}'
@@ -1396,6 +1395,45 @@ function New-Text {
     return $tb
 }
 
+# подпись кнопки: TextBlock без своих полей и шрифта (размер, жирность и цвет наследуются от кнопки), строка = 1.4 размера шрифта,
+# базовая линия = середина строки + половина высоты заглавных Segoe UI (0.7 em) - заглавные и строчные встают ровно по центру кнопки,
+# а не на 1 px ниже, как у строки по умолчанию (межстрочный запас шрифта сверху больше, чем снизу)
+function New-ButtonLabel {
+    param([string]$Text, [double]$Size = 13)
+    $tb = New-Object System.Windows.Controls.TextBlock
+    $tb.Text = $Text
+    $tb.TextAlignment = 'Center'
+    $tb.HorizontalAlignment = 'Center'
+    $tb.VerticalAlignment = 'Center'
+    $tb.Margin = New-Object System.Windows.Thickness(0)
+    $tb.LineStackingStrategy = 'BlockLineHeight'
+    $tb.LineHeight = [Math]::Round($Size * 1.4)
+    $tb.BaselineOffset = [Math]::Round($tb.LineHeight / 2 + $Size * 0.35, 1)
+    return $tb
+}
+
+# значок корзины: векторный Path (TrashGeometry) 16x16 через Viewbox - без эмодзи и шрифтовых глифов, цвет как у текста кнопки
+function New-TrashIcon {
+    $p = New-Object System.Windows.Shapes.Path
+    $p.Data = (Get-Res 'TrashGeometry')
+    $p.Stroke = (Get-Res 'TextBrush')
+    $p.StrokeThickness = 1.6
+    $p.StrokeLineJoin = [System.Windows.Media.PenLineJoin]::Round
+    $p.StrokeStartLineCap = [System.Windows.Media.PenLineCap]::Round
+    $p.StrokeEndLineCap = [System.Windows.Media.PenLineCap]::Round
+    $g = New-Object System.Windows.Controls.Grid
+    $g.Width = 24
+    $g.Height = 24
+    [void]$g.Children.Add($p)
+    $vb = New-Object System.Windows.Controls.Viewbox
+    $vb.Width = 16
+    $vb.Height = 16
+    $vb.HorizontalAlignment = 'Center'
+    $vb.VerticalAlignment = 'Center'
+    $vb.Child = $g
+    return $vb
+}
+
 # ---- секции и карточки стилей ----
 function Update-CardHighlight {
     foreach ($id in @($script:Cards.Keys)) {
@@ -1467,7 +1505,7 @@ function New-RowDef {
 # Карточка варианта: фиксированный размер 288x256 (поля 8 со всех сторон, сетка 8 px), строки заданы жёстко - текст высоту не растягивает.
 # Внутренний отступ 12 (рамка 1 + Padding 11) одинаков сверху (до превью), слева, справа и снизу (до кнопок).
 # Строки: превью 96 | 8 | заголовок 28 | автор 20 | описание (*, до 2 строк) | 8 | кнопки 34.
-# Превью - Image (картинку подгружает таймер превью через Set-ImageSource), поверх: галочка выбора (слева) и звезда «в избранное» (справа) - одинаковые плашки 28x28 зеркально.
+# Превью - только Image (картинку подгружает таймер превью через Set-ImageSource), ничем не закрыто; галочка выбора и звезда «в избранное» - в строке названия (3.1.7).
 function New-VariantCard {
     param($C, [string]$AppliedBaseId)
     $id = [string]$C.Id
@@ -1505,10 +1543,24 @@ function New-VariantCard {
     $pp = [string]$C.PreviewPath
     if (-not $pp) { $pp = [string](Get-VariantPreviewPath $id) }
     if ($pp) { $script:ThumbQueue.Enqueue(@{ Image = $img; Path = $pp; Width = 600 }) }
-    # галочка выбора (поверх превью, слева сверху): несколько стилей можно скачать разом. Плашка 28x28 (стиль CornerBadge), квадрат 18 ровно по центру
+    [System.Windows.Controls.Grid]::SetRow($pv, 0)
+    [void]$g.Children.Add($pv)
+
+    # строка названия (3.1.7: галочка и звезда ушли с превью - иконки превью ничем не закрыты): [галочка 22] 8 [название *, многоточие] 8 [звезда 22] 6 [плашка состояния]
+    # подсказка плашки объясняет, что пак-основа общая для нескольких стилей
+    $head = New-Object System.Windows.Controls.Grid
+    $h0 = New-Object System.Windows.Controls.ColumnDefinition; $h0.Width = [System.Windows.GridLength]::Auto
+    $h1 = New-Object System.Windows.Controls.ColumnDefinition; $h1.Width = New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)
+    $h2 = New-Object System.Windows.Controls.ColumnDefinition; $h2.Width = [System.Windows.GridLength]::Auto
+    $h3 = New-Object System.Windows.Controls.ColumnDefinition; $h3.Width = [System.Windows.GridLength]::Auto
+    [void]$head.ColumnDefinitions.Add($h0); [void]$head.ColumnDefinitions.Add($h1); [void]$head.ColumnDefinitions.Add($h2); [void]$head.ColumnDefinitions.Add($h3)
+    # галочка выбора (несколько стилей можно скачать разом): квадрат 18 по центру поля 22x22 (стиль TitleBadge), поле по центру строки 28 - на одной оси с названием и плашкой.
+    # Щелчок по галочке не выбирает карточку (CheckBox сам гасит MouseLeftButtonUp); щелчок по краю поля 22 вокруг квадрата - тоже переключает галочку, e.Handled
     $ckBox = New-Object System.Windows.Controls.Border
-    $ckBox.Style = (Get-Res 'CornerBadge')
-    $ckBox.HorizontalAlignment = 'Left'
+    $ckBox.Style = (Get-Res 'TitleBadge')
+    $ckBox.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0)
+    $ckBox.Cursor = [System.Windows.Input.Cursors]::Hand
+    $ckBox.Tag = $id
     $chk = New-Object System.Windows.Controls.CheckBox
     $chk.Style = (Get-Res 'DarkCheck')
     $chk.HorizontalAlignment = 'Center'
@@ -1516,15 +1568,26 @@ function New-VariantCard {
     $chk.Tag = $id
     $chk.ToolTip = $script:T.CheckTip
     $chk.IsChecked = [bool]$script:Checked.ContainsKey($id)
-    $chk.Add_Click({ param($s, $e) try { Set-VariantChecked ([string]$s.Tag) ([bool]$s.IsChecked) } catch { Show-Error $_ 'выбор стилей' } })
+    $chk.Add_Click({ param($s, $e) try { $e.Handled = $true; Set-VariantChecked ([string]$s.Tag) ([bool]$s.IsChecked) } catch { Show-Error $_ 'выбор стилей' } })
     $ckBox.Child = $chk
-    [void]$pv.Children.Add($ckBox)
+    $ckBox.Add_MouseLeftButtonUp({ param($s, $e) try { $e.Handled = $true; $vid = [string]$s.Tag; Set-VariantChecked $vid (-not $script:Checked.ContainsKey($vid)) } catch { Show-Error $_ 'выбор стилей' } })
+    [System.Windows.Controls.Grid]::SetColumn($ckBox, 0)
+    [void]$head.Children.Add($ckBox)
     if (-not $script:CardChecks.ContainsKey($id)) { $script:CardChecks[$id] = [System.Collections.Generic.List[object]]::new() }
     $script:CardChecks[$id].Add($chk.psobject.BaseObject)
-    # звезда «в избранное» (справа сверху): векторная звезда (Path в поле 24x24 через Viewbox 16x16) по центру той же плашки 28x28; при наведении плашка светлеет
+    $nm = New-Text ([string]$C.Title) 16 'TextBrush' 'SemiBold'
+    $nm.TextTrimming = 'CharacterEllipsis'
+    $nm.VerticalAlignment = 'Center'
+    $nm.LineStackingStrategy = 'BlockLineHeight'      # строка 20 с базовой линией 15.5: середина заглавных букв = середина строки 28 = середина плашки состояния
+    $nm.LineHeight = 20
+    $nm.BaselineOffset = 15.5
+    $nm.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0)
+    [System.Windows.Controls.Grid]::SetColumn($nm, 1)
+    [void]$head.Children.Add($nm)
+    # звезда «в избранное» справа от названия, перед плашкой: векторная звезда (Path в поле 24x24 через Viewbox 16x16) по центру поля 22x22 того же стиля, что у галочки; при наведении поле светлеет
     $star = New-Object System.Windows.Controls.Border
-    $star.Style = (Get-Res 'CornerBadge')
-    $star.HorizontalAlignment = 'Right'
+    $star.Style = (Get-Res 'TitleBadge')
+    $star.Margin = New-Object System.Windows.Thickness(0, 0, 6, 0)
     $star.Cursor = [System.Windows.Input.Cursors]::Hand
     $star.Tag = $id
     $star.ToolTip = $(if ($C.IsFavorite) { $script:T.FavOff } else { $script:T.FavOn })
@@ -1545,23 +1608,8 @@ function New-VariantCard {
     $vb.Child = $sbox
     $star.Child = $vb
     $star.Add_MouseLeftButtonUp({ param($s, $e) try { $e.Handled = $true; Toggle-Favorite ([string]$s.Tag) } catch { Show-Error $_ 'избранное' } })
-    [void]$pv.Children.Add($star)
-    [System.Windows.Controls.Grid]::SetRow($pv, 0)
-    [void]$g.Children.Add($pv)
-
-    # название + состояние базового пака (применён / скачан / не скачан); подсказка объясняет, что пак-основа общая для нескольких стилей
-    $head = New-Object System.Windows.Controls.Grid
-    $h1 = New-Object System.Windows.Controls.ColumnDefinition; $h1.Width = New-Object System.Windows.GridLength(1, [System.Windows.GridUnitType]::Star)
-    $h2 = New-Object System.Windows.Controls.ColumnDefinition; $h2.Width = [System.Windows.GridLength]::Auto
-    [void]$head.ColumnDefinitions.Add($h1); [void]$head.ColumnDefinitions.Add($h2)
-    $nm = New-Text ([string]$C.Title) 16 'TextBrush' 'SemiBold'
-    $nm.TextTrimming = 'CharacterEllipsis'
-    $nm.VerticalAlignment = 'Center'
-    $nm.LineStackingStrategy = 'BlockLineHeight'      # строка 20 с базовой линией 15.5: середина заглавных букв = середина строки 28 = середина плашки состояния
-    $nm.LineHeight = 20
-    $nm.BaselineOffset = 15.5
-    $nm.Margin = New-Object System.Windows.Thickness(0, 0, 8, 0)
-    [void]$head.Children.Add($nm)
+    [System.Windows.Controls.Grid]::SetColumn($star, 2)
+    [void]$head.Children.Add($star)
     $stateText = if ($C.IsApplied) { Format-AppliedPill $C.AppliedTargets $script:T.Applied } elseif ($C.State -eq 'ready') { $script:T.StateReady } elseif ($C.State -eq 'stale') { $script:T.StateStale } else { $script:T.StateNone }
     # размер пака на диске - обход всех его файлов (сотни мс на пак в PowerShell 5.1): считаем не при построении карточек, а при первом показе подсказки
     $script:CardModels[$id] = $C
@@ -1582,7 +1630,7 @@ function New-VariantCard {
             } catch { }
         })
     }
-    [System.Windows.Controls.Grid]::SetColumn($pill, 1)
+    [System.Windows.Controls.Grid]::SetColumn($pill, 3)
     [void]$head.Children.Add($pill)
     [System.Windows.Controls.Grid]::SetRow($head, 2)
     [void]$g.Children.Add($head)
@@ -1623,7 +1671,7 @@ function New-VariantCard {
     $btn.Height = 34
     $btn.Padding = New-Object System.Windows.Thickness(0)
     $btn.HorizontalAlignment = 'Left'
-    $btn.Content = $script:T.Apply
+    $btn.Content = (New-ButtonLabel $script:T.Apply 13)
     $btn.Tag = $id
     $btn.IsEnabled = (-not $script:BusyNow)
     $btn.Add_Click({ param($s, $e) try { Invoke-Apply ([string]$s.Tag) } catch { Show-Error $_ 'Применить' } })
@@ -1632,7 +1680,7 @@ function New-VariantCard {
     if ($C.State -ne 'ready') {          # «Скачать» - иконки и плитки базового пака (по требованию)
         $dl = New-Object System.Windows.Controls.Button
         $dl.Style = (Get-Res 'GhostButton')
-        $dl.Content = $script:T.Download
+        $dl.Content = (New-ButtonLabel $script:T.Download 13)
         $dl.Tag = $id
         $dl.Margin = New-Object System.Windows.Thickness(8, 0, 0, 0)
         $dl.Width = 104                      # колонка 112 = отступ 8 + кнопка 104 (раньше 100 = 8 + 92 при MinWidth стиля 96: правый край обрезался)
@@ -1650,7 +1698,7 @@ function New-VariantCard {
     if ($C.State -ne 'none' -and [string]$C.BaseId -ne $AppliedBaseId) {       # скачанную основу, не применённую сейчас, можно убрать с диска («Скачать» вернёт файлы)
         $del = New-Object System.Windows.Controls.Button
         $del.Style = (Get-Res 'GhostButton')
-        $del.Content = $script:T.Delete
+        $del.Content = (New-TrashIcon)
         $del.Tag = $id
         $del.MinWidth = 34
         $del.Width = 34
@@ -2320,6 +2368,7 @@ function Show-ModeMenu {
         $b.Height = 32
         $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
         $b.HorizontalAlignment = 'Stretch'
+        $b.HorizontalContentAlignment = 'Left'          # пункт списка в меню: подписи в одну колонку от левого края (место под «✓ »)
         $b.Tag = $m
         $label = (Get-ModeText $m $script:T)
         $b.Content = $(if ($m -eq $cur) { '✓ ' + $label } else { '    ' + $label })
@@ -2372,6 +2421,7 @@ function Show-AltMenu {
         $b.Height = 32
         $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
         $b.HorizontalAlignment = 'Stretch'
+        $b.HorizontalContentAlignment = 'Left'          # пункт списка в меню: подписи в одну колонку от левого края (место под «✓ »)
         $b.Tag = $(if ($i -eq 0) { '' } else { [string]$ids[$i] })           # основной вид - пустой Alt (запись override сбрасывается)
         $cur = [bool](($i -eq 0 -and -not $Row.Alt) -or ($i -gt 0 -and [string]$ids[$i] -eq [string]$Row.Alt))
         $b.Content = $(if ($cur) { '✓ ' + [string]$titles[$i] } else { '    ' + [string]$titles[$i] })
@@ -2474,6 +2524,7 @@ function Show-BulkMenu {
         $b.Height = 32
         $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
         $b.HorizontalAlignment = 'Stretch'
+        $b.HorizontalContentAlignment = 'Left'          # пункт списка в меню: подписи в одну колонку от левого края (место под «✓ »)
         $b.Tag = [string]$it[0]
         $b.Content = '    ' + [string]$script:T[[string]$it[1]]
         $b.Add_Click({ param($s, $e) try { $script:ui.PopChoice.IsOpen = $false; Invoke-BulkMode ([string]$s.Tag) } catch { Show-Error $_ 'режим для выбранных' } })
@@ -2829,6 +2880,7 @@ function Show-UndoOnlyMenu {
         $b.Height = 32
         $b.Margin = New-Object System.Windows.Thickness(0, 0, 0, 4)
         $b.HorizontalAlignment = 'Stretch'
+        $b.HorizontalContentAlignment = 'Left'          # пункт списка в меню: подписи в одну колонку от левого края (место под «✓ »)
         $b.Tag = ($have -join ',')
         $b.Content = ([string]$g.L + ' — ' + (Format-VariantShort $script:Catalog ([string]$script:AppliedMap[[string]$have[0]])))
         $b.Add_Click({ param($s, $e) try { $script:ui.PopChoice.IsOpen = $false; Invoke-UndoTargets ([string[]]([string]$s.Tag).Split(',')) } catch { Show-Error $_ 'откат цели' } })
