@@ -767,10 +767,12 @@
           <ColumnDefinition Width="*"/>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <TextBlock x:Name="TxtStatus" Grid.Column="0" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
         <TextBlock x:Name="TxtPct" Grid.Column="1" Foreground="#9C92FF" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="0,0,14,0"/>
-        <Button x:Name="BtnLog" Grid.Column="2" Style="{StaticResource GhostButton}" Height="28" MinWidth="88" Padding="12,0" FontSize="12" VerticalAlignment="Center"/>
+        <Button x:Name="BtnReportBar" Grid.Column="2" Style="{StaticResource GhostButton}" Height="28" MinWidth="88" Padding="12,0" Margin="0,0,8,0" FontSize="12" VerticalAlignment="Center"/>
+        <Button x:Name="BtnLog" Grid.Column="3" Style="{StaticResource GhostButton}" Height="28" MinWidth="88" Padding="12,0" FontSize="12" VerticalAlignment="Center"/>
       </Grid>
       <Border x:Name="LogPanel" Grid.Row="2" Visibility="Collapsed" Margin="28,0,28,16" Background="#050815" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10">
         <TextBox x:Name="TxtLog" Height="150" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Background="Transparent" BorderThickness="0" Foreground="#AEB7E0" FontFamily="Consolas" FontSize="12" Padding="10,8"/>

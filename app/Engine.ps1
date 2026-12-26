@@ -4964,8 +4964,31 @@ function Wait-ForCondition {
     }
 }
 
+# 3.1.8: WindowsIdentity.Groups пропускает группы «только для запрета» (deny-only). У обычного администратора под UAC
+# (разделённый токен) группа Администраторы в окне без повышения именно такая, поэтому раньше любой администратор считался «другой учётной записью».
+# Теперь: включённые группы + deny-only из Claims + тип повышения токена (Limited = администратор с урезанным токеном).
+$script:SI_DenyOnlySidClaim = 'http://schemas.microsoft.com/ws/2008/06/identity/claims/denyonlysid'
+function Get-TokenElevationType {
+    try {
+        if (-not ('GlyphixNative.TokenInfo' -as [type])) {
+            Add-Type -Namespace GlyphixNative -Name TokenInfo -MemberDefinition @'
+[DllImport("advapi32.dll", SetLastError = true)]
+public static extern bool GetTokenInformation(IntPtr token, int cls, out int info, int len, out int retLen);
+public static int ElevationType(IntPtr token) { int v; int r; if (!GetTokenInformation(token, 18, out v, 4, out r)) return 0; return v; }
+'@
+        }
+        return [int][GlyphixNative.TokenInfo]::ElevationType([Security.Principal.WindowsIdentity]::GetCurrent().Token)
+    } catch { return 0 }
+}
 function Get-CurrentGroupSids {
-    try { return @([Security.Principal.WindowsIdentity]::GetCurrent().Groups | ForEach-Object { [string]$_.Value }) } catch { return @() }
+    $r = [System.Collections.Generic.List[string]]::new()
+    try {
+        $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+        foreach ($g in @($id.Groups)) { $r.Add([string]$g.Value) }
+        try { foreach ($c in @($id.Claims)) { if ([string]$c.Type -eq $script:SI_DenyOnlySidClaim) { $r.Add([string]$c.Value) } } } catch { }
+    } catch { }
+    if ((Get-TokenElevationType) -eq 3 -and -not $r.Contains($script:SI_AdminGroupSid)) { $r.Add($script:SI_AdminGroupSid) }     # 3 = TokenElevationTypeLimited
+    return $r.ToArray()
 }
 
 # Чистая функция: можно ли и как перезапустить Glyphix с правами администратора.

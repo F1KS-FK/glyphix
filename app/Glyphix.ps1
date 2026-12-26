@@ -637,7 +637,7 @@ function Get-LogTail {
 }
 
 function Format-BugReport {
-    param([string]$Version, [string]$WindowsBuild, [bool]$Start11, [bool]$Admin, [string]$Applied = '', $LogLines = @(), [string]$Catalog = '')
+    param([string]$Version, [string]$WindowsBuild, [bool]$Start11, [bool]$Admin, [string]$Applied = '', $LogLines = @(), [string]$Catalog = '', [string]$Targets = '')
     $nl = "`r`n"
     $s = '=== Glyphix: отчёт ===' + $nl
     $s += 'Версия Glyphix: ' + $Version + $nl
@@ -646,6 +646,7 @@ function Format-BugReport {
     $s += 'Права администратора: ' + $(if ($Admin) { 'да' } else { 'нет' }) + $nl
     if ($Applied) { $s += 'Применён стиль: ' + $Applied + $nl }
     if ($Catalog) { $s += 'Каталог: ' + $Catalog + $nl }
+    if ($Targets) { $s += 'Куда применять: ' + $Targets + $nl }
     $lines = @($LogLines | ForEach-Object { [string]$_ })
     $s += ('--- журнал (последние ' + $lines.Count + ' строк) ---' + $nl)
     $s += ($lines -join $nl) + $nl
@@ -750,6 +751,7 @@ $T = @{
     ElevRestartFail = 'Не удалось перезапустить с правами администратора, подробности - в журнале'
     ElevNoLauncher = 'Не найден Glyphix.exe или Glyphix.ps1 для перезапуска'
     ElevOtherUser = 'Права администратора выданы другой учётной записью — запусти Glyphix от своей'
+    ElevAdminProtection = 'Если в Windows 11 включена «Защита администратора» (Параметры → Конфиденциальность и защита → Безопасность Windows), повышенные программы работают от отдельной служебной учётной записи. Тогда работайте без прав администратора: ярлыки, плитки, автоиконки и системные иконки пользователя права не требуют.'
     ElevOtherUserAsk = 'Ваша учётная запись не администратор: Windows запросит пароль ДРУГОЙ учётной записи, и Glyphix изменил бы не ваш рабочий стол. Запустите Glyphix от своей учётной записи администратора.'
     ElevStarting = 'Перезапускаю с правами администратора...'
     ChipOn       = 'Помощник: работает ●'
@@ -939,8 +941,10 @@ $T = @{
     CheckUpdNew  = 'Вышла версия {0} — нажми «Обновить» вверху окна'
     CheckUpdFail = 'Не удалось проверить обновления: нет связи с GitHub. Проверь интернет или VPN'
     Report       = 'Скопировать отчёт'
-    ReportTip    = 'Версия, сборка Windows, Start11 и последние 200 строк журнала — в буфер обмена, для сообщения об ошибке'
+    ReportTip    = 'Версия, сборка Windows, Start11 и последние 200 строк журнала — файлом report.txt и в буфер обмена, для сообщения об ошибке'
     ReportDone   = 'Отчёт скопирован в буфер обмена (строк журнала: {0})'
+    ReportSaved  = 'Отчёт сохранён в файл {1} и скопирован (строк журнала: {0}) — отправьте файл разработчику'
+    ReportSavedOnly = 'Отчёт сохранён в файл {1} (строк журнала: {0}) — отправьте файл разработчику'
     ReportFail   = 'Буфер обмена занят другой программой — повторите'
     DiscordCopied = 'Скопировано'
     DiscordCopiedStatus = 'Discord {0}: ник скопирован в буфер обмена'
@@ -963,7 +967,7 @@ $names = @('ImgLogo', 'TxtVersion', 'BtnAdmin', 'BtnLive', 'TxtPacksTitle', 'Txt
     'TxtMatchTitle', 'TxtSelectedPack', 'RbAll', 'RbReplace', 'RbCurrent', 'RbMissing', 'TxtPlanSearch', 'TxtPlanSearchHint', 'PlanList', 'TxtPlanEmpty',
     'ChkPlanAll', 'TxtPlanSel', 'BtnUndoSel', 'BtnModeSel', 'BtnResetApps', 'TxtMatchSummary', 'BtnUpdate', 'BtnUndo', 'BtnOpen', 'BtnMenu', 'ChkRestart', 'ChkAllUsers', 'ChkTiles', 'ChkNoName', 'ChkAuto', 'TxtWhere', 'ChkShortcuts', 'ChkSystem', 'ChkSystemAdmin', 'ChkLive', 'ChkLiveAutostart', 'TxtCurrent', 'BtnUndoOnly',
     'LnkGitHub', 'LnkAuthor', 'LnkDiscord', 'RunDiscord', 'PopMenu', 'PopChoice', 'PopChoiceItems', 'BtnCheckUpd', 'BtnReport', 'BtnUninstall', 'BtnClearCache',
-    'TxtSelCount', 'BtnSelDownload', 'BtnSelAll', 'BtnSelNone', 'PrgBusy', 'TxtStatus', 'TxtPct', 'BtnLog', 'LogPanel', 'TxtLog', 'BtnAppUpdate')
+    'TxtSelCount', 'BtnSelDownload', 'BtnSelAll', 'BtnSelNone', 'PrgBusy', 'TxtStatus', 'TxtPct', 'BtnReportBar', 'BtnLog', 'LogPanel', 'TxtLog', 'BtnAppUpdate')
 foreach ($n in $names) {
     $script:ui[$n] = $script:Window.FindName($n)
     if ($null -eq $script:ui[$n]) { Write-Log "В XAML нет элемента $n"; [void][System.Windows.MessageBox]::Show("В MainWindow.xaml нет элемента $n", 'Glyphix', 'OK', 'Error'); exit 1 }
@@ -2623,8 +2627,17 @@ function Copy-Report {
     $cat = ''
     if ($script:Catalog) { $cat = ('{0}, секций {1}, стилей {2}, обновлён {3}' -f $script:Catalog.Source, @($script:Catalog.Sections).Count, @($script:Catalog.Variants).Count, $script:Catalog.Updated) }
     $lines = @(Get-LogTail $script:SI_LogFile 200)
-    $txt = Format-BugReport -Version (Get-AppVersion) -WindowsBuild (Get-WindowsBuildText) -Start11 $script:HasStart11 -Admin ([bool](Test-Admin)) -Applied $applied -LogLines $lines -Catalog $cat
-    if (Copy-ToClipboard $txt) { Set-Status ($script:T.ReportDone -f $lines.Count) } else { Set-Status $script:T.ReportFail }
+    $tgs = ''
+    try { $tgs = (@(Get-TargetsWanted) -join ', ') } catch { }
+    $txt = Format-BugReport -Version (Get-AppVersion) -WindowsBuild (Get-WindowsBuildText) -Start11 $script:HasStart11 -Admin ([bool](Test-Admin)) -Applied $applied -LogLines $lines -Catalog $cat -Targets $tgs
+    # 3.1.8: отчёт ещё и файлом (в мессенджер длинный текст обрезается) - report.txt в папке данных, проводник сразу показывает его
+    $file = $null
+    try { $file = Join-Path $script:SI_Home 'report.txt'; [IO.File]::WriteAllText($file, $txt, (New-Object System.Text.UTF8Encoding($true))) } catch { $file = $null }
+    $copied = Copy-ToClipboard $txt
+    if ($file) {
+        try { Start-Process -FilePath 'explorer.exe' -ArgumentList ('/select,"{0}"' -f $file) } catch { }
+        Set-Status ($(if ($copied) { $script:T.ReportSaved } else { $script:T.ReportSavedOnly }) -f $lines.Count, $file)
+    } elseif ($copied) { Set-Status ($script:T.ReportDone -f $lines.Count) } else { Set-Status $script:T.ReportFail }
 }
 
 function Invoke-Apply {
@@ -3035,6 +3048,8 @@ $script:ui.BtnCheckUpd.Content = $script:T.CheckUpd
 $script:ui.BtnCheckUpd.ToolTip = $script:T.CheckUpdTip
 $script:ui.BtnReport.Content = $script:T.Report
 $script:ui.BtnReport.ToolTip = $script:T.ReportTip
+$script:ui.BtnReportBar.Content = $script:T.Report
+$script:ui.BtnReportBar.ToolTip = $script:T.ReportTip
 $script:ui.BtnSelDownload.Content = $script:T.SelDownload
 $script:ui.BtnSelDownload.ToolTip = $script:T.SelTip
 $script:ui.BtnSelAll.Content = $script:T.SelAll
@@ -3216,6 +3231,7 @@ $script:ui.BtnMenu.Add_Click({ try { $script:ui.PopMenu.IsOpen = (-not $script:u
 $script:ui.BtnClearCache.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Invoke-ClearCache } catch { Show-Error $_ 'Очистить кэш' } })
 $script:ui.BtnCheckUpd.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Start-UpdateCheck -Manual } catch { Show-Error $_ 'Проверить обновления' } })
 $script:ui.BtnReport.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Copy-Report } catch { Show-Error $_ 'Скопировать отчёт' } })
+$script:ui.BtnReportBar.Add_Click({ try { Copy-Report } catch { Show-Error $_ 'Скопировать отчёт' } })      # 3.1.8: отчёт виден сразу, не только в меню «···»
 $script:ui.BtnUninstall.Add_Click({ try { $script:ui.PopMenu.IsOpen = $false; Invoke-Uninstall } catch { Show-Error $_ 'Удалить приложение' } })
 $script:ui.BtnSelDownload.Add_Click({ try { Invoke-DownloadSelected } catch { Show-Error $_ 'Скачать выбранные' } })
 $script:ui.BtnSelAll.Add_Click({ try { foreach ($vid in @($script:Cards.Keys)) { Set-VariantChecked ([string]$vid) $true } } catch { Show-Error $_ 'Выбрать все' } })
@@ -3355,7 +3371,7 @@ $script:ElevProblem = Get-ElevationProblem
 if ($script:ElevProblem) {
     Write-Log ('Отказ: ' + $script:ElevProblem)
     $gxProb = $script:ElevProblem
-    if ($ElevatedRestart) { $gxProb = $script:T.ElevOtherUser + "`n`n" + $script:ElevProblem }      # перезапуск с правами администратора дал сеанс другой учётной записи
+    if ($ElevatedRestart) { $gxProb = $script:T.ElevOtherUser + "`n`n" + $script:ElevProblem + "`n`n" + $script:T.ElevAdminProtection }      # перезапуск с правами администратора дал сеанс другой учётной записи
     $script:ui.TxtStatus.Text = ($script:T.ElevBlocked -f $gxProb)
     [void][System.Windows.MessageBox]::Show($gxProb, 'Glyphix', 'OK', 'Warning')
 }
