@@ -3247,7 +3247,30 @@ function Start-Start11Paths($Paths) {
         if ($running | Where-Object { $_ -ieq $path }) { Write-Log "  Start11 уже запущен, второй не запускаю: $path"; continue }
         try { Start-NonElevated $path $a; Write-Log "  Start11 запущен снова: $path" } catch { $ok = $false; Write-Log "  Start11: не удалось запустить $path : $($_.Exception.Message)" }
     }
+    [void](Invoke-Start11Reload)
     return $ok
+}
+
+# 3.1.8: Start11 2.x держит картинки плиток в кэше и после перезапуска своего процесса показывает старые (на Windows 11 до перезагрузки).
+# Официальная команда «применить ручные правки реестра»: Start11Config.exe RELOADSETTINGS (журнал изменений Start11 2.5x).
+$script:SI_S11ReloadDelayMs = 1500
+function Get-Start11ConfigExe {
+    foreach ($d in @(Get-Start11InstallDirs)) {
+        $f = Join-Path $d 'Start11Config.exe'
+        if (Test-Path -LiteralPath $f -PathType Leaf) { return $f }
+    }
+    return $null
+}
+function Invoke-Start11Reload {
+    $cfg = $null
+    try { $cfg = Get-Start11ConfigExe } catch { }
+    if (-not $cfg) { Write-Log '  Start11Config.exe не найден - если плитки не обновились: правый клик в меню Start11 -> «Обновить значки» или выход из системы'; return $false }
+    try {
+        if ($script:SI_S11ReloadDelayMs -gt 0) { Start-Sleep -Milliseconds $script:SI_S11ReloadDelayMs }      # дать Start11 подняться после перезапуска
+        Start-NonElevated $cfg 'RELOADSETTINGS'
+        Write-Log '  Start11: перечитать настройки (Start11Config RELOADSETTINGS). Если плитки всё ещё старые: правый клик в меню Start11 -> «Обновить значки» или выход из системы'
+        return $true
+    } catch { Write-Log ('  Start11Config RELOADSETTINGS не выполнен: ' + $_.Exception.Message); return $false }
 }
 
 function Restart-Start11 {
